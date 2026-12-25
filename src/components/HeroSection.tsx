@@ -1,286 +1,272 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
-import { ArrowDownRight } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { ArrowDownRight, Bot, Github, Instagram, Linkedin, Zap } from "lucide-react";
 import { useApp } from "@/context/AppContext";
-
-function GithubOutlineIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className="w-4 h-4 sm:w-5 sm:h-5"
-      aria-hidden="true"
-    >
-      <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />
-      <path d="M9 18c-4.51 2-5-2-7-2" />
-    </svg>
-  );
-}
-
-function LinkedinOutlineIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className="w-4 h-4 sm:w-5 sm:h-5"
-      aria-hidden="true"
-    >
-      <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
-      <rect width="4" height="12" x="2" y="9" />
-      <circle cx="4" cy="4" r="2" />
-    </svg>
-  );
-}
-
-function InstagramOutlineIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className="w-4 h-4 sm:w-5 sm:h-5"
-      aria-hidden="true"
-    >
-      <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
-      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
-      <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
-    </svg>
-  );
-}
 
 export default function HeroSection() {
   const { t } = useApp();
+  const [botHovered, setBotHovered] = useState(false);
 
   return (
-    <section className="min-h-screen relative flex flex-col justify-between pt-28 pb-8 px-6 md:px-14 overflow-hidden hero-spotlight">
-      {/* Subtle Dot-Grid Background + Diagonal Spotlight Beams */}
+    <section className="min-h-screen relative flex flex-col justify-center bg-white dark:bg-black overflow-hidden pt-28 pb-12">
+      {/* Dot Grid Background */}
       <div
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle,_#444_0.5px,_transparent_0.5px)] [background-size:24px_24px] opacity-20"
         aria-hidden="true"
       />
-      <div
-        className="pointer-events-none absolute -top-40 left-1/4 w-[600px] h-[900px] -rotate-45 bg-gradient-to-b from-black/[0.04] dark:from-white/[0.07] via-transparent to-transparent blur-3xl"
-        aria-hidden="true"
-      />
-      <div
-        className="pointer-events-none absolute -top-20 right-1/4 w-[420px] h-[750px] -rotate-45 bg-gradient-to-b from-black/[0.03] dark:from-white/[0.05] via-transparent to-transparent blur-2xl"
-        aria-hidden="true"
-      />
 
-      {/* Left edge vertical rotated solid white pill tab (no green dot) */}
+      {/* Aceternity-Style Oscillating X-Crossing Spotlight Beams */}
+      <div
+        className="pointer-events-none absolute inset-0 overflow-hidden"
+        aria-hidden="true"
+      >
+        {/* Left Spotlight Group (-45deg) */}
+        <motion.div
+          animate={{ x: [0, 80, 0] }}
+          transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
+          className="absolute top-0 left-0 w-screen h-screen pointer-events-none"
+        >
+          <div
+            style={{
+              transform: "translateY(-300px) rotate(-45deg)",
+              background:
+                "radial-gradient(68.54% 68.72% at 55.02% 31.46%, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0.05) 50%, transparent 80%)",
+            }}
+            className="absolute top-0 left-0 w-[560px] h-[1380px]"
+          />
+          <div
+            style={{
+              transform: "rotate(-45deg) translate(5%, -50%)",
+              background:
+                "radial-gradient(50% 50% at 50% 50%, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0.03) 80%, transparent 100%)",
+            }}
+            className="absolute top-0 left-0 w-[240px] h-[1380px] origin-top-left"
+          />
+          <div
+            style={{
+              transform: "rotate(-45deg) translate(-180%, -70%)",
+              background:
+                "radial-gradient(50% 50% at 50% 50%, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.02) 80%, transparent 100%)",
+            }}
+            className="absolute top-0 left-0 w-[240px] h-[1380px] origin-top-left"
+          />
+        </motion.div>
+
+        {/* Right Spotlight Group (+45deg) */}
+        <motion.div
+          animate={{ x: [0, -80, 0] }}
+          transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
+          className="absolute top-0 right-0 w-screen h-screen pointer-events-none"
+        >
+          <div
+            style={{
+              transform: "translateY(-300px) rotate(45deg)",
+              background:
+                "radial-gradient(68.54% 68.72% at 55.02% 31.46%, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0.05) 50%, transparent 80%)",
+            }}
+            className="absolute top-0 right-0 w-[560px] h-[1380px]"
+          />
+          <div
+            style={{
+              transform: "rotate(45deg) translate(-5%, -50%)",
+              background:
+                "radial-gradient(50% 50% at 50% 50%, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0.03) 80%, transparent 100%)",
+            }}
+            className="absolute top-0 right-0 w-[240px] h-[1380px] origin-top-right"
+          />
+          <div
+            style={{
+              transform: "rotate(45deg) translate(180%, -70%)",
+              background:
+                "radial-gradient(50% 50% at 50% 50%, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.02) 80%, transparent 100%)",
+            }}
+            className="absolute top-0 right-0 w-[240px] h-[1380px] origin-top-right"
+          />
+        </motion.div>
+      </div>
+
+      {/* Left-Edge Tab: AVAILABLE FOR OPPORTUNITY (Top-to-Bottom, rounded-r-3xl) */}
       <motion.div
-        initial={{ opacity: 0, x: -16 }}
+        initial={{ opacity: 0, x: -20 }}
         animate={{ opacity: 1, x: 0 }}
-        transition={{ duration: 0.7, delay: 0.35, ease: [0.22, 1, 0.36, 1] }}
-        className="absolute left-0 top-1/2 -translate-y-1/2 z-20 hidden sm:flex"
+        transition={{ duration: 0.7, delay: 0.25 }}
+        className="absolute left-0 top-1/2 -translate-y-1/2 z-20 hidden sm:block"
       >
         <Link
           href="/contact"
-          style={{ writingMode: "vertical-rl" }}
-          className="rotate-180 flex items-center bg-black text-white dark:bg-white dark:text-black px-2 py-4 rounded-l-xl font-mono-code text-[10px] font-semibold tracking-[0.22em] uppercase shadow-lg hover:px-2.5 transition-all"
+          className="block bg-white text-black py-10 px-4 text-[10px] font-black uppercase tracking-[0.5em] shadow-2xl rounded-r-3xl border-r border-y border-zinc-200 cursor-pointer hover:px-5 transition-all"
         >
-          {t("AVAILABLE FOR OPPORTUNITY", "TERSEDIA UNTUK PELUANG")}
+          <span className="block [writing-mode:vertical-rl] rotate-0">
+            {t("AVAILABLE FOR OPPORTUNITY", "TERSEDIA UNTUK PELUANG")}
+          </span>
         </Link>
       </motion.div>
 
-      {/* Top Left Bio Blurb */}
-      <motion.div
-        initial={{ opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.65, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-        className="relative z-10 max-w-[1600px] w-full mx-auto"
-      >
-        <p className="font-mono-code text-[11px] tracking-[0.2em] uppercase max-w-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
-          {t(
-            "HI, I'M SYAHRIL ARFIAN ALMAZRIL. I BUILD SCALABLE SYSTEMS POWERED BY INTELLIGENCE.",
-            "HALO, SAYA SYAHRIL ARFIAN ALMAZRIL. SAYA MEMBANGUN SISTEM SKALABEL BERBASIS KECERDASAN."
-          )}
-        </p>
-      </motion.div>
+      {/* Main Centered 3-Row Hero Container */}
+      <div className="relative z-10 w-full max-w-[105rem] mx-auto px-6 flex flex-col justify-center md:items-center gap-4">
+        {/* ROW 1: bio1 (md:text-right max-w-[220px]) + AI & DATA + absolute GitHub */}
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.65, delay: 0.1 }}
+          className="flex flex-col md:flex-row gap-4 md:gap-8 items-start md:items-center relative"
+        >
+          <p className="text-xs leading-relaxed tracking-[0.2em] font-medium uppercase md:text-right md:max-w-[220px] text-zinc-500 dark:text-[hsl(0,0%,65%)]">
+            {t(
+              "HI, I'M SYAHRIL ARFIAN ALMAZRIL. I BUILD SCALABLE SYSTEMS POWERED BY INTELLIGENCE.",
+              "HALO, SAYA SYAHRIL ARFIAN ALMAZRIL. SAYA MEMBANGUN SISTEM SKALABEL BERBASIS KECERDASAN."
+            )}
+          </p>
 
-      {/* Center Monumental 3-Line Headline with Corner-Tucked Social Icons */}
-      <div className="relative z-10 max-w-[1600px] w-full mx-auto my-auto py-10 sm:py-12">
-        <h1 className="text-5xl sm:text-7xl md:text-8xl lg:text-[7.75rem] font-black tracking-tighter leading-[0.9] uppercase select-none">
-          {/* Line 1: AI & DATA + GitHub tucked at top-right corner */}
-          <motion.span
-            initial={{ opacity: 0, y: 28 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-            className="flex items-start gap-2"
-          >
-            <span className="bg-gradient-to-r from-zinc-950 via-zinc-950 to-zinc-400 dark:from-white dark:via-white dark:to-zinc-500 bg-clip-text text-transparent">
-              AI &amp; DATA
-            </span>
-            <a
-              href="https://github.com/Arfazrll"
-              target="_blank"
-              rel="noreferrer"
-              aria-label="GitHub"
-              title="GitHub"
-              className="mt-1 sm:mt-2 inline-flex items-center justify-center text-zinc-600 dark:text-zinc-400 hover:text-black dark:hover:text-white hover:scale-110 transition-all"
-            >
-              <GithubOutlineIcon />
-            </a>
-          </motion.span>
+          <h1 className="text-[clamp(3rem,11vw,13rem)] font-black leading-[0.85] tracking-tighter text-shiny px-4 uppercase select-none">
+            AI &amp; DATA
+          </h1>
 
-          {/* Line 2: LinkedIn tucked at top-left of SOFT + Lightning SVG + WARE */}
-          <motion.span
-            initial={{ opacity: 0, y: 28 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
-            className="flex flex-wrap items-center gap-x-2 sm:gap-x-3"
+          <motion.a
+            href="https://github.com/Arfazrll"
+            target="_blank"
+            rel="noreferrer"
+            aria-label="GitHub"
+            animate={{ y: [0, -6, 0] }}
+            transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+            className="hidden md:block absolute -top-4 right-0 md:right-2 text-zinc-500 dark:text-white/60 hover:text-black dark:hover:text-white transition-colors"
           >
-            <a
-              href="https://linkedin.com/in/syahril-arfian-almazril"
-              target="_blank"
-              rel="noreferrer"
-              aria-label="LinkedIn"
-              title="LinkedIn"
-              className="self-start mt-1 sm:mt-2 inline-flex items-center justify-center text-zinc-600 dark:text-zinc-400 hover:text-black dark:hover:text-white hover:scale-110 transition-all"
-            >
-              <LinkedinOutlineIcon />
-            </a>
-            <span>SOFT</span>
+            <Github width={32} height={32} strokeWidth={2} />
+          </motion.a>
+        </motion.div>
+
+        {/* ROW 2: absolute LinkedIn + SOFT [Zap] WARE + absolute Instagram */}
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.65, delay: 0.2 }}
+          className="flex items-center md:justify-center relative"
+        >
+          <motion.a
+            href="https://linkedin.com/in/syahril-arfian-almazril"
+            target="_blank"
+            rel="noreferrer"
+            aria-label="LinkedIn"
+            animate={{ y: [0, 6, 0] }}
+            transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }}
+            className="hidden md:block absolute -top-8 left-4 text-zinc-500 dark:text-white/60 hover:text-black dark:hover:text-white transition-colors"
+          >
+            <Linkedin width={32} height={32} strokeWidth={2} />
+          </motion.a>
+
+          <h1 className="text-[clamp(3rem,11vw,13rem)] font-black leading-[0.85] tracking-tighter px-4 uppercase select-none flex items-center">
+            <span className="text-shiny">SOFT</span>
             <motion.span
-              whileHover={{ scale: 1.18, rotate: [0, -8, 8, 0] }}
-              transition={{ duration: 0.35 }}
-              className="inline-flex items-center justify-center cursor-pointer"
+              animate={{ scale: [1, 1.2, 1] }}
+              transition={{
+                duration: 2.4,
+                repeat: Infinity,
+                ease: "easeInOut",
+              }}
+              className="inline-flex items-center justify-center group cursor-pointer mx-[0.05em]"
               title="High-Velocity Engineering"
             >
-              <svg
-                viewBox="0 0 48 64"
-                className="w-8 h-10 sm:w-12 sm:h-14 md:w-14 md:h-16 lg:w-16 lg:h-20 drop-shadow-[0_0_16px_rgba(56,189,248,0.45)]"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <path
-                  d="M27 4L7 35H23L19 60L41 27H25L27 4Z"
-                  fill="#38bdf8"
-                  stroke="#38bdf8"
-                  strokeWidth="2"
-                  strokeLinejoin="round"
-                />
-              </svg>
+              <Zap
+                className="w-[0.8em] h-[0.8em] text-sky-400 group-hover:text-sky-300 transition-colors"
+                strokeWidth={1.5}
+              />
             </motion.span>
-            <span className="bg-gradient-to-r from-zinc-950 via-zinc-950 to-zinc-400 dark:from-white dark:via-white dark:to-zinc-500 bg-clip-text text-transparent">
-              WARE
-            </span>
-          </motion.span>
+            <span className="text-shiny">WARE</span>
+          </h1>
 
-          {/* Line 3: EN + Robot Face SVG + GINEER + Instagram tucked at top-right */}
-          <motion.span
-            initial={{ opacity: 0, y: 28 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.35, ease: [0.22, 1, 0.36, 1] }}
-            className="flex flex-wrap items-center gap-x-2 sm:gap-x-3"
+          <motion.a
+            href="https://instagram.com/arfazrll"
+            target="_blank"
+            rel="noreferrer"
+            aria-label="Instagram"
+            animate={{ y: [0, -5, 0] }}
+            transition={{ duration: 3.8, repeat: Infinity, ease: "easeInOut" }}
+            className="hidden md:block absolute -bottom-12 right-24 md:right-36 text-zinc-500 dark:text-white/60 hover:text-black dark:hover:text-white transition-colors"
           >
-            <span>EN</span>
-            <motion.span
-              whileHover={{ rotate: 12, scale: 1.12 }}
-              transition={{ type: "spring", stiffness: 320, damping: 16 }}
-              className="inline-flex items-center justify-center cursor-pointer"
-              title="Autonomous Intelligence"
-            >
-              <svg
-                viewBox="0 0 64 64"
-                className="w-10 h-10 sm:w-14 sm:h-14 md:w-16 md:h-16 lg:w-20 lg:h-20 drop-shadow-[0_0_16px_rgba(234,179,8,0.4)]"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <line
-                  x1="32"
-                  y1="6"
-                  x2="32"
-                  y2="14"
-                  stroke="#eab308"
-                  strokeWidth="4"
-                  strokeLinecap="round"
-                />
-                <circle cx="32" cy="5" r="3.5" fill="#eab308" />
-                <rect
-                  x="10"
-                  y="14"
-                  width="44"
-                  height="38"
-                  rx="10"
-                  fill="#eab308"
-                />
-                <rect x="4" y="26" width="6" height="14" rx="3" fill="#ca8a04" />
-                <rect x="54" y="26" width="6" height="14" rx="3" fill="#ca8a04" />
-                <circle cx="23" cy="30" r="4.5" fill="#09090b" />
-                <circle cx="41" cy="30" r="4.5" fill="#09090b" />
-                <circle cx="24" cy="29" r="1.4" fill="#ffffff" />
-                <circle cx="42" cy="29" r="1.4" fill="#ffffff" />
-                <rect x="21" y="40" width="22" height="4.5" rx="2.25" fill="#09090b" />
-              </svg>
-            </motion.span>
-            <span className="bg-gradient-to-r from-zinc-950 via-zinc-950 to-zinc-400 dark:from-white dark:via-white dark:to-zinc-500 bg-clip-text text-transparent">
-              GINEER
-            </span>
-            <a
-              href="https://instagram.com/arfazrll"
-              target="_blank"
-              rel="noreferrer"
-              aria-label="Instagram"
-              title="Instagram"
-              className="self-start mt-1 sm:mt-2 inline-flex items-center justify-center text-zinc-600 dark:text-zinc-400 hover:text-black dark:hover:text-white hover:scale-110 transition-all"
-            >
-              <InstagramOutlineIcon />
-            </a>
-          </motion.span>
-        </h1>
-      </div>
+            <Instagram width={32} height={32} strokeWidth={2} />
+          </motion.a>
+        </motion.div>
 
-      {/* Right Bio Blurb + Bottom Hairline Bar */}
-      <div className="relative z-10 max-w-[1600px] w-full mx-auto space-y-6">
+        {/* ROW 3: EN [Bot] GINEER + bio2 (md:max-w-[200px] md:pt-8) */}
         <motion.div
-          initial={{ opacity: 0, y: 16 }}
+          initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.65, delay: 0.45, ease: [0.22, 1, 0.36, 1] }}
-          className="flex justify-end"
+          transition={{ duration: 0.65, delay: 0.3 }}
+          className="flex flex-col md:flex-row gap-4 md:gap-8 items-start md:items-center relative"
         >
-          <p className="font-mono-code text-[11px] tracking-[0.2em] uppercase max-w-xs ml-auto text-right text-zinc-600 dark:text-zinc-400 leading-relaxed">
+          <h1 className="text-[clamp(3rem,11vw,13rem)] font-black leading-[0.85] tracking-tighter px-4 uppercase select-none flex items-center">
+            <span className="text-shiny">EN</span>
+            <span
+              className="relative inline-flex items-center justify-center mx-[0.05em]"
+              onMouseEnter={() => setBotHovered(true)}
+              onMouseLeave={() => setBotHovered(false)}
+            >
+              <AnimatePresence>
+                {botHovered && (
+                  <motion.span
+                    initial={{ opacity: 0, y: 6, scale: 0.92 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: 4, scale: 0.92 }}
+                    className="absolute -top-10 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-white text-black px-3 py-1 text-[11px] font-semibold tracking-normal normal-case shadow-xl border border-zinc-200 z-30 pointer-events-none"
+                  >
+                    Talk to my AI Assistant
+                  </motion.span>
+                )}
+              </AnimatePresence>
+              <motion.span
+                animate={{ y: [0, -10, 0], rotate: [0, 8, 0] }}
+                transition={{
+                  duration: 3.2,
+                  repeat: Infinity,
+                  ease: "easeInOut",
+                }}
+                className="inline-flex items-center justify-center group cursor-pointer"
+              >
+                <Bot
+                  className="w-[0.85em] h-[0.85em] text-yellow-500 fill-yellow-500/10 group-hover:text-yellow-400 group-hover:fill-yellow-400/20 transition-colors"
+                  strokeWidth={2}
+                />
+              </motion.span>
+            </span>
+            <span className="text-shiny">GINEER</span>
+          </h1>
+
+          <p className="text-xs leading-relaxed tracking-widest font-medium uppercase text-left md:max-w-[200px] md:pt-8 text-zinc-500 dark:text-[hsl(0,0%,65%)]">
             {t(
               "OPEN TO ALL FORMS OF COLLABORATION, REGARDLESS OF LOCATION AND LANGUAGE.",
               "TERBUKA UNTUK SEGALA BENTUK KOLABORASI, TANPA BATAS LOKASI DAN BAHASA."
             )}
           </p>
         </motion.div>
-
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.7, delay: 0.55 }}
-          className="border-t border-black/10 dark:border-white/10 pt-5 flex items-center justify-between"
-        >
-          <span className="font-mono-code text-xs tracking-widest text-zinc-600 dark:text-zinc-400">
-            JAKARTA, ID — 2026
-          </span>
-
-          <Link
-            href="/resume"
-            aria-label={t("View Resume", "Lihat Resume")}
-            title={t("View Resume", "Lihat Resume")}
-            className="w-12 h-12 rounded-full bg-black text-white dark:bg-white dark:text-black flex items-center justify-center shadow-lg hover:scale-105 active:scale-95 transition-transform"
-          >
-            <ArrowDownRight className="w-5 h-5" />
-          </Link>
-        </motion.div>
       </div>
+
+      {/* Bottom Bar: Left Hairline + JAKARTA, ID — 2026 + Expanding Pill CTA */}
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.7, delay: 0.45 }}
+        className="relative z-10 w-full max-w-[105rem] mx-auto px-6 md:px-20 mt-16 md:mt-24 flex items-center gap-6"
+      >
+        <div className="flex-1 h-[1px] bg-black/10 dark:bg-white/10" />
+
+        <span className="text-xs font-bold tracking-[0.3em] text-zinc-500 dark:text-[hsl(0,0%,65%)] whitespace-nowrap">
+          JAKARTA, ID — 2026
+        </span>
+
+        <Link
+          href="/resume"
+          aria-label={t("View Resume", "Lihat Resume")}
+          className="group h-12 w-12 hover:w-44 bg-black text-white dark:bg-white dark:text-black rounded-full shadow-xl flex items-center justify-center gap-2 overflow-hidden transition-all duration-300 px-3.5 shrink-0"
+        >
+          <span className="hidden group-hover:inline-block whitespace-nowrap text-[11px] font-bold uppercase tracking-widest">
+            {t("View Resume", "Lihat Resume")}
+          </span>
+          <ArrowDownRight className="w-5 h-5 shrink-0 transition-transform duration-300 group-hover:rotate-45" />
+        </Link>
+      </motion.div>
     </section>
   );
 }

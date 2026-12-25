@@ -4,56 +4,43 @@ import React, { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 
 export default function Preloader() {
-  const [isVisible, setIsVisible] = useState(true);
+  const [visible, setVisible] = useState(true);
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      setIsVisible(false);
-    }, 1650);
-
+      setVisible(false);
+    }, 950);
     return () => clearTimeout(timer);
   }, []);
 
   return (
     <AnimatePresence>
-      {isVisible && (
+      {visible && (
         <motion.div
           key="preloader"
-          initial={{ opacity: 1, y: 0 }}
+          initial={{ opacity: 1 }}
           exit={{
             opacity: 0,
-            y: "-100%",
-            transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] },
+            transition: { duration: 0.4, ease: [0.22, 1, 0.36, 1] },
           }}
-          className="fixed inset-0 z-[100] bg-black flex items-center justify-center px-6 select-none"
-          aria-hidden="true"
+          className="fixed inset-0 z-[1000] flex flex-col items-center justify-center bg-white dark:bg-black overflow-hidden select-none"
         >
-          <div className="flex flex-col items-center">
-            <motion.span
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-              className="font-signature text-6xl md:text-8xl text-white tracking-wide leading-none"
-            >
-              Azril
-            </motion.span>
+          <motion.div
+            initial={{ opacity: 0, scale: 0.92, y: 8 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+            className="flex flex-col items-center"
+          >
+            <span className="text-5xl sm:text-6xl md:text-7xl font-bold tracking-tight text-zinc-950 dark:text-white">
+              नमस्ते
+            </span>
+          </motion.div>
 
-            <svg
-              viewBox="0 0 260 32"
-              className="w-44 md:w-64 h-8 -mt-1 overflow-visible"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path
-                d="M12 20C68 8 158 6 248 16C205 18 142 22 86 25"
-                stroke="#ffffff"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="animate-signature"
-              />
-            </svg>
-          </div>
+          {/* Bottom 6x6px dot indicator */}
+          <span
+            className="absolute bottom-12 w-1.5 h-1.5 rounded-full bg-black/15 dark:bg-white/15"
+            aria-hidden="true"
+          />
         </motion.div>
       )}
     </AnimatePresence>
