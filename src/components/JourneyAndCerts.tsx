@@ -1,99 +1,57 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef } from "react";
 import Link from "next/link";
-import { AnimatePresence, motion } from "framer-motion";
-import {
-  ArrowRight,
-  ArrowUpRight,
-  Award,
-  Briefcase,
-  Calendar,
-  CheckCircle2,
-  ChevronDown,
-  ShieldCheck,
-  Sparkles,
-} from "lucide-react";
-import {
-  CERTIFICATES,
-  CertificateItem,
-  EXPERIENCES,
-  ExperienceItem,
-} from "@/data/portfolio";
+import { motion, useScroll, useTransform } from "framer-motion";
+import { ArrowRight, ArrowUpRight, Award, ShieldCheck } from "lucide-react";
+import { CERTIFICATES, EXPERIENCES } from "@/data/portfolio";
 import { useApp } from "@/context/AppContext";
 
-function JourneyVisualCard({ item }: { item: ExperienceItem }) {
+const JOURNEY_ITEMS = EXPERIENCES.filter((e) => e.category === "Journey");
+const CERT_ITEMS = CERTIFICATES.filter((c) => c.type === "certification");
+
+const COL_1 = CERT_ITEMS.slice(0, 4);
+const COL_2 = CERT_ITEMS.slice(3, 7);
+const COL_3 = CERT_ITEMS.slice(6, 10);
+
+function CertMasonryCard({
+  cert,
+}: {
+  cert: (typeof CERT_ITEMS)[number];
+}) {
   return (
-    <div
-      className={`relative flex h-full min-h-[180px] flex-col justify-between overflow-hidden rounded-xl border border-black/10 bg-gradient-to-br p-5 dark:border-white/10 ${item.imageGradient}`}
-    >
-      {/* Decorative grid overlay */}
+    <div className="rounded-2xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-[#0d0d12] p-5 space-y-4 shadow-sm">
       <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-20"
+        className="h-32 rounded-xl border border-black/10 dark:border-white/10 p-4 flex flex-col justify-between relative overflow-hidden"
         style={{
-          backgroundImage:
-            "radial-gradient(circle at 1px 1px, currentColor 1px, transparent 0)",
-          backgroundSize: "18px 18px",
+          background: `linear-gradient(135deg, ${cert.accent}22, transparent 70%)`,
         }}
-      />
-
-      <div className="relative z-10 flex items-center justify-between">
-        <span className="font-mono-code inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/30 px-2.5 py-1 text-[10px] uppercase tracking-wider text-white backdrop-blur-sm">
-          <Briefcase className="h-3 w-3" />
-          {item.year}
-        </span>
-        <Sparkles className="h-4 w-4 text-white/60" />
-      </div>
-
-      <div className="relative z-10 mt-6">
-        <p className="font-mono-code text-[11px] uppercase tracking-widest text-white/70">
-          {item.organization}
-        </p>
-        <p className="mt-1 text-base font-semibold text-white">{item.role}</p>
-        <p className="font-mono-code mt-1 text-[11px] text-white/60">
-          {item.period}
-        </p>
-      </div>
-    </div>
-  );
-}
-
-function CertificateCard({ cert }: { cert: CertificateItem }) {
-  return (
-    <div className="group relative flex w-[300px] shrink-0 flex-col justify-between rounded-2xl border border-black/10 bg-white/80 p-5 backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:border-black/25 dark:border-white/10 dark:bg-zinc-900/70 dark:hover:border-white/25 sm:w-[330px]">
-      {/* Top row: Issuer badge + date */}
-      <div className="flex items-center justify-between gap-2">
-        <span
-          className="font-mono-code inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-medium uppercase tracking-wider"
-          style={{
-            borderColor: `${cert.accent}40`,
-            backgroundColor: `${cert.accent}15`,
-            color: cert.accent,
-          }}
-        >
-          <ShieldCheck className="h-3 w-3" />
+      >
+        <div className="flex items-center justify-between">
+          <span
+            className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-mono-code text-[10px] font-semibold uppercase tracking-wider text-black"
+            style={{ backgroundColor: cert.accent }}
+          >
+            <ShieldCheck className="w-3 h-3" />
+            Verified
+          </span>
+          <span className="font-mono-code text-[10px] text-zinc-500 dark:text-zinc-400">
+            {cert.date}
+          </span>
+        </div>
+        <p className="font-mono-code text-[11px] uppercase tracking-widest text-zinc-600 dark:text-zinc-300">
           {cert.issuer}
-        </span>
-        <span className="font-mono-code text-[10px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-          {cert.date}
-        </span>
+        </p>
       </div>
 
-      {/* Title */}
-      <h4 className="mt-4 line-clamp-2 text-sm font-semibold leading-snug text-zinc-900 dark:text-white md:text-base">
-        {cert.title}
-      </h4>
-
-      {/* Bottom row: Credential ID */}
-      <div className="mt-5 flex items-center justify-between border-t border-black/5 pt-3 dark:border-white/10">
-        <span className="font-mono-code text-[11px] text-zinc-500 dark:text-zinc-400">
-          ID: {cert.credentialId}
-        </span>
-        <span
-          className="h-2 w-2 rounded-full transition-transform duration-300 group-hover:scale-125"
-          style={{ backgroundColor: cert.accent }}
-        />
+      <div className="space-y-1.5">
+        <h4 className="font-semibold text-base text-zinc-950 dark:text-white leading-snug">
+          {cert.title}
+        </h4>
+        <div className="flex items-center justify-between font-mono-code text-[10px] text-zinc-500 dark:text-zinc-400 pt-1">
+          <span>ID: {cert.credentialId}</span>
+          <Award className="w-3.5 h-3.5" style={{ color: cert.accent }} />
+        </div>
       </div>
     </div>
   );
@@ -101,279 +59,186 @@ function CertificateCard({ cert }: { cert: CertificateItem }) {
 
 export default function JourneyAndCerts() {
   const { t } = useApp();
+  const journeyRef = useRef<HTMLDivElement>(null);
 
-  const journeyItems = EXPERIENCES.filter((e) => e.category === "Journey");
-  const [expandedId, setExpandedId] = useState<string | null>(
-    journeyItems[0]?.id ?? null
-  );
+  const { scrollYProgress } = useScroll({
+    target: journeyRef,
+    offset: ["start start", "end end"],
+  });
 
-  const certifications = CERTIFICATES.filter(
-    (c) => c.type === "certification"
-  );
-  const row1 = certifications.slice(0, 4);
-  const row2Base = certifications.slice(4, 7);
-  const row2 = [...row2Base, ...row2Base];
-  const row3Base = certifications.slice(7, 10);
-  const row3 = [...row3Base, ...row3Base];
-
-  const toggleItem = (id: string) => {
-    setExpandedId((prev) => (prev === id ? null : id));
-  };
+  // Scrub horizontal timeline across viewport
+  const timelineX = useTransform(scrollYProgress, [0.05, 0.92], ["8vw", "-180vw"]);
+  const lineWidth = useTransform(scrollYProgress, [0.05, 0.92], ["8%", "100%"]);
 
   return (
-    <section
+    <div
       id="journey-and-certs"
-      className="relative w-full overflow-hidden bg-white py-24 text-zinc-950 dark:bg-[#050507] dark:text-white md:py-32"
+      className="-mt-[40vh] relative z-20 bg-white dark:bg-[#050507] rounded-t-[40px] md:rounded-t-[64px] pt-24 md:pt-32 shadow-[0_-30px_80px_rgba(0,0,0,0.65)]"
     >
-      {/* Part A: Professional Journey */}
-      <div className="mx-auto max-w-6xl px-6 md:px-12">
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-          className="flex flex-col justify-between gap-6 border-b border-black/10 pb-10 dark:border-white/10 md:flex-row md:items-end"
-        >
-          <div>
-            <span className="font-mono-code inline-flex items-center gap-2 text-xs uppercase tracking-[0.25em] text-zinc-500 dark:text-zinc-400">
-              <Calendar className="h-3.5 w-3.5" />
-              {t("Career & Leadership", "Karier & Kepemimpinan")}
-            </span>
-            <h2 className="mt-3 text-3xl font-semibold tracking-tight md:text-5xl">
-              {t("Professional Journey", "Perjalanan Profesional")}
-            </h2>
+      {/* PART A: 400vh STICKY HORIZONTAL SCROLL-SCRUBBED TIMELINE */}
+      <div ref={journeyRef} className="relative h-[400vh] w-full">
+        <div className="sticky top-0 h-screen w-full overflow-hidden flex flex-col justify-between py-20 px-6 md:px-14">
+          {/* Header */}
+          <div className="max-w-[1600px] w-full mx-auto flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div>
+              <span className="font-mono-code text-xs uppercase tracking-[0.22em] text-zinc-500 dark:text-zinc-400">
+                {t("CAREER TIMELINE", "LINI MASA KARIER")}
+              </span>
+              <h2 className="mt-2 text-4xl sm:text-5xl md:text-6xl font-black tracking-tight bg-gradient-to-r from-zinc-950 to-zinc-500 dark:from-white dark:to-neutral-500 bg-clip-text text-transparent">
+                {t("Professional Journey", "Perjalanan Profesional")}
+              </h2>
+            </div>
+            <p className="text-sm sm:text-base text-zinc-600 dark:text-zinc-400 max-w-md">
+              {t(
+                "A timeline of roles, responsibilities, and professional growth across various organizations.",
+                "Linimasa peran, tanggung jawab, dan pertumbuhan profesional di berbagai organisasi."
+              )}
+            </p>
           </div>
-          <p className="max-w-md text-sm leading-relaxed text-zinc-600 dark:text-zinc-400 md:text-base">
+
+          {/* Center Horizontal Track + Progress Line */}
+          <div className="relative w-full my-auto py-8">
+            {/* Base hairline + Gradient Progress Bar */}
+            <div className="absolute left-0 right-0 top-1/2 -translate-y-1/2 h-[2px] bg-zinc-200 dark:bg-white/10">
+              <motion.div
+                style={{ width: lineWidth }}
+                className="h-full bg-gradient-to-r from-purple-500 via-blue-500 to-cyan-400"
+              />
+            </div>
+
+            <motion.div
+              style={{ x: timelineX }}
+              className="relative flex items-center gap-10 md:gap-14 w-max px-6"
+            >
+              {JOURNEY_ITEMS.map((item, idx) => (
+                <div
+                  key={item.id}
+                  className="relative w-[320px] sm:w-[400px] shrink-0 rounded-3xl border border-zinc-200 dark:border-white/10 bg-zinc-50/95 dark:bg-[#0c0c12]/95 backdrop-blur-md p-6 sm:p-7 shadow-xl"
+                >
+                  {/* Node Index & Period */}
+                  <div className="flex items-center justify-between gap-3 mb-4">
+                    <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-zinc-900 text-white dark:bg-white dark:text-black font-mono-code text-xs font-bold">
+                      0{idx + 1}
+                    </span>
+                    <span className="font-mono-code text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                      {item.period}
+                    </span>
+                  </div>
+
+                  <h3 className="text-xl sm:text-2xl font-bold text-zinc-950 dark:text-white leading-snug">
+                    {item.role}
+                  </h3>
+                  <p className="font-mono-code text-xs text-sky-600 dark:text-sky-400 mt-1 mb-3">
+                    {item.organization}
+                  </p>
+                  <p className="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed line-clamp-4">
+                    {item.description}
+                  </p>
+
+                  <div className="mt-4 flex flex-wrap gap-1.5 pt-3 border-t border-zinc-200 dark:border-white/10">
+                    {item.tags.slice(0, 3).map((tag) => (
+                      <span
+                        key={tag}
+                        className="rounded-full bg-zinc-200/70 dark:bg-white/10 px-2.5 py-0.5 font-mono-code text-[10px] text-zinc-700 dark:text-zinc-300"
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              ))}
+
+              {/* End Card CTA */}
+              <Link
+                href="/experience"
+                className="w-[260px] h-[240px] shrink-0 rounded-3xl border border-dashed border-zinc-300 dark:border-white/20 flex flex-col items-center justify-center gap-3 text-center p-6 hover:border-zinc-950 dark:hover:border-white transition-colors group"
+              >
+                <span className="w-12 h-12 rounded-full bg-zinc-950 text-white dark:bg-white dark:text-black flex items-center justify-center group-hover:scale-110 transition-transform">
+                  <ArrowRight className="w-5 h-5" />
+                </span>
+                <span className="font-mono-code text-xs uppercase tracking-widest text-zinc-700 dark:text-zinc-300">
+                  {t("View Full Experience", "Lihat Pengalaman Lengkap")}
+                </span>
+              </Link>
+            </motion.div>
+          </div>
+
+          <div className="max-w-[1600px] w-full mx-auto flex justify-between items-center font-mono-code text-xs text-zinc-500">
+            <span>01 — 0{JOURNEY_ITEMS.length}</span>
+            <span>{t("SCROLL TO SCRUB TIMELINE", "GULIR UNTUK MENJELAJAHI")}</span>
+          </div>
+        </div>
+      </div>
+
+      {/* PART B: CERTIFICATIONS & ACHIEVEMENTS (3-COLUMN VERTICAL MASONRY) */}
+      <div className="max-w-7xl mx-auto px-6 md:px-14 pt-24 pb-20 space-y-12">
+        <div className="text-center max-w-3xl mx-auto space-y-5">
+          <span className="font-mono-code text-xs uppercase tracking-[0.25em] text-zinc-500 dark:text-zinc-400">
+            {t("CERTIFICATIONS & ACHIEVEMENTS", "SERTIFIKASI & PENCAPAIAN")}
+          </span>
+          <h2 className="text-3xl sm:text-5xl md:text-6xl font-bold tracking-tight text-zinc-950 dark:text-white leading-tight">
+            {t("Validating", "Memvalidasi")}{" "}
+            <span className="bg-gradient-to-r from-zinc-950 via-zinc-500 to-zinc-800 dark:from-white dark:via-zinc-300 dark:to-zinc-500 bg-clip-text text-transparent font-editorial italic font-normal">
+              {t("Excellence", "Keunggulan")}
+            </span>{" "}
+            {t("through Global Standards.", "melalui Standar Global.")}
+          </h2>
+          <p className="text-sm sm:text-base text-zinc-600 dark:text-zinc-400">
             {t(
-              "A timeline of roles, responsibilities, and professional growth across various organizations.",
-              "Linimasa peran, tanggung jawab, dan pertumbuhan profesional di berbagai organisasi."
+              "A collection of my professional certifications in AI, Web Development, and Cloud Engineering from industry leaders.",
+              "Kumpulan sertifikasi profesional di bidang AI, Pengembangan Web, dan Cloud Engineering dari pemimpin industri."
             )}
           </p>
-        </motion.div>
-
-        {/* Interactive Accordion / Timeline */}
-        <div className="relative mt-10 border-l border-black/10 pl-6 dark:border-white/10 md:pl-10">
-          {journeyItems.map((item, idx) => {
-            const isExpanded = expandedId === item.id;
-            return (
-              <motion.div
-                key={item.id}
-                initial={{ opacity: 0, y: 18 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.15 }}
-                transition={{ duration: 0.45, delay: idx * 0.06 }}
-                className="relative mb-6 last:mb-0"
-              >
-                {/* Timeline node dot */}
-                <span
-                  className={`absolute -left-[29px] top-6 h-2.5 w-2.5 rounded-full border-2 transition-all duration-300 md:-left-[45px] ${
-                    isExpanded
-                      ? "scale-125 border-zinc-950 bg-zinc-950 dark:border-white dark:bg-white"
-                      : "border-zinc-400 bg-white dark:border-zinc-600 dark:bg-[#050507]"
-                  }`}
-                />
-
-                <div
-                  className={`overflow-hidden rounded-2xl border transition-colors duration-300 ${
-                    isExpanded
-                      ? "border-black/20 bg-zinc-50/90 dark:border-white/20 dark:bg-white/[0.04]"
-                      : "border-black/10 bg-white/60 hover:border-black/20 dark:border-white/10 dark:bg-white/[0.02] dark:hover:border-white/20"
-                  }`}
-                >
-                  {/* Accordion Header Button */}
-                  <button
-                    type="button"
-                    onClick={() => toggleItem(item.id)}
-                    aria-expanded={isExpanded}
-                    className="flex w-full items-center justify-between gap-4 px-5 py-5 text-left md:px-7"
-                  >
-                    <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-4">
-                      <span className="font-mono-code text-xs text-zinc-500 dark:text-zinc-400">
-                        0{idx + 1}
-                      </span>
-                      <div>
-                        <h3 className="text-lg font-semibold tracking-tight text-zinc-950 dark:text-white md:text-xl">
-                          {item.role}
-                        </h3>
-                        <p className="text-xs text-zinc-600 dark:text-zinc-400 md:text-sm">
-                          {item.organization}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-4">
-                      <span className="font-mono-code hidden text-xs text-zinc-500 dark:text-zinc-400 sm:inline-block">
-                        {item.period}
-                      </span>
-                      <motion.span
-                        animate={{ rotate: isExpanded ? 180 : 0 }}
-                        transition={{ duration: 0.25 }}
-                        className="flex h-8 w-8 items-center justify-center rounded-full border border-black/10 text-zinc-600 dark:border-white/10 dark:text-zinc-300"
-                      >
-                        <ChevronDown className="h-4 w-4" />
-                      </motion.span>
-                    </div>
-                  </button>
-
-                  {/* Accordion Body */}
-                  <AnimatePresence initial={false}>
-                    {isExpanded && (
-                      <motion.div
-                        key="content"
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: "auto", opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={{
-                          duration: 0.35,
-                          ease: [0.22, 1, 0.36, 1],
-                        }}
-                        className="overflow-hidden"
-                      >
-                        <div className="grid gap-6 border-t border-black/10 px-5 py-6 dark:border-white/10 md:grid-cols-12 md:px-7">
-                          <div className="flex flex-col justify-between gap-5 md:col-span-7">
-                            <div>
-                              <p className="font-mono-code mb-2 text-xs text-zinc-500 dark:text-zinc-400 sm:hidden">
-                                {item.period}
-                              </p>
-                              <p className="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300 md:text-base">
-                                {item.description}
-                              </p>
-
-                              {item.highlights.length > 0 && (
-                                <ul className="mt-4 space-y-2">
-                                  {item.highlights.map((highlight) => (
-                                    <li
-                                      key={highlight}
-                                      className="flex items-start gap-2.5 text-xs text-zinc-600 dark:text-zinc-400 md:text-sm"
-                                    >
-                                      <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-500" />
-                                      <span>{highlight}</span>
-                                    </li>
-                                  ))}
-                                </ul>
-                              )}
-                            </div>
-
-                            {/* Tags */}
-                            <div className="flex flex-wrap gap-2">
-                              {item.tags.map((tag) => (
-                                <span
-                                  key={tag}
-                                  className="font-mono-code rounded-full border border-black/10 bg-white px-3 py-1 text-[11px] text-zinc-700 dark:border-white/10 dark:bg-white/[0.05] dark:text-zinc-300"
-                                >
-                                  {tag}
-                                </span>
-                              ))}
-                            </div>
-                          </div>
-
-                          <div className="md:col-span-5">
-                            <JourneyVisualCard item={item} />
-                          </div>
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
-              </motion.div>
-            );
-          })}
-        </div>
-
-        {/* Bottom Link */}
-        <div className="mt-10 flex justify-end">
-          <Link
-            href="/experience"
-            className="font-mono-code group inline-flex items-center gap-2 text-xs font-medium uppercase tracking-widest text-zinc-800 transition-colors hover:text-black dark:text-zinc-300 dark:hover:text-white md:text-sm"
-          >
-            <span>{t("View Full Experience", "Lihat Semua Pengalaman")}</span>
-            <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
-          </Link>
-        </div>
-      </div>
-
-      {/* Part B: Certifications & Achievements */}
-      <div className="mt-28 md:mt-36">
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-          className="mx-auto max-w-6xl px-6 md:px-12"
-        >
-          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-            <div className="max-w-2xl">
-              <span className="font-mono-code inline-flex items-center gap-2 text-xs uppercase tracking-[0.25em] text-zinc-500 dark:text-zinc-400">
-                <Award className="h-3.5 w-3.5" />
-                {t(
-                  "Certifications & Achievements",
-                  "Sertifikasi & Pencapaian"
-                )}
-              </span>
-              <h2 className="mt-3 text-3xl font-semibold tracking-tight md:text-5xl">
-                {t(
-                  "Validating Excellence through Global Standards.",
-                  "Memvalidasi Keunggulan melalui Standar Global."
-                )}
-              </h2>
-              <p className="mt-4 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400 md:text-base">
-                {t(
-                  "A collection of my professional certifications in AI, Web Development, and Cloud Engineering from industry leaders.",
-                  "Koleksi sertifikasi profesional saya di bidang AI, Pengembangan Web, dan Cloud Engineering dari pemimpin industri."
-                )}
-              </p>
-            </div>
-
+          <div className="pt-2">
             <Link
               href="/achievements"
-              className="font-mono-code inline-flex shrink-0 items-center gap-2 self-start rounded-full border border-black/15 bg-zinc-900 px-5 py-2.5 text-xs font-medium text-white transition-transform hover:scale-[1.02] dark:border-white/15 dark:bg-white dark:text-zinc-950 md:self-end"
+              className="inline-flex items-center gap-2 rounded-full bg-zinc-950 text-white dark:bg-white dark:text-black px-6 py-3 font-mono-code text-xs font-semibold uppercase tracking-wider hover:scale-[1.03] transition-transform"
             >
               <span>{t("View All Achievements", "Lihat Semua Pencapaian")}</span>
-              <ArrowUpRight className="h-3.5 w-3.5" />
+              <ArrowUpRight className="w-4 h-4" />
             </Link>
           </div>
-        </motion.div>
+        </div>
 
-        {/* 3-Row Animated Certificate Marquee */}
-        <div className="relative mt-14 space-y-5 overflow-hidden py-2">
-          {/* Left & Right Edge Fade Masks */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 bg-gradient-to-r from-white to-transparent dark:from-[#050507] md:w-32"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 bg-gradient-to-l from-white to-transparent dark:from-[#050507] md:w-32"
-          />
+        {/* 3-Column Vertical Scrolling Masonry Grid */}
+        <div className="relative grid grid-cols-1 md:grid-cols-3 gap-6 h-[540px] overflow-hidden rounded-3xl border border-zinc-200 dark:border-white/10 p-4 sm:p-6 bg-zinc-50/40 dark:bg-white/[0.015]">
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-white dark:from-[#050507] to-transparent z-10" />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-white dark:from-[#050507] to-transparent z-10" />
 
-          {/* Row 1: Left */}
-          <div className="overflow-hidden">
-            <div className="animate-marquee-left gap-5 hover:[animation-play-state:paused]">
-              {[...row1, ...row1].map((cert, i) => (
-                <CertificateCard key={`r1-${cert.id}-${i}`} cert={cert} />
-              ))}
-            </div>
-          </div>
+          {/* Col 1 */}
+          <motion.div
+            animate={{ y: ["0%", "-50%"] }}
+            transition={{ duration: 24, repeat: Infinity, ease: "linear" }}
+            className="flex flex-col gap-5"
+          >
+            {[...COL_1, ...COL_1].map((cert, i) => (
+              <CertMasonryCard key={`c1-${cert.id}-${i}`} cert={cert} />
+            ))}
+          </motion.div>
 
-          {/* Row 2: Right */}
-          <div className="overflow-hidden">
-            <div className="animate-marquee-right gap-5 hover:[animation-play-state:paused]">
-              {[...row2, ...row2].map((cert, i) => (
-                <CertificateCard key={`r2-${cert.id}-${i}`} cert={cert} />
-              ))}
-            </div>
-          </div>
+          {/* Col 2 (opposite direction) */}
+          <motion.div
+            animate={{ y: ["-50%", "0%"] }}
+            transition={{ duration: 28, repeat: Infinity, ease: "linear" }}
+            className="hidden md:flex flex-col gap-5"
+          >
+            {[...COL_2, ...COL_2].map((cert, i) => (
+              <CertMasonryCard key={`c2-${cert.id}-${i}`} cert={cert} />
+            ))}
+          </motion.div>
 
-          {/* Row 3: Left */}
-          <div className="overflow-hidden">
-            <div className="animate-marquee-left gap-5 hover:[animation-play-state:paused]">
-              {[...row3, ...row3].map((cert, i) => (
-                <CertificateCard key={`r3-${cert.id}-${i}`} cert={cert} />
-              ))}
-            </div>
-          </div>
+          {/* Col 3 */}
+          <motion.div
+            animate={{ y: ["0%", "-50%"] }}
+            transition={{ duration: 26, repeat: Infinity, ease: "linear" }}
+            className="hidden md:flex flex-col gap-5"
+          >
+            {[...COL_3, ...COL_3].map((cert, i) => (
+              <CertMasonryCard key={`c3-${cert.id}-${i}`} cert={cert} />
+            ))}
+          </motion.div>
         </div>
       </div>
-    </section>
+    </div>
   );
 }

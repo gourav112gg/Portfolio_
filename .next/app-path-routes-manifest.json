@@ -1,17 +1,17 @@
 {
-  "/_not-found/page": "/_not-found",
   "/api/telemetry/kaggle/route": "/api/telemetry/kaggle",
   "/api/telemetry/github/route": "/api/telemetry/github",
   "/api/telemetry/wakatime/route": "/api/telemetry/wakatime",
+  "/_not-found/page": "/_not-found",
   "/achievements/page": "/achievements",
   "/contact/page": "/contact",
-  "/blog/page": "/blog",
   "/blog/[slug]/page": "/blog/[slug]",
-  "/gallery/page": "/gallery",
+  "/blog/page": "/blog",
   "/page": "/",
+  "/gallery/page": "/gallery",
   "/resume/page": "/resume",
   "/skills/page": "/skills",
-  "/experience/page": "/experience",
   "/projects/page": "/projects",
+  "/experience/page": "/experience",
   "/projects/[slug]/page": "/projects/[slug]"
 }

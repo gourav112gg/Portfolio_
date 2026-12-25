@@ -67,7 +67,21 @@ export default function HeroSection() {
 
   return (
     <section className="min-h-screen relative flex flex-col justify-between pt-28 pb-8 px-6 md:px-14 overflow-hidden hero-spotlight">
-      {/* Left edge vertical rotated white pill tab */}
+      {/* Subtle Dot-Grid Background + Diagonal Spotlight Beams */}
+      <div
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle,_#444_0.5px,_transparent_0.5px)] [background-size:24px_24px] opacity-20"
+        aria-hidden="true"
+      />
+      <div
+        className="pointer-events-none absolute -top-40 left-1/4 w-[600px] h-[900px] -rotate-45 bg-gradient-to-b from-black/[0.04] dark:from-white/[0.07] via-transparent to-transparent blur-3xl"
+        aria-hidden="true"
+      />
+      <div
+        className="pointer-events-none absolute -top-20 right-1/4 w-[420px] h-[750px] -rotate-45 bg-gradient-to-b from-black/[0.03] dark:from-white/[0.05] via-transparent to-transparent blur-2xl"
+        aria-hidden="true"
+      />
+
+      {/* Left edge vertical rotated solid white pill tab (no green dot) */}
       <motion.div
         initial={{ opacity: 0, x: -16 }}
         animate={{ opacity: 1, x: 0 }}
@@ -77,12 +91,9 @@ export default function HeroSection() {
         <Link
           href="/contact"
           style={{ writingMode: "vertical-rl" }}
-          className="rotate-180 flex items-center gap-2.5 bg-black text-white dark:bg-white dark:text-black px-2 py-4 rounded-l-xl font-mono-code text-[10px] font-semibold tracking-[0.22em] uppercase shadow-lg hover:px-2.5 transition-all"
+          className="rotate-180 flex items-center bg-black text-white dark:bg-white dark:text-black px-2 py-4 rounded-l-xl font-mono-code text-[10px] font-semibold tracking-[0.22em] uppercase shadow-lg hover:px-2.5 transition-all"
         >
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-          <span>
-            {t("AVAILABLE FOR OPPORTUNITY", "TERSEDIA UNTUK PELUANG")}
-          </span>
+          {t("AVAILABLE FOR OPPORTUNITY", "TERSEDIA UNTUK PELUANG")}
         </Link>
       </motion.div>
 
@@ -91,7 +102,7 @@ export default function HeroSection() {
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.65, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-        className="max-w-[1600px] w-full mx-auto"
+        className="relative z-10 max-w-[1600px] w-full mx-auto"
       >
         <p className="font-mono-code text-[11px] tracking-[0.2em] uppercase max-w-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
           {t(
@@ -101,36 +112,48 @@ export default function HeroSection() {
         </p>
       </motion.div>
 
-      {/* Center Monumental 3-Line Headline */}
-      <div className="max-w-[1600px] w-full mx-auto my-auto py-10 sm:py-12">
-        <h1 className="text-5xl sm:text-7xl md:text-8xl lg:text-[7.5rem] font-black tracking-tighter leading-[0.9] uppercase select-none">
-          {/* Line 1: AI & DATA + GitHub */}
+      {/* Center Monumental 3-Line Headline with Corner-Tucked Social Icons */}
+      <div className="relative z-10 max-w-[1600px] w-full mx-auto my-auto py-10 sm:py-12">
+        <h1 className="text-5xl sm:text-7xl md:text-8xl lg:text-[7.75rem] font-black tracking-tighter leading-[0.9] uppercase select-none">
+          {/* Line 1: AI & DATA + GitHub tucked at top-right corner */}
           <motion.span
             initial={{ opacity: 0, y: 28 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-            className="flex flex-wrap items-center gap-x-3 sm:gap-x-4"
+            className="flex items-start gap-2"
           >
-            <span>AI &amp; DATA</span>
+            <span className="bg-gradient-to-r from-zinc-950 via-zinc-950 to-zinc-400 dark:from-white dark:via-white dark:to-zinc-500 bg-clip-text text-transparent">
+              AI &amp; DATA
+            </span>
             <a
               href="https://github.com/Arfazrll"
               target="_blank"
               rel="noreferrer"
               aria-label="GitHub"
               title="GitHub"
-              className="inline-flex items-center justify-center w-9 h-9 sm:w-11 sm:h-11 rounded-full border border-black/20 dark:border-white/25 text-zinc-700 dark:text-zinc-300 hover:border-black dark:hover:border-white hover:text-black dark:hover:text-white hover:scale-110 transition-all"
+              className="mt-1 sm:mt-2 inline-flex items-center justify-center text-zinc-600 dark:text-zinc-400 hover:text-black dark:hover:text-white hover:scale-110 transition-all"
             >
               <GithubOutlineIcon />
             </a>
           </motion.span>
 
-          {/* Line 2: SOFT + Lightning SVG + WARE + LinkedIn */}
+          {/* Line 2: LinkedIn tucked at top-left of SOFT + Lightning SVG + WARE */}
           <motion.span
             initial={{ opacity: 0, y: 28 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
             className="flex flex-wrap items-center gap-x-2 sm:gap-x-3"
           >
+            <a
+              href="https://linkedin.com/in/syahril-arfian-almazril"
+              target="_blank"
+              rel="noreferrer"
+              aria-label="LinkedIn"
+              title="LinkedIn"
+              className="self-start mt-1 sm:mt-2 inline-flex items-center justify-center text-zinc-600 dark:text-zinc-400 hover:text-black dark:hover:text-white hover:scale-110 transition-all"
+            >
+              <LinkedinOutlineIcon />
+            </a>
             <span>SOFT</span>
             <motion.span
               whileHover={{ scale: 1.18, rotate: [0, -8, 8, 0] }}
@@ -153,20 +176,12 @@ export default function HeroSection() {
                 />
               </svg>
             </motion.span>
-            <span>WARE</span>
-            <a
-              href="https://linkedin.com/in/syahril-arfian-almazril"
-              target="_blank"
-              rel="noreferrer"
-              aria-label="LinkedIn"
-              title="LinkedIn"
-              className="inline-flex items-center justify-center w-9 h-9 sm:w-11 sm:h-11 rounded-full border border-black/20 dark:border-white/25 text-zinc-700 dark:text-zinc-300 hover:border-black dark:hover:border-white hover:text-black dark:hover:text-white hover:scale-110 transition-all ml-1 sm:ml-2"
-            >
-              <LinkedinOutlineIcon />
-            </a>
+            <span className="bg-gradient-to-r from-zinc-950 via-zinc-950 to-zinc-400 dark:from-white dark:via-white dark:to-zinc-500 bg-clip-text text-transparent">
+              WARE
+            </span>
           </motion.span>
 
-          {/* Line 3: EN + Robot Face SVG + GINEER + Instagram */}
+          {/* Line 3: EN + Robot Face SVG + GINEER + Instagram tucked at top-right */}
           <motion.span
             initial={{ opacity: 0, y: 28 }}
             animate={{ opacity: 1, y: 0 }}
@@ -204,26 +219,25 @@ export default function HeroSection() {
                   rx="10"
                   fill="#eab308"
                 />
+                <rect x="4" y="26" width="6" height="14" rx="3" fill="#ca8a04" />
+                <rect x="54" y="26" width="6" height="14" rx="3" fill="#ca8a04" />
                 <circle cx="23" cy="30" r="4.5" fill="#09090b" />
                 <circle cx="41" cy="30" r="4.5" fill="#09090b" />
-                <rect
-                  x="21"
-                  y="41"
-                  width="22"
-                  height="4.5"
-                  rx="2.25"
-                  fill="#09090b"
-                />
+                <circle cx="24" cy="29" r="1.4" fill="#ffffff" />
+                <circle cx="42" cy="29" r="1.4" fill="#ffffff" />
+                <rect x="21" y="40" width="22" height="4.5" rx="2.25" fill="#09090b" />
               </svg>
             </motion.span>
-            <span>GINEER</span>
+            <span className="bg-gradient-to-r from-zinc-950 via-zinc-950 to-zinc-400 dark:from-white dark:via-white dark:to-zinc-500 bg-clip-text text-transparent">
+              GINEER
+            </span>
             <a
               href="https://instagram.com/arfazrll"
               target="_blank"
               rel="noreferrer"
               aria-label="Instagram"
               title="Instagram"
-              className="inline-flex items-center justify-center w-9 h-9 sm:w-11 sm:h-11 rounded-full border border-black/20 dark:border-white/25 text-zinc-700 dark:text-zinc-300 hover:border-black dark:hover:border-white hover:text-black dark:hover:text-white hover:scale-110 transition-all ml-1 sm:ml-2"
+              className="self-start mt-1 sm:mt-2 inline-flex items-center justify-center text-zinc-600 dark:text-zinc-400 hover:text-black dark:hover:text-white hover:scale-110 transition-all"
             >
               <InstagramOutlineIcon />
             </a>
@@ -231,24 +245,26 @@ export default function HeroSection() {
         </h1>
       </div>
 
-      {/* Right Bio Blurb + Bottom Bar */}
-      <div className="max-w-[1600px] w-full mx-auto flex flex-col gap-6">
-        <motion.p
+      {/* Right Bio Blurb + Bottom Hairline Bar */}
+      <div className="relative z-10 max-w-[1600px] w-full mx-auto space-y-6">
+        <motion.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.65, delay: 0.4, ease: [0.22, 1, 0.36, 1] }}
-          className="font-mono-code text-[11px] tracking-[0.2em] uppercase max-w-xs ml-auto text-right text-zinc-600 dark:text-zinc-400 leading-relaxed"
+          transition={{ duration: 0.65, delay: 0.45, ease: [0.22, 1, 0.36, 1] }}
+          className="flex justify-end"
         >
-          {t(
-            "OPEN TO ALL FORMS OF COLLABORATION, REGARDLESS OF LOCATION AND LANGUAGE.",
-            "TERBUKA UNTUK SEGALA BENTUK KOLABORASI, TANPA BATAS LOKASI DAN BAHASA."
-          )}
-        </motion.p>
+          <p className="font-mono-code text-[11px] tracking-[0.2em] uppercase max-w-xs ml-auto text-right text-zinc-600 dark:text-zinc-400 leading-relaxed">
+            {t(
+              "OPEN TO ALL FORMS OF COLLABORATION, REGARDLESS OF LOCATION AND LANGUAGE.",
+              "TERBUKA UNTUK SEGALA BENTUK KOLABORASI, TANPA BATAS LOKASI DAN BAHASA."
+            )}
+          </p>
+        </motion.div>
 
         <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.65, delay: 0.45, ease: [0.22, 1, 0.36, 1] }}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.7, delay: 0.55 }}
           className="border-t border-black/10 dark:border-white/10 pt-5 flex items-center justify-between"
         >
           <span className="font-mono-code text-xs tracking-widest text-zinc-600 dark:text-zinc-400">
@@ -259,7 +275,7 @@ export default function HeroSection() {
             href="/resume"
             aria-label={t("View Resume", "Lihat Resume")}
             title={t("View Resume", "Lihat Resume")}
-            className="w-12 h-12 rounded-full bg-black text-white dark:bg-white dark:text-black flex items-center justify-center hover:scale-110 transition-transform shadow-md"
+            className="w-12 h-12 rounded-full bg-black text-white dark:bg-white dark:text-black flex items-center justify-center shadow-lg hover:scale-105 active:scale-95 transition-transform"
           >
             <ArrowDownRight className="w-5 h-5" />
           </Link>

@@ -2,8 +2,8 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { motion, useInView } from "framer-motion";
-import { ArrowUpRight } from "lucide-react";
+import { motion, useInView, useScroll, useTransform } from "framer-motion";
+import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { useApp } from "@/context/AppContext";
 
 interface StatItem {
@@ -24,8 +24,8 @@ const STATS: StatItem[] = [
     labelId: "IPK Saat Ini",
     target: 3.62,
     decimals: 2,
-    suffixEn: "/4.0",
-    suffixId: "/4.0",
+    suffixEn: " /4.0",
+    suffixId: " /4.0",
     href: "/resume",
   },
   {
@@ -44,8 +44,8 @@ const STATS: StatItem[] = [
     labelId: "Pengalaman Profesional",
     target: 2,
     decimals: 0,
-    suffixEn: " Years",
-    suffixId: " Tahun",
+    suffixEn: "Years",
+    suffixId: "Tahun",
     href: "/experience",
   },
   {
@@ -70,22 +70,21 @@ function AnimatedCounter({
   suffix: string;
 }) {
   const ref = useRef<HTMLSpanElement>(null);
-  const isInView = useInView(ref, { once: true, amount: 0.4 });
+  const isInView = useInView(ref, { once: true, amount: 0.3 });
   const [displayValue, setDisplayValue] = useState<string>(
-    decimals > 0 ? (0).toFixed(decimals) : "0"
+    decimals > 0 ? target.toFixed(decimals) : target.toString()
   );
 
   useEffect(() => {
     if (!isInView) return;
 
-    const duration = 1400;
+    const duration = 1200;
     const startTime = performance.now();
     let frameId: number;
 
     const tick = (now: number) => {
       const elapsed = now - startTime;
       const progress = Math.min(elapsed / duration, 1);
-      // Cubic ease-out
       const eased = 1 - Math.pow(1 - progress, 3);
       const current = target * eased;
 
@@ -114,7 +113,7 @@ function AnimatedCounter({
   );
 }
 
-function FourPointStar({ className = "w-5 h-5" }: { className?: string }) {
+function FourPointStar({ className = "w-10 h-10" }: { className?: string }) {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -129,278 +128,235 @@ function FourPointStar({ className = "w-5 h-5" }: { className?: string }) {
 
 export default function AboutFocusStats() {
   const { t } = useApp();
+  const trackRef = useRef<HTMLDivElement>(null);
 
-  const headingLines = [
-    t(
-      "Data that speaks. AI that reasons.",
-      "Data yang berbicara. AI yang bernalar."
-    ),
-    t("Software that ships.", "Perangkat lunak yang siap rilis."),
-    t("Three disciplines, one engineer", "Tiga disiplin, satu insinyur"),
-    t("and the numbers behind the work.", "dan angka di balik setiap karya."),
-  ];
+  const { scrollYProgress } = useScroll({
+    target: trackRef,
+    offset: ["start start", "end end"],
+  });
+
+  // Scrub horizontally from Panel 1 (Stats) to Panel 2 (About Me)
+  const trackX = useTransform(scrollYProgress, [0.1, 0.55], ["0vw", "-100vw"]);
+  // Outer frame subtle scale + radius during scrub
+  const frameScale = useTransform(scrollYProgress, [0, 0.15, 0.5], [1, 0.985, 1]);
+  // Rising rounded-t-[80px] About Me curtain inside Panel 2
+  const aboutCardY = useTransform(scrollYProgress, [0.5, 0.85], ["28vh", "0vh"]);
+  const aboutCardScale = useTransform(scrollYProgress, [0.5, 0.85], [0.91, 1]);
 
   return (
-    <section
-      id="about"
-      className="relative w-full py-24 md:py-36 px-5 sm:px-8 lg:px-16 max-w-7xl mx-auto space-y-28 md:space-y-40"
-    >
-      {/* BLOCK 1: CORE FOCUS CARD */}
-      <motion.div
-        initial={{ opacity: 0, y: 28 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.2 }}
-        transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-        className="border border-red-900/50 dark:border-red-500/30 relative p-8 md:p-14 bg-zinc-50/40 dark:bg-white/[0.015]"
-      >
-        {/* 4 Corner Red Square Anchors */}
-        <span
-          className="absolute -top-1 -left-1 w-2 h-2 bg-red-500"
-          aria-hidden="true"
-        />
-        <span
-          className="absolute -top-1 -right-1 w-2 h-2 bg-red-500"
-          aria-hidden="true"
-        />
-        <span
-          className="absolute -bottom-1 -left-1 w-2 h-2 bg-red-500"
-          aria-hidden="true"
-        />
-        <span
-          className="absolute -bottom-1 -right-1 w-2 h-2 bg-red-500"
-          aria-hidden="true"
-        />
+    <div className="relative">
+      {/* STICKY Z-0 BACKDROP: CORE FOCUS */}
+      <div className="sticky top-0 h-screen w-full flex items-center justify-center z-0 overflow-hidden px-4 sm:px-8 md:px-14 bg-white dark:bg-[#050507]">
+        <div className="relative w-full max-w-[1440px] border border-red-900/60 dark:border-red-500/40 p-7 sm:p-12 md:p-16 bg-zinc-50/40 dark:bg-black/40">
+          {/* 4 Red Corner Square Anchors */}
+          <span className="absolute -top-1 -left-1 w-2 h-2 bg-red-500" aria-hidden="true" />
+          <span className="absolute -top-1 -right-1 w-2 h-2 bg-red-500" aria-hidden="true" />
+          <span className="absolute -bottom-1 -left-1 w-2 h-2 bg-red-500" aria-hidden="true" />
+          <span className="absolute -bottom-1 -right-1 w-2 h-2 bg-red-500" aria-hidden="true" />
 
-        {/* Top Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-4 mb-10 md:mb-14">
-          <span className="font-mono-code text-xs tracking-[0.22em] uppercase text-red-600 dark:text-red-400">
-            {t("CORE FOCUS", "FOKUS UTAMA")}
-          </span>
-          <span className="font-mono-code text-xs tracking-[0.22em] uppercase text-zinc-500 dark:text-zinc-400">
-            {t("AI, DATA & SOFTWARE ENGINEER", "INSINYUR AI, DATA & PERANGKAT LUNAK")}
-          </span>
-        </div>
-
-        {/* Large Editorial Quote */}
-        <h2 className="text-3xl md:text-5xl lg:text-6xl font-bold tracking-tight leading-tight text-zinc-900 dark:text-white mb-12 md:mb-16">
-          {t("Applied AI. Scalable Data.", "AI Terapan. Data Skalabel.")}{" "}
-          <span className="font-editorial italic font-normal text-zinc-800 dark:text-zinc-100">
-            {t("robust software engineering", "rekayasa perangkat lunak tangguh")}
-          </span>
-          .
-        </h2>
-
-        {/* Bottom 3-Column Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 pt-10 border-t border-black/10 dark:border-white/10">
-          {/* Col 1 */}
-          <div className="space-y-3">
-            <p className="text-base md:text-lg leading-relaxed text-zinc-700 dark:text-zinc-300">
-              {t(
-                "I build intelligent systems and the",
-                "Saya membangun sistem cerdas dan"
-              )}{" "}
-              <span className="font-editorial italic text-zinc-950 dark:text-white">
-                {t("data infrastructure", "infrastruktur data")}
-              </span>{" "}
-              {t(
-                "that makes them reliable at scale.",
-                "yang membuatnya andal dalam skala besar."
-              )}
-            </p>
-          </div>
-
-          {/* Col 2 */}
-          <div className="space-y-3">
-            <p className="font-mono-code text-[11px] tracking-[0.2em] uppercase text-zinc-500 dark:text-zinc-400">
-              {t("SCOPE & PLATFORM", "CAKUPAN & PLATFORM")}
-            </p>
-            <p className="text-sm md:text-base leading-relaxed text-zinc-600 dark:text-zinc-400">
-              {t(
-                "Focusing on predictive models, optimized data processing, and RAG pipelines designed for production environments and measurable performance.",
-                "Berfokus pada model prediktif, pemrosesan data teroptimasi, dan pipeline RAG yang dirancang untuk lingkungan produksi dan performa terukur."
-              )}
-            </p>
-            <p className="font-editorial italic text-sm text-red-600 dark:text-red-400 pt-1">
-              {t(
-                "Bridging labs and live systems.",
-                "Menjembatani riset dan sistem produksi."
-              )}
-            </p>
-          </div>
-
-          {/* Col 3 */}
-          <div className="space-y-3">
-            <p className="font-mono-code text-[11px] tracking-[0.2em] uppercase text-zinc-500 dark:text-zinc-400">
-              {t("INTEGRATION", "INTEGRASI")}
-            </p>
-            <p className="text-sm md:text-base leading-relaxed text-zinc-600 dark:text-zinc-400">
-              {t(
-                "Beyond models, I architect full-stack ecosystems: secure backends, robust data architectures, and scalable pipelines.",
-                "Di luar model, saya merancang ekosistem full-stack: backend aman, arsitektur data tangguh, dan pipeline skalabel."
-              )}
-            </p>
-            <span className="font-signature text-3xl text-zinc-900 dark:text-white block pt-1 select-none">
-              Azril
+          {/* Top Bar */}
+          <div className="flex flex-wrap items-center justify-between gap-4 mb-10 md:mb-14">
+            <span className="font-mono-code text-xs tracking-[0.22em] uppercase text-red-600 dark:text-red-500">
+              {t("CORE FOCUS", "FOKUS UTAMA")}
+            </span>
+            <span className="font-mono-code text-xs tracking-[0.22em] uppercase text-zinc-500 dark:text-zinc-400">
+              {t("AI, DATA & SOFTWARE ENGINEER", "INSINYUR AI, DATA & PERANGKAT LUNAK")}
             </span>
           </div>
-        </div>
-      </motion.div>
 
-      {/* BLOCK 2: PROFESSIONAL STATISTICS & INTRO */}
-      <div className="space-y-14">
-        {/* Pill Badge */}
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.4 }}
-          transition={{ duration: 0.5 }}
-        >
-          <span className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full border border-black/15 dark:border-white/15 bg-black/[0.03] dark:bg-white/[0.03] font-mono-code text-[11px] tracking-[0.2em] uppercase text-zinc-700 dark:text-zinc-300">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_8px_rgba(52,211,153,0.85)]" />
-            {t("PROFESSIONAL STATISTICS", "STATISTIK PROFESIONAL")}
-          </span>
-        </motion.div>
-
-        {/* Stacked Headings + Right Scroll Cue */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8">
-          <div className="space-y-1.5">
-            {headingLines.map((line, index) => (
-              <motion.p
-                key={index}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.5 }}
-                transition={{
-                  duration: 0.55,
-                  delay: index * 0.08,
-                  ease: [0.22, 1, 0.36, 1],
-                }}
-                className={`text-2xl sm:text-3xl md:text-4xl lg:text-[2.65rem] font-bold tracking-tight leading-[1.15] ${
-                  index >= 2
-                    ? "text-zinc-500 dark:text-zinc-400 font-medium"
-                    : "text-zinc-900 dark:text-white"
-                }`}
-              >
-                {line}
-              </motion.p>
-            ))}
-          </div>
-
-          <motion.div
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.25 }}
-            className="font-mono-code text-xs tracking-[0.2em] uppercase text-zinc-500 dark:text-zinc-400 shrink-0"
-          >
-            {t("↓ Scroll to Explore", "↓ Gulir untuk Menjelajah")}
-          </motion.div>
-        </div>
-
-        {/* 4 Stat Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
-          {STATS.map((stat, idx) => (
-            <motion.div
-              key={stat.id}
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.3 }}
-              transition={{
-                duration: 0.5,
-                delay: idx * 0.08,
-                ease: [0.22, 1, 0.36, 1],
-              }}
-            >
-              <Link
-                href={stat.href}
-                className="group relative flex flex-col justify-between p-6 md:p-8 h-44 md:h-48 rounded-xl border border-black/10 dark:border-white/10 bg-zinc-50/70 dark:bg-white/[0.02] hover:bg-zinc-100/90 dark:hover:bg-white/[0.05] hover:border-black/25 dark:hover:border-white/25 transition-all duration-300"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="font-mono-code text-xs uppercase tracking-[0.16em] text-zinc-500 dark:text-zinc-400">
-                    {t(stat.labelEn, stat.labelId)}
-                  </span>
-                  <ArrowUpRight className="w-4 h-4 text-zinc-400 dark:text-zinc-500 group-hover:text-zinc-900 dark:group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-300" />
-                </div>
-
-                <div className="text-3xl md:text-4xl font-bold tracking-tight text-zinc-900 dark:text-white">
-                  <AnimatedCounter
-                    target={stat.target}
-                    decimals={stat.decimals}
-                    suffix={t(stat.suffixEn, stat.suffixId)}
-                  />
-                </div>
-              </Link>
-            </motion.div>
-          ))}
-        </div>
-      </div>
-
-      {/* BLOCK 3: ABOUT ME / SHORT STORY TRANSITION */}
-      <div className="space-y-12 pt-4">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-8">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.3 }}
-            transition={{ duration: 0.6 }}
-            className="space-y-4"
-          >
-            <span className="inline-flex items-center px-3.5 py-1 rounded-full border border-black/15 dark:border-white/15 font-mono-code text-xs uppercase tracking-[0.2em] text-zinc-700 dark:text-zinc-300">
-              {t("About Me", "Tentang Saya")}
+          {/* Large Editorial Quote */}
+          <h2 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.06] text-zinc-950 dark:text-white mb-12 md:mb-16">
+            &ldquo;{t("Applied AI.", "AI Terapan.")}{" "}
+            <span className="text-zinc-400 dark:text-zinc-500">
+              {t("Scalable Data.", "Data Skalabel.")}
+            </span>{" "}
+            <span className="font-editorial italic font-normal text-zinc-900 dark:text-zinc-100">
+              {t("robust software engineering", "rekayasa perangkat lunak tangguh")}
             </span>
-            <h3 className="font-editorial italic text-3xl md:text-5xl text-zinc-900 dark:text-white">
-              {t("My Short Story", "Cerita Singkat Saya")}
-            </h3>
-          </motion.div>
+            .&rdquo;
+          </h2>
 
-          {/* Stylized Portrait Placeholder Card */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.96 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true, amount: 0.3 }}
-            transition={{ duration: 0.6 }}
-            className="relative w-full sm:w-72 rounded-2xl border border-black/10 dark:border-white/15 bg-zinc-100/80 dark:bg-zinc-900/70 p-5 overflow-hidden"
-          >
-            <div
-              className="absolute inset-0 opacity-30 dark:opacity-20 pointer-events-none"
-              style={{
-                backgroundImage:
-                  "radial-gradient(circle at 80% 20%, rgba(163, 230, 53, 0.25), transparent 55%)",
-              }}
-            />
-            <div className="relative flex items-center justify-between mb-6">
-              <span className="font-mono-code text-[11px] uppercase tracking-[0.2em] text-zinc-500 dark:text-zinc-400">
-                {t("Profile", "Profil")}
+          {/* Bottom 3-Column Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 pt-10 border-t border-black/10 dark:border-white/10">
+            <div>
+              <p className="text-base md:text-lg leading-relaxed text-zinc-700 dark:text-zinc-300">
+                {t(
+                  "I build intelligent systems and the",
+                  "Saya membangun sistem cerdas dan"
+                )}{" "}
+                <span className="font-editorial italic text-zinc-950 dark:text-white">
+                  {t("data infrastructure", "infrastruktur data")}
+                </span>{" "}
+                {t(
+                  "that makes them reliable at scale.",
+                  "yang membuatnya andal dalam skala besar."
+                )}
+              </p>
+            </div>
+
+            <div className="space-y-2.5">
+              <p className="font-mono-code text-[11px] tracking-[0.2em] uppercase text-zinc-500 dark:text-zinc-400">
+                {t("SCOPE & PLATFORM", "CAKUPAN & PLATFORM")}
+              </p>
+              <p className="text-sm md:text-base leading-relaxed text-zinc-600 dark:text-zinc-400">
+                {t(
+                  "Focusing on predictive models, optimized data processing, and RAG pipelines designed for production environments and measurable performance.",
+                  "Berfokus pada model prediktif, pemrosesan data teroptimasi, dan pipeline RAG yang dirancang untuk lingkungan produksi dan performa terukur."
+                )}
+              </p>
+              <p className="font-editorial italic text-sm text-red-600 dark:text-red-400 pt-1">
+                {t(
+                  "Bridging labs and live systems.",
+                  "Menjembatani riset dan sistem produksi."
+                )}
+              </p>
+            </div>
+
+            <div className="space-y-2.5">
+              <p className="font-mono-code text-[11px] tracking-[0.2em] uppercase text-zinc-500 dark:text-zinc-400">
+                {t("INTEGRATION", "INTEGRASI")}
+              </p>
+              <p className="text-sm md:text-base leading-relaxed text-zinc-600 dark:text-zinc-400">
+                {t(
+                  "Beyond models, I architect full-stack ecosystems: secure backends, robust data architectures, and scalable pipelines.",
+                  "Di luar model, saya merancang ekosistem full-stack: backend aman, arsitektur data tangguh, dan pipeline skalabel."
+                )}
+              </p>
+              <span className="font-signature text-3xl text-zinc-900 dark:text-white block pt-1 select-none">
+                Azril
               </span>
-              <span className="w-2 h-2 rounded-full bg-lime-400" />
             </div>
-            <div className="relative space-y-1">
-              <p className="font-semibold text-base text-zinc-900 dark:text-white">
-                Syahril Arfian Almazril
-              </p>
-              <p className="font-mono-code text-xs text-zinc-500 dark:text-zinc-400">
-                AI & Software Engineer
-              </p>
-            </div>
-          </motion.div>
-        </div>
-
-        {/* Bold Horizontal Scrolling Marquee */}
-        <div className="relative w-full overflow-hidden border-y border-black/10 dark:border-white/10 py-6">
-          <div className="animate-marquee-fast flex items-center gap-8 md:gap-12">
-            {Array.from({ length: 8 }).map((_, i) => (
-              <div key={i} className="flex items-center gap-8 md:gap-12 shrink-0">
-                <span className="text-4xl sm:text-5xl md:text-7xl font-bold tracking-tighter uppercase text-zinc-900 dark:text-white">
-                  AI ENGINEER
-                </span>
-                <span className="w-10 h-10 md:w-12 md:h-12 rounded-full bg-lime-300 text-black flex items-center justify-center shrink-0">
-                  <FourPointStar className="w-5 h-5 md:w-6 md:h-6" />
-                </span>
-              </div>
-            ))}
           </div>
         </div>
       </div>
-    </section>
+
+      {/* CURTAIN Z-10: SLIDES OVER CORE FOCUS (mt-[20vh]) */}
+      <div className="relative z-10 mt-[20vh] bg-white dark:bg-[#050507] shadow-[0_-25px_70px_rgba(0,0,0,0.45)]">
+        {/* BLOCK 0 (h-[520vh]): 200vw HORIZONTAL SCRUBBED TRACK */}
+        <div ref={trackRef} className="relative h-[520vh] w-full">
+          <div className="sticky top-0 h-screen w-full overflow-hidden">
+            <motion.div
+              style={{ x: trackX, scale: frameScale }}
+              className="flex w-[200vw] h-full origin-center"
+            >
+              {/* PANEL 1 (100vw): PROFESSIONAL STATISTICS */}
+              <div className="w-screen h-full flex flex-col justify-between px-6 sm:px-12 md:px-16 py-20 md:py-24 shrink-0">
+                <div className="space-y-6 max-w-5xl">
+                  <div className="inline-flex items-center gap-2.5 rounded-full border border-zinc-200 dark:border-white/15 bg-zinc-100/70 dark:bg-white/[0.04] px-4 py-1.5">
+                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                    <span className="font-mono-code text-[11px] uppercase tracking-[0.22em] text-zinc-700 dark:text-zinc-300">
+                      {t("PROFESSIONAL STATISTICS", "STATISTIK PROFESIONAL")}
+                    </span>
+                  </div>
+
+                  <div className="space-y-2">
+                    <h2 className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-black tracking-tight leading-[1.03] text-zinc-950 dark:text-white">
+                      {t("Data that speaks. AI that reasons.", "Data yang berbicara. AI yang bernalar.")}
+                    </h2>
+                    <h2 className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-black tracking-tight leading-[1.03] text-zinc-950 dark:text-white">
+                      {t("Software that ships.", "Perangkat lunak yang siap rilis.")}
+                    </h2>
+                    <p className="text-2xl sm:text-4xl md:text-5xl font-bold tracking-tight text-zinc-400 dark:text-zinc-500 pt-2">
+                      {t("Three disciplines, one engineer", "Tiga disiplin, satu insinyur")}
+                    </p>
+                    <p className="text-2xl sm:text-4xl md:text-5xl font-editorial italic text-zinc-600 dark:text-zinc-400">
+                      {t("and the numbers behind the work.", "dan angka di balik setiap karya.")}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Bottom Metrics Bar + Scroll to Explore */}
+                <div className="space-y-6">
+                  <div className="flex justify-end">
+                    <span className="inline-flex items-center gap-2 font-mono-code text-xs uppercase tracking-widest text-zinc-500 dark:text-zinc-400">
+                      <ArrowDown className="w-3.5 h-3.5 animate-bounce" />
+                      {t("Scroll to Explore", "Gulir untuk Jelajahi")}
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 border-t border-zinc-200 dark:border-white/10 pt-8">
+                    {STATS.map((stat) => (
+                      <Link
+                        key={stat.id}
+                        href={stat.href}
+                        className="group rounded-2xl border border-zinc-200/80 dark:border-white/10 bg-zinc-50/70 dark:bg-white/[0.02] p-5 hover:border-zinc-400 dark:hover:border-white/30 transition-all"
+                      >
+                        <div className="flex items-center justify-between text-xs font-mono-code uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-3">
+                          <span>{t(stat.labelEn, stat.labelId)}</span>
+                          <ArrowUpRight className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity" />
+                        </div>
+                        <p className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-zinc-950 dark:text-white">
+                          <AnimatedCounter
+                            target={stat.target}
+                            decimals={stat.decimals}
+                            suffix={t(stat.suffixEn, stat.suffixId)}
+                          />
+                        </p>
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* PANEL 2 (100vw): RISING ROUNDED-T-[80px] ABOUT ME CURTAIN */}
+              <div className="w-screen h-full relative flex items-end shrink-0 px-2 sm:px-6 pt-16">
+                <motion.div
+                  style={{ y: aboutCardY, scale: aboutCardScale }}
+                  className="w-full h-full origin-bottom rounded-t-[48px] md:rounded-t-[80px] bg-zinc-900 text-white border-t border-x border-white/10 flex flex-col justify-between overflow-hidden px-6 sm:px-14 py-12 md:py-16"
+                >
+                  {/* Top Row: About Me Pill + My Short Story + Portrait Card */}
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    <div className="lg:col-span-7 space-y-5">
+                      <span className="inline-flex items-center rounded-full border border-white/20 px-4 py-1.5 font-mono-code text-xs uppercase tracking-[0.22em] text-zinc-300">
+                        {t("About Me", "Tentang Saya")}
+                      </span>
+                      <h3 className="text-3xl sm:text-5xl font-editorial italic text-white">
+                        {t("My Short Story", "Cerita Singkat Saya")}
+                      </h3>
+                      <p className="text-base sm:text-lg text-zinc-300 leading-relaxed max-w-2xl">
+                        {t(
+                          "An Informatics engineer from Bandung bridging applied machine learning research with resilient full-stack architecture — turning experimental models into reliable production software.",
+                          "Insinyur Informatika dari Bandung yang menjembatani riset machine learning terapan dengan arsitektur full-stack tangguh — mengubah model eksperimental menjadi perangkat lunak produksi."
+                        )}
+                      </p>
+                    </div>
+
+                    <div className="lg:col-span-5 flex justify-start lg:justify-end">
+                      <div className="relative w-52 h-64 sm:w-60 sm:h-72 rounded-3xl overflow-hidden border border-white/15 bg-gradient-to-br from-zinc-800 via-zinc-900 to-black flex flex-col items-center justify-center p-6 text-center shadow-2xl">
+                        <div className="w-20 h-20 rounded-full bg-[#D1FF4D] text-black flex items-center justify-center font-black text-2xl mb-4">
+                          SA
+                        </div>
+                        <p className="font-mono-code text-xs uppercase tracking-[0.2em] text-zinc-400">
+                          Profile
+                        </p>
+                        <p className="text-sm font-semibold text-white mt-1">
+                          Syahril Arfian Almazril
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Giant AI ENGINEER + #D1FF4D Lime 4-Point Star Marquee */}
+                  <div className="w-full overflow-hidden border-t border-white/10 pt-6">
+                    <div className="animate-marquee-fast flex items-center gap-8 whitespace-nowrap">
+                      {[0, 1, 2, 3].map((idx) => (
+                        <div key={idx} className="flex items-center gap-8">
+                          <span className="text-[4.5rem] sm:text-[7.5rem] md:text-[10rem] lg:text-[12rem] font-black tracking-tighter leading-none uppercase text-white">
+                            AI ENGINEER
+                          </span>
+                          <span className="inline-flex items-center justify-center w-14 h-14 sm:w-20 sm:h-20 rounded-full bg-[#D1FF4D] text-black shrink-0">
+                            <FourPointStar className="w-7 h-7 sm:w-10 sm:h-10" />
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </motion.div>
+              </div>
+            </motion.div>
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }

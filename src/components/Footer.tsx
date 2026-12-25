@@ -13,7 +13,6 @@ import {
   Instagram,
   Linkedin,
   Mail,
-  Twitter,
   X,
 } from "lucide-react";
 import { SOCIAL_LINKS } from "@/data/portfolio";
@@ -23,12 +22,12 @@ const DRAWER_MARQUEE =
   "BACKEND ARCHITECTURE • UI/UX DESIGN • CREATIVE CODING • SYSTEM OPTIMIZATION • OPEN TO OPPORTUNITIES • FRONTEND DEVELOPMENT";
 
 const ABOUT_SUBPAGES = [
-  { label: "About Me", href: "/about" },
-  { label: "Projects Archive", href: "/projects" },
-  { label: "Experience & Labs", href: "/experience" },
-  { label: "Certifications", href: "/certificates" },
-  { label: "Journal & Blog", href: "/blog" },
-  { label: "Visual Gallery", href: "/gallery" },
+  { label: "Projects", href: "/projects" },
+  { label: "Experience", href: "/experience" },
+  { label: "Skills", href: "/skills" },
+  { label: "Achievements", href: "/achievements" },
+  { label: "Blog", href: "/blog" },
+  { label: "Gallery", href: "/gallery" },
 ];
 
 export default function Footer() {
@@ -40,7 +39,6 @@ export default function Footer() {
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [jakartaTime, setJakartaTime] = useState<string>("--:--:--");
 
-  // Alternate copyright label every 3.5 seconds
   useEffect(() => {
     const id = setInterval(() => {
       setAltCopyright((prev) => !prev);
@@ -48,29 +46,27 @@ export default function Footer() {
     return () => clearInterval(id);
   }, []);
 
-  // Show scroll-to-top button when scrolled down
+  // Only show scroll-to-top button once scrolled deep into the page
   useEffect(() => {
     const onScroll = () => {
-      setShowScrollTop(window.scrollY > 360);
+      setShowScrollTop(window.scrollY > 1200);
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Live Jakarta UTC+7 clock
   useEffect(() => {
     const updateClock = () => {
       try {
         const now = new Date();
-        const formatted = new Intl.DateTimeFormat("en-GB", {
+        const formatted = new Intl.DateTimeFormat("en-US", {
           timeZone: "Asia/Jakarta",
-          hour: "2-digit",
+          hour: "numeric",
           minute: "2-digit",
-          second: "2-digit",
-          hour12: false,
+          hour12: true,
         }).format(now);
-        setJakartaTime(`${formatted} WIB`);
+        setJakartaTime(`${formatted} UTC+7`);
       } catch {
         setJakartaTime("UTC+7");
       }
@@ -81,7 +77,6 @@ export default function Footer() {
     return () => clearInterval(id);
   }, []);
 
-  // Lock body scroll & Escape handler when drawer is open
   useEffect(() => {
     if (!drawerOpen) return;
     const prevOverflow = document.body.style.overflow;
@@ -104,15 +99,15 @@ export default function Footer() {
 
   return (
     <>
-      {/* Floating Bottom Pill Bar */}
-      <footer className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-1.5rem)] max-w-3xl">
-        <div className="flex items-center justify-between gap-3 rounded-full border border-zinc-200/80 dark:border-white/15 bg-white/85 dark:bg-[#0b0b0f]/85 backdrop-blur-xl px-4 sm:px-5 py-2.5 shadow-[0_10px_40px_-10px_rgba(0,0,0,0.25)] dark:shadow-[0_10px_40px_-10px_rgba(0,0,0,0.8)]">
+      {/* Document-Bottom Footer (not floating over sections) */}
+      <footer className="relative z-20 mt-auto w-full bg-white dark:bg-black border-t border-zinc-200 dark:border-white/10 px-6 md:px-14 py-8">
+        <div className="max-w-[1600px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
           {/* Left: Copyright */}
-          <div className="flex items-center gap-1.5 min-w-0">
+          <div className="flex items-center gap-2 min-w-0">
             <span className="font-mono-code text-xs text-zinc-500 dark:text-zinc-400 shrink-0">
               © 2026
             </span>
-            <div className="relative h-4 overflow-hidden min-w-[140px] sm:min-w-[185px]">
+            <div className="relative h-4 overflow-hidden min-w-[175px]">
               <AnimatePresence mode="wait">
                 <motion.span
                   key={altCopyright ? "rights" : "name"}
@@ -131,58 +126,50 @@ export default function Footer() {
           </div>
 
           {/* Right: Social Icons + MORE ^ */}
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            <div className="hidden sm:flex items-center gap-1">
+          <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1">
               <a
                 href={SOCIAL_LINKS.github}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="GitHub"
-                className="flex h-8 w-8 items-center justify-center rounded-full text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-white/10 hover:text-zinc-900 dark:hover:text-white transition-colors"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-zinc-200 dark:border-white/10 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-white/10 hover:text-zinc-900 dark:hover:text-white transition-colors"
               >
-                <Github className="w-3.5 h-3.5" />
+                <Github className="w-4 h-4" />
               </a>
               <a
                 href={SOCIAL_LINKS.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="LinkedIn"
-                className="flex h-8 w-8 items-center justify-center rounded-full text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-white/10 hover:text-zinc-900 dark:hover:text-white transition-colors"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-zinc-200 dark:border-white/10 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-white/10 hover:text-zinc-900 dark:hover:text-white transition-colors"
               >
-                <Linkedin className="w-3.5 h-3.5" />
+                <Linkedin className="w-4 h-4" />
               </a>
               <a
                 href={SOCIAL_LINKS.instagram}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Instagram"
-                className="flex h-8 w-8 items-center justify-center rounded-full text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-white/10 hover:text-zinc-900 dark:hover:text-white transition-colors"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-zinc-200 dark:border-white/10 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-white/10 hover:text-zinc-900 dark:hover:text-white transition-colors"
               >
-                <Instagram className="w-3.5 h-3.5" />
+                <Instagram className="w-4 h-4" />
               </a>
               <a
                 href={SOCIAL_LINKS.workspace}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Workspace"
-                className="flex h-8 w-8 items-center justify-center rounded-full text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-white/10 hover:text-zinc-900 dark:hover:text-white transition-colors"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-zinc-200 dark:border-white/10 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-white/10 hover:text-zinc-900 dark:hover:text-white transition-colors"
               >
-                <Globe className="w-3.5 h-3.5" />
+                <Globe className="w-4 h-4" />
               </a>
-              <button
-                type="button"
-                aria-label="Twitter"
-                onClick={() => setDrawerOpen(true)}
-                className="flex h-8 w-8 items-center justify-center rounded-full text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-white/10 hover:text-zinc-900 dark:hover:text-white transition-colors"
-              >
-                <Twitter className="w-3.5 h-3.5" />
-              </button>
             </div>
 
             <button
               type="button"
               onClick={() => setDrawerOpen(true)}
-              className="inline-flex items-center gap-1 rounded-full bg-zinc-900 dark:bg-white text-white dark:text-zinc-950 px-3.5 py-1.5 font-mono-code text-[11px] font-semibold uppercase tracking-wider transition-transform hover:scale-[1.03]"
+              className="inline-flex items-center gap-1.5 rounded-full bg-zinc-900 dark:bg-white text-white dark:text-zinc-950 px-4 py-2 font-mono-code text-[11px] font-semibold uppercase tracking-wider transition-transform hover:scale-[1.03]"
             >
               <span>MORE</span>
               <ChevronUp className="w-3.5 h-3.5" />
@@ -191,7 +178,7 @@ export default function Footer() {
         </div>
       </footer>
 
-      {/* Floating Scroll-to-Top Button */}
+      {/* Scroll-to-Top Button (appears only after scrolling down) */}
       <AnimatePresence>
         {showScrollTop && (
           <motion.button
@@ -201,7 +188,7 @@ export default function Footer() {
             exit={{ opacity: 0, scale: 0.85, y: 12 }}
             onClick={scrollToTop}
             aria-label="Scroll to top"
-            className="fixed bottom-4 right-4 sm:right-6 z-40 flex h-11 w-11 items-center justify-center rounded-full border border-zinc-200 dark:border-white/15 bg-white/90 dark:bg-[#0b0b0f]/90 backdrop-blur-xl text-zinc-800 dark:text-white shadow-lg transition-transform hover:-translate-y-0.5"
+            className="fixed bottom-6 right-6 z-40 flex h-11 w-11 items-center justify-center rounded-full bg-zinc-900 text-white dark:bg-white dark:text-black shadow-xl transition-transform hover:-translate-y-0.5"
           >
             <ArrowUp className="w-4 h-4" />
           </motion.button>
@@ -219,54 +206,49 @@ export default function Footer() {
             className="fixed inset-0 z-50 flex flex-col justify-between overflow-y-auto bg-zinc-950 text-white"
           >
             {/* Top Marquee + Close Button */}
-            <div>
-              <div className="border-b border-white/10 py-3.5 overflow-hidden">
-                <div className="animate-marquee-fast">
-                  {[0, 1].map((dup) => (
-                    <span
-                      key={dup}
-                      className="font-mono-code text-xs tracking-[0.25em] uppercase text-zinc-300 whitespace-nowrap pr-8"
-                    >
-                      {DRAWER_MARQUEE} • {DRAWER_MARQUEE} •
-                    </span>
-                  ))}
-                </div>
+            <div className="relative border-b border-white/10 py-4 overflow-hidden">
+              <div className="animate-marquee-left whitespace-nowrap">
+                {[0, 1].map((dup) => (
+                  <span
+                    key={dup}
+                    className="mx-6 font-mono-code text-[11px] uppercase tracking-[0.28em] text-zinc-400"
+                  >
+                    {DRAWER_MARQUEE} •
+                  </span>
+                ))}
               </div>
-
-              <div className="max-w-7xl mx-auto px-5 sm:px-8 pt-6 flex justify-end">
-                <button
-                  type="button"
-                  onClick={() => setDrawerOpen(false)}
-                  aria-label="Close navigation drawer"
-                  className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-zinc-950 shadow-lg transition-transform hover:scale-105"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => setDrawerOpen(false)}
+                aria-label="Close navigation drawer"
+                className="absolute right-5 top-1/2 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-full bg-white text-zinc-950 shadow-lg hover:scale-105 transition-transform"
+              >
+                <X className="w-4 h-4" />
+              </button>
             </div>
 
             {/* 4-Column Directory */}
-            <div className="max-w-7xl w-full mx-auto px-5 sm:px-8 py-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
-              {/* Column 1: LINKS */}
-              <div>
-                <p className="font-mono-code text-[11px] tracking-[0.25em] uppercase text-zinc-500 mb-5">
+            <div className="mx-auto w-full max-w-6xl px-6 sm:px-10 py-14 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
+              {/* Col 1: LINKS */}
+              <div className="space-y-4">
+                <p className="font-mono-code text-[11px] uppercase tracking-[0.24em] text-zinc-500">
                   LINKS
                 </p>
-                <ul className="space-y-3 text-lg font-medium">
+                <ul className="space-y-3 text-xl font-semibold">
                   <li>
                     <Link
                       href="/"
                       onClick={() => setDrawerOpen(false)}
-                      className="hover:text-emerald-400 transition-colors"
+                      className="hover:text-zinc-300 transition-colors"
                     >
-                      {t("Home", "Beranda")}
+                      Home
                     </Link>
                   </li>
                   <li>
                     <Link
                       href="/resume"
                       onClick={() => setDrawerOpen(false)}
-                      className="hover:text-emerald-400 transition-colors"
+                      className="hover:text-zinc-300 transition-colors"
                     >
                       Resume
                     </Link>
@@ -275,32 +257,29 @@ export default function Footer() {
                     <Link
                       href="/contact"
                       onClick={() => setDrawerOpen(false)}
-                      className="hover:text-emerald-400 transition-colors"
+                      className="hover:text-zinc-300 transition-colors"
                     >
-                      {t("Contact", "Kontak")}
+                      Contact
                     </Link>
                   </li>
                   <li>
                     <button
                       type="button"
                       onClick={() => setAboutOpen((prev) => !prev)}
-                      className="inline-flex items-center gap-2 hover:text-emerald-400 transition-colors"
+                      className="inline-flex items-center gap-2 hover:text-zinc-300 transition-colors"
                     >
-                      <span>{t("About", "Tentang")}</span>
-                      {aboutOpen ? (
-                        <ChevronUp className="w-4 h-4" />
-                      ) : (
-                        <ChevronDown className="w-4 h-4" />
-                      )}
+                      <span>About</span>
+                      <ChevronDown
+                        className={`w-4 h-4 transition-transform ${aboutOpen ? "rotate-180" : ""}`}
+                      />
                     </button>
-
                     <AnimatePresence>
                       {aboutOpen && (
                         <motion.ul
-                          initial={{ opacity: 0, height: 0 }}
-                          animate={{ opacity: 1, height: "auto" }}
-                          exit={{ opacity: 0, height: 0 }}
-                          className="mt-2.5 ml-3 space-y-2 border-l border-white/15 pl-3.5 text-sm text-zinc-400 overflow-hidden"
+                          initial={{ height: 0, opacity: 0 }}
+                          animate={{ height: "auto", opacity: 1 }}
+                          exit={{ height: 0, opacity: 0 }}
+                          className="overflow-hidden pl-3 pt-2 space-y-2 text-sm font-normal text-zinc-400"
                         >
                           {ABOUT_SUBPAGES.map((sub) => (
                             <li key={sub.href}>
@@ -320,18 +299,18 @@ export default function Footer() {
                 </ul>
               </div>
 
-              {/* Column 2: SOCIALS */}
-              <div>
-                <p className="font-mono-code text-[11px] tracking-[0.25em] uppercase text-zinc-500 mb-5">
+              {/* Col 2: SOCIALS */}
+              <div className="space-y-4">
+                <p className="font-mono-code text-[11px] uppercase tracking-[0.24em] text-zinc-500">
                   SOCIALS
                 </p>
-                <ul className="space-y-3 text-lg font-medium">
+                <ul className="space-y-3 text-base text-zinc-300">
                   <li>
                     <a
                       href={SOCIAL_LINKS.email}
-                      className="inline-flex items-center gap-2 hover:text-emerald-400 transition-colors"
+                      className="inline-flex items-center gap-2 hover:text-white transition-colors"
                     >
-                      <Mail className="w-4 h-4 text-zinc-400" />
+                      <Mail className="w-4 h-4" />
                       <span>Email</span>
                     </a>
                   </li>
@@ -340,9 +319,8 @@ export default function Footer() {
                       href={SOCIAL_LINKS.linkedin}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 hover:text-emerald-400 transition-colors"
+                      className="inline-flex items-center gap-2 hover:text-white transition-colors"
                     >
-                      <Linkedin className="w-4 h-4 text-zinc-400" />
                       <span>LinkedIn</span>
                       <ExternalLink className="w-3.5 h-3.5 text-zinc-500" />
                     </a>
@@ -352,9 +330,8 @@ export default function Footer() {
                       href={SOCIAL_LINKS.instagram}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 hover:text-emerald-400 transition-colors"
+                      className="inline-flex items-center gap-2 hover:text-white transition-colors"
                     >
-                      <Instagram className="w-4 h-4 text-zinc-400" />
                       <span>Instagram</span>
                       <ExternalLink className="w-3.5 h-3.5 text-zinc-500" />
                     </a>
@@ -364,9 +341,8 @@ export default function Footer() {
                       href={SOCIAL_LINKS.github}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 hover:text-emerald-400 transition-colors"
+                      className="inline-flex items-center gap-2 hover:text-white transition-colors"
                     >
-                      <Github className="w-4 h-4 text-zinc-400" />
                       <span>GitHub</span>
                       <ExternalLink className="w-3.5 h-3.5 text-zinc-500" />
                     </a>
@@ -374,37 +350,36 @@ export default function Footer() {
                 </ul>
               </div>
 
-              {/* Column 3: LOCAL TIME */}
-              <div>
-                <p className="font-mono-code text-[11px] tracking-[0.25em] uppercase text-zinc-500 mb-5">
+              {/* Col 3: LOCAL TIME */}
+              <div className="space-y-4">
+                <p className="font-mono-code text-[11px] uppercase tracking-[0.24em] text-zinc-500">
                   LOCAL TIME
                 </p>
-                <p className="font-mono-code text-2xl font-semibold tracking-tight text-white">
+                <p className="font-mono-code text-lg font-semibold text-white">
                   {jakartaTime}
                 </p>
-                <p className="mt-2 text-sm text-zinc-400">Jakarta, Indonesia</p>
+                <a
+                  href="https://maps.google.com/?q=Jakarta,Indonesia"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-block text-sm text-zinc-400 hover:text-white underline underline-offset-4"
+                >
+                  Jakarta, Indonesia
+                </a>
               </div>
 
-              {/* Column 4: VERSION */}
-              <div>
-                <p className="font-mono-code text-[11px] tracking-[0.25em] uppercase text-zinc-500 mb-5">
+              {/* Col 4: VERSION */}
+              <div className="space-y-4">
+                <p className="font-mono-code text-[11px] uppercase tracking-[0.24em] text-zinc-500">
                   VERSION
                 </p>
-                <p className="font-mono-code text-lg font-medium text-white">
-                  2026 © Edition
-                </p>
-                <p className="mt-2 text-sm text-zinc-400">
-                  {t(
-                    "Engineered with Next.js 15 & TypeScript",
-                    "Dibangun dengan Next.js 15 & TypeScript"
-                  )}
-                </p>
+                <p className="text-lg font-semibold text-white">2026 © Edition</p>
               </div>
             </div>
 
             {/* Oversized Bottom Wordmark */}
-            <div className="w-full overflow-hidden border-t border-white/10 pt-4 pb-2 px-4 select-none">
-              <p className="text-center font-bold uppercase tracking-[0.06em] text-[15vw] leading-[0.85] text-white/90">
+            <div className="w-full overflow-hidden border-t border-white/10 pt-4 pb-2 px-4 text-center select-none">
+              <p className="font-black tracking-tighter leading-[0.82] text-[15vw] text-white/95">
                 ARFAZRLL
               </p>
             </div>

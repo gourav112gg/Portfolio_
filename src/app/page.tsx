@@ -11,7 +11,7 @@ import Footer from "@/components/Footer";
 
 export default function HomePage() {
   return (
-    <main className="relative min-h-screen bg-white text-zinc-950 dark:bg-[#050507] dark:text-white">
+    <main className="relative min-h-screen flex flex-col bg-white text-zinc-950 dark:bg-[#050507] dark:text-white">
       <Preloader />
       <Navbar />
       <HeroSection />

@@ -2,14 +2,40 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import {
-  AnimatePresence,
   motion,
   useMotionValueEvent,
   useScroll,
+  AnimatePresence,
 } from "framer-motion";
+import {
+  Brain,
+  Cpu,
+  Database,
+  Eye,
+  GitBranch,
+  Layers,
+  Lightbulb,
+  MessageSquare,
+  Shield,
+  Sparkles,
+  Terminal,
+  TrendingUp,
+  Users,
+  Code2,
+  Target,
+  Crown,
+  Server,
+  Workflow,
+} from "lucide-react";
 import { useApp } from "@/context/AppContext";
 
-interface Pillar {
+interface CubeFaceSpec {
+  label: string;
+  bg: string;
+  Icon: React.ComponentType<{ className?: string }>;
+}
+
+interface FeatureSpec {
   id: string;
   number: string;
   titleEn: string;
@@ -17,13 +43,19 @@ interface Pillar {
   descriptionEn: string;
   descriptionId: string;
   skills: string[];
-  cubeFaces: [string, string, string, string, string, string];
-  accentClass: string;
-  glowColor: string;
-  borderAccent: string;
+  wipeColor: string;
+  cubeSide: "left" | "right";
+  faces: [
+    CubeFaceSpec,
+    CubeFaceSpec,
+    CubeFaceSpec,
+    CubeFaceSpec,
+    CubeFaceSpec,
+    CubeFaceSpec,
+  ];
 }
 
-const PILLARS: Pillar[] = [
+const FEATURES: FeatureSpec[] = [
   {
     id: "intelligence-systems",
     number: "01",
@@ -41,10 +73,16 @@ const PILLARS: Pillar[] = [
       "MLOps",
       "Data Analytics",
     ],
-    cubeFaces: ["AI", "NN", "LLM", "DATA", "VISION", "ML"],
-    accentClass: "text-sky-500 dark:text-sky-400",
-    glowColor: "rgba(56, 189, 248, 0.18)",
-    borderAccent: "border-sky-500/40 dark:border-sky-400/40",
+    wipeColor: "bg-emerald-500",
+    cubeSide: "left",
+    faces: [
+      { label: "AI", bg: "#ef4444", Icon: Brain },
+      { label: "NN", bg: "#3b82f6", Icon: Cpu },
+      { label: "LLM", bg: "#eab308", Icon: Sparkles },
+      { label: "DATA", bg: "#22c55e", Icon: Database },
+      { label: "VISION", bg: "#a855f7", Icon: Eye },
+      { label: "ML", bg: "#f97316", Icon: TrendingUp },
+    ],
   },
   {
     id: "scalable-systems",
@@ -63,10 +101,16 @@ const PILLARS: Pillar[] = [
       "DevOps",
       "Software Design",
     ],
-    cubeFaces: ["BACKEND", "CODE", "CLI", "ARCH", "SECURE", "CI/CD"],
-    accentClass: "text-emerald-500 dark:text-emerald-400",
-    glowColor: "rgba(52, 211, 153, 0.18)",
-    borderAccent: "border-emerald-500/40 dark:border-emerald-400/40",
+    wipeColor: "bg-sky-500",
+    cubeSide: "right",
+    faces: [
+      { label: "BACKEND", bg: "#3b82f6", Icon: Server },
+      { label: "CODE", bg: "#eab308", Icon: Code2 },
+      { label: "CLI", bg: "#22c55e", Icon: Terminal },
+      { label: "ARCH", bg: "#ef4444", Icon: Layers },
+      { label: "SECURE", bg: "#8b5cf6", Icon: Shield },
+      { label: "CI/CD", bg: "#06b6d4", Icon: GitBranch },
+    ],
   },
   {
     id: "strategic-innovation",
@@ -85,31 +129,37 @@ const PILLARS: Pillar[] = [
       "Communication",
       "Research",
     ],
-    cubeFaces: ["IDEA", "TEAM", "TALK", "GOAL", "SYSTEM", "LEAD"],
-    accentClass: "text-violet-500 dark:text-violet-400",
-    glowColor: "rgba(167, 139, 250, 0.18)",
-    borderAccent: "border-violet-500/40 dark:border-violet-400/40",
+    wipeColor: "bg-amber-500",
+    cubeSide: "left",
+    faces: [
+      { label: "IDEA", bg: "#eab308", Icon: Lightbulb },
+      { label: "TEAM", bg: "#3b82f6", Icon: Users },
+      { label: "TALK", bg: "#22c55e", Icon: MessageSquare },
+      { label: "GOAL", bg: "#ef4444", Icon: Target },
+      { label: "SYSTEM", bg: "#a855f7", Icon: Workflow },
+      { label: "LEAD", bg: "#f97316", Icon: Crown },
+    ],
   },
 ];
 
 const FACE_TRANSFORMS = [
-  "rotateY(0deg) translateZ(var(--cube-z))",
-  "rotateY(180deg) translateZ(var(--cube-z))",
-  "rotateY(90deg) translateZ(var(--cube-z))",
-  "rotateY(-90deg) translateZ(var(--cube-z))",
-  "rotateX(90deg) translateZ(var(--cube-z))",
-  "rotateX(-90deg) translateZ(var(--cube-z))",
+  "rotateY(0deg) translateZ(55px)",
+  "rotateY(180deg) translateZ(55px)",
+  "rotateY(90deg) translateZ(55px)",
+  "rotateY(-90deg) translateZ(55px)",
+  "rotateX(90deg) translateZ(55px)",
+  "rotateX(-90deg) translateZ(55px)",
 ];
 
-function InteractiveCube({
-  pillar,
+function BrutalistCube({
+  feature,
   scrollProgress,
 }: {
-  pillar: Pillar;
+  feature: FeatureSpec;
   scrollProgress: number;
 }) {
   const cubeRef = useRef<HTMLDivElement>(null);
-  const mouseOffsetRef = useRef({ x: 0, y: 0 });
+  const mouseRef = useRef({ x: 0, y: 0 });
   const scrollRef = useRef(scrollProgress);
 
   useEffect(() => {
@@ -120,19 +170,17 @@ function InteractiveCube({
     let frameId: number;
     let angle = 0;
 
-    const animate = () => {
-      angle += 0.35;
+    const tick = () => {
+      angle += 0.4;
       if (cubeRef.current) {
-        const rotX =
-          -18 + scrollRef.current * 140 + mouseOffsetRef.current.y * 22;
-        const rotY =
-          angle + scrollRef.current * 240 + mouseOffsetRef.current.x * 28;
+        const rotX = -20 + scrollRef.current * 180 + mouseRef.current.y * 25;
+        const rotY = angle + scrollRef.current * 280 + mouseRef.current.x * 30;
         cubeRef.current.style.transform = `rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;
       }
-      frameId = requestAnimationFrame(animate);
+      frameId = requestAnimationFrame(tick);
     };
 
-    frameId = requestAnimationFrame(animate);
+    frameId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frameId);
   }, []);
 
@@ -140,47 +188,52 @@ function InteractiveCube({
     const rect = e.currentTarget.getBoundingClientRect();
     const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
     const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
-    mouseOffsetRef.current = { x: nx, y: -ny };
-  };
-
-  const handleMouseLeave = () => {
-    mouseOffsetRef.current = { x: 0, y: 0 };
+    mouseRef.current = { x: nx, y: -ny };
   };
 
   return (
     <div
       onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
-      className="relative flex items-center justify-center w-full h-72 sm:h-80 md:h-96 perspective-1000 cursor-grab active:cursor-grabbing select-none"
+      onMouseLeave={() => {
+        mouseRef.current = { x: 0, y: 0 };
+      }}
+      style={{ perspective: "1500px" }}
+      className="relative flex items-center justify-center w-full h-80 sm:h-96 cursor-grab active:cursor-grabbing select-none"
     >
-      {/* Subtle radial glow behind cube */}
-      <div
-        className="absolute w-64 h-64 md:w-80 md:h-80 rounded-full blur-3xl transition-colors duration-700 pointer-events-none"
-        style={{ backgroundColor: pillar.glowColor }}
-      />
-
-      {/* 3D Cube */}
-      <div
-        ref={cubeRef}
-        className="relative w-44 h-44 sm:w-52 sm:h-52 md:w-60 md:h-60 preserve-3d [--cube-z:88px] sm:[--cube-z:104px] md:[--cube-z:120px]"
-      >
-        {pillar.cubeFaces.map((label, idx) => (
-          <div
-            key={`${pillar.id}-${idx}`}
-            style={{ transform: FACE_TRANSFORMS[idx] }}
-            className={`absolute inset-0 flex items-center justify-center border ${pillar.borderAccent} bg-white/80 dark:bg-zinc-950/80 backdrop-blur-md shadow-[inset_0_0_24px_rgba(0,0,0,0.04)] dark:shadow-[inset_0_0_24px_rgba(255,255,255,0.04)] transition-colors duration-500`}
-          >
-            {/* Corner ticks */}
-            <span className="absolute top-2 left-2 w-1.5 h-1.5 border-t border-l border-zinc-400/60 dark:border-white/30" />
-            <span className="absolute top-2 right-2 w-1.5 h-1.5 border-t border-r border-zinc-400/60 dark:border-white/30" />
-            <span className="absolute bottom-2 left-2 w-1.5 h-1.5 border-b border-l border-zinc-400/60 dark:border-white/30" />
-            <span className="absolute bottom-2 right-2 w-1.5 h-1.5 border-b border-r border-zinc-400/60 dark:border-white/30" />
-
-            <span className="font-mono-code text-lg sm:text-xl md:text-2xl font-bold tracking-[0.2em] text-zinc-900 dark:text-white">
-              {label}
-            </span>
-          </div>
-        ))}
+      <div className="scale-[1.7] sm:scale-[2.0] flex items-center justify-center">
+        <div
+          ref={cubeRef}
+          className="relative w-[110px] h-[110px] preserve-3d"
+        >
+          {feature.faces.map((face, idx) => {
+            const Icon = face.Icon;
+            return (
+              <div
+                key={`${feature.id}-${face.label}`}
+                style={{
+                  transform: FACE_TRANSFORMS[idx],
+                  backgroundColor: face.bg,
+                  boxShadow: "12px 12px 0px #000000",
+                  backfaceVisibility: "visible",
+                }}
+                className="absolute inset-0 border-[5px] border-black flex flex-col items-center justify-center gap-1.5 overflow-hidden"
+              >
+                {/* Diagonal neo-pop black stripe */}
+                <div
+                  className="pointer-events-none absolute w-[150%] h-[20px] bg-black opacity-20 -rotate-45 -translate-y-8"
+                  aria-hidden="true"
+                />
+                <Icon className="relative z-10 w-10 h-10 text-black stroke-[2.25]" />
+                <span
+                  style={{ fontFamily: "'Arial Black', Impact, sans-serif" }}
+                  className="relative z-10 bg-black text-white px-2 py-0.5 text-[10px] font-black uppercase rounded-sm tracking-wider"
+                >
+                  {face.label}
+                </span>
+              </div>
+            );
+          })}
+        </div>
       </div>
     </div>
   );
@@ -189,9 +242,8 @@ function InteractiveCube({
 export default function FeatureCubesSection() {
   const { t } = useApp();
   const containerRef = useRef<HTMLDivElement>(null);
-  const [activePillar, setActivePillar] = useState<number>(0);
-  const [scrollProg, setScrollProg] = useState<number>(0);
-  const [selectedSkill, setSelectedSkill] = useState<string | null>(null);
+  const [activeIdx, setActiveIdx] = useState(0);
+  const [scrollProg, setScrollProg] = useState(0);
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
@@ -201,135 +253,92 @@ export default function FeatureCubesSection() {
   useMotionValueEvent(scrollYProgress, "change", (latest) => {
     setScrollProg(latest);
     if (latest < 0.33) {
-      setActivePillar(0);
+      setActiveIdx(0);
     } else if (latest < 0.66) {
-      setActivePillar(1);
+      setActiveIdx(1);
     } else {
-      setActivePillar(2);
+      setActiveIdx(2);
     }
   });
 
-  const handleSelectPillar = (index: number) => {
-    setActivePillar(index);
-    setSelectedSkill(null);
-    if (!containerRef.current) return;
-
-    const rect = containerRef.current.getBoundingClientRect();
-    const containerTop = window.scrollY + rect.top;
-    const scrollableHeight = containerRef.current.offsetHeight - window.innerHeight;
-    if (scrollableHeight <= 0) return;
-
-    const targetProgress = index === 0 ? 0.05 : index === 1 ? 0.5 : 0.9;
-    window.scrollTo({
-      top: containerTop + scrollableHeight * targetProgress,
-      behavior: "smooth",
-    });
-  };
-
-  const current = PILLARS[activePillar];
+  const feature = FEATURES[activeIdx];
+  const cubeIsLeft = feature.cubeSide === "left";
 
   return (
     <section
       ref={containerRef}
       id="features"
-      className="relative w-full h-[260vh] md:h-[290vh]"
+      className="relative z-10 w-full h-[600vh] bg-white dark:bg-[#050507]"
     >
-      <div className="sticky top-0 min-h-screen flex items-center py-20 px-5 sm:px-8 lg:px-16 max-w-7xl mx-auto overflow-hidden">
-        <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
-          {/* LEFT: Pillar Details & Interactive Controls */}
-          <div className="lg:col-span-7 space-y-8">
-            {/* Interactive Pillar Tabs + Feature Label */}
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <div className="flex items-center gap-2">
-                {PILLARS.map((pillar, idx) => {
-                  const isActive = idx === activePillar;
-                  return (
-                    <button
-                      key={pillar.id}
-                      type="button"
-                      onClick={() => handleSelectPillar(idx)}
-                      className={`px-3.5 py-1.5 rounded-full font-mono-code text-xs tracking-[0.18em] transition-all duration-300 border cursor-pointer ${
-                        isActive
-                          ? "bg-zinc-900 text-white border-zinc-900 dark:bg-white dark:text-black dark:border-white"
-                          : "border-black/15 dark:border-white/15 text-zinc-500 dark:text-zinc-400 hover:border-black/40 dark:hover:border-white/40 hover:text-zinc-900 dark:hover:text-white"
-                      }`}
-                    >
-                      {pillar.number}
-                    </button>
-                  );
-                })}
-              </div>
-
-              <span
-                className={`font-mono-code text-xs tracking-[0.22em] uppercase ${current.accentClass}`}
-              >
-                FEATURE — {current.number}
-              </span>
-            </div>
-
-            {/* Animated Pillar Content */}
-            <AnimatePresence mode="wait">
+      <div className="sticky top-0 h-screen w-full overflow-hidden flex items-center justify-center px-4 sm:px-8 md:px-14">
+        <div className="w-full max-w-[1600px] mx-auto">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={feature.id}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.35 }}
+              className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center"
+            >
+              {/* CUBE HALF — slides vertically */}
               <motion.div
-                key={current.id}
-                initial={{ opacity: 0, y: 18 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -14 }}
-                transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
-                className="space-y-6"
+                initial={{ y: cubeIsLeft ? "-35vh" : "35vh", opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                exit={{ y: cubeIsLeft ? "35vh" : "-35vh", opacity: 0 }}
+                transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+                className={`flex items-center justify-center py-8 ${
+                  cubeIsLeft ? "lg:order-1" : "lg:order-2"
+                }`}
               >
-                <h2 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-zinc-900 dark:text-white">
-                  {t(current.titleEn, current.titleId)}
-                </h2>
+                <BrutalistCube feature={feature} scrollProgress={scrollProg} />
+              </motion.div>
 
-                <p className="text-base md:text-lg text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl">
-                  {t(current.descriptionEn, current.descriptionId)}
+              {/* TEXT HALF — slides opposite direction */}
+              <motion.div
+                initial={{ y: cubeIsLeft ? "35vh" : "-35vh", opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                exit={{ y: cubeIsLeft ? "-35vh" : "35vh", opacity: 0 }}
+                transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+                className={`bg-zinc-50/70 dark:bg-black/80 border border-zinc-200 dark:border-white/10 rounded-3xl p-8 sm:p-12 space-y-6 ${
+                  cubeIsLeft ? "lg:order-2" : "lg:order-1"
+                }`}
+              >
+                <div className="flex items-center gap-4">
+                  <span className="font-mono-code text-xs uppercase tracking-[0.25em] text-zinc-500 dark:text-zinc-400">
+                    FEATURE — {feature.number}
+                  </span>
+                  <div className="h-px flex-1 bg-zinc-200 dark:bg-white/15" />
+                </div>
+
+                <h3 className="text-4xl sm:text-5xl lg:text-6xl font-bold uppercase tracking-tighter text-zinc-950 dark:text-white transition-transform duration-300 hover:translate-x-4">
+                  {t(feature.titleEn, feature.titleId)}
+                </h3>
+
+                <p className="text-lg sm:text-xl leading-relaxed text-zinc-600 dark:text-zinc-300">
+                  {t(feature.descriptionEn, feature.descriptionId)}
                 </p>
 
-                {/* 6 Clickable Skill Pills */}
-                <div className="flex flex-wrap gap-2.5 pt-2">
-                  {current.skills.map((skill) => {
-                    const isSelected = selectedSkill === skill;
-                    return (
-                      <button
-                        key={skill}
-                        type="button"
-                        onClick={() =>
-                          setSelectedSkill(isSelected ? null : skill)
-                        }
-                        className={`px-4 py-2 rounded-full font-mono-code text-xs tracking-wide transition-all duration-200 border cursor-pointer ${
-                          isSelected
-                            ? "bg-zinc-900 text-white border-zinc-900 dark:bg-white dark:text-black dark:border-white shadow-sm"
-                            : "border-black/15 dark:border-white/15 bg-black/[0.02] dark:bg-white/[0.03] text-zinc-700 dark:text-zinc-300 hover:border-black/40 dark:hover:border-white/40 hover:bg-black/[0.06] dark:hover:bg-white/[0.08]"
-                        }`}
-                      >
+                {/* 6 Rectangular Skill Badges with Bottom-Up Colored Fill Wipe */}
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-2">
+                  {feature.skills.map((skill) => (
+                    <div
+                      key={skill}
+                      className="group/badge relative overflow-hidden rounded-xl border border-zinc-200 dark:border-white/15 bg-white dark:bg-white/[0.03] px-4 py-3 text-center cursor-default"
+                    >
+                      <span
+                        className={`absolute inset-0 translate-y-[101%] group-hover/badge:translate-y-0 transition-transform duration-300 ease-out ${feature.wipeColor}`}
+                        aria-hidden="true"
+                      />
+                      <span className="relative z-10 font-mono-code text-xs font-medium text-zinc-800 dark:text-zinc-200 group-hover/badge:text-black transition-colors">
                         {skill}
-                      </button>
-                    );
-                  })}
+                      </span>
+                    </div>
+                  ))}
                 </div>
               </motion.div>
-            </AnimatePresence>
-
-            {/* Progress Bar Indicator */}
-            <div className="pt-4">
-              <div className="h-[2px] w-full max-w-md bg-black/10 dark:bg-white/10 rounded-full overflow-hidden">
-                <div
-                  className="h-full bg-zinc-900 dark:bg-white transition-all duration-300"
-                  style={{
-                    width: `${((activePillar + 1) / PILLARS.length) * 100}%`,
-                  }}
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* RIGHT: 3D Rotating Feature Cube */}
-          <div className="lg:col-span-5 flex flex-col items-center justify-center">
-            <InteractiveCube pillar={current} scrollProgress={scrollProg} />
-            <p className="font-mono-code text-[11px] tracking-[0.2em] uppercase text-zinc-400 dark:text-zinc-500 mt-4">
-              {t("Interactive 3D Core", "Inti 3D Interaktif")}
-            </p>
-          </div>
+            </motion.div>
+          </AnimatePresence>
         </div>
       </div>
     </section>

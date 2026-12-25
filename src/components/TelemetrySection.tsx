@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, useInView } from "framer-motion";
+import { AnimatePresence, motion, useInView, useScroll, useTransform } from "framer-motion";
 import {
   ArrowUpRight,
   Award,
@@ -119,6 +119,15 @@ function OctocatIcon({ className = "w-4 h-4" }: { className?: string }) {
   );
 }
 
+const FLOATING_ROLE_PILLS = [
+  { label: "AI ENGINEER", pos: "top-12 left-8 sm:left-20 -rotate-6" },
+  { label: "SOFTWARE ENGINEER", pos: "top-16 right-8 sm:right-20 rotate-3" },
+  { label: "DATA SCIENTIST", pos: "bottom-24 left-6 sm:left-24 rotate-6" },
+  { label: "ML ENGINEER", pos: "bottom-16 right-10 sm:right-24 -rotate-3" },
+  { label: "FULL STACK", pos: "top-1/2 left-4 sm:left-10 -translate-y-1/2 -rotate-12" },
+  { label: "DATA ENGINEER", pos: "top-1/2 right-4 sm:right-10 -translate-y-1/2 rotate-12" },
+];
+
 export default function TelemetrySection() {
   const { t, theme } = useApp();
 
@@ -132,13 +141,21 @@ export default function TelemetrySection() {
   const [gameMode, setGameMode] = useState(false);
   const [gameTick, setGameTick] = useState(0);
 
+  const stackRef = useRef<HTMLDivElement>(null);
   const wakaRef = useRef<HTMLDivElement | null>(null);
   const wakaInView = useInView(wakaRef, { once: true, margin: "-80px" });
 
-  // Fetch live telemetry on mount without layout shift
+  const { scrollYProgress: stackProgress } = useScroll({
+    target: stackRef,
+    offset: ["start start", "end end"],
+  });
+
+  // Scale down earlier sticky cards as subsequent cards slide over them
+  const card1Scale = useTransform(stackProgress, [0, 0.45], [1, 0.88]);
+  const card2Scale = useTransform(stackProgress, [0.35, 0.85], [1, 0.92]);
+
   useEffect(() => {
     let active = true;
-
     async function loadTelemetry() {
       try {
         const [ghRes, kgRes, wkRes] = await Promise.allSettled([
@@ -146,9 +163,7 @@ export default function TelemetrySection() {
           fetch("/api/telemetry/kaggle"),
           fetch("/api/telemetry/wakatime"),
         ]);
-
         if (!active) return;
-
         if (ghRes.status === "fulfilled" && ghRes.value.ok) {
           const data = (await ghRes.value.json()) as GitHubData;
           setGithub((prev) => ({ ...prev, ...data }));
@@ -162,17 +177,15 @@ export default function TelemetrySection() {
           setWakatime((prev) => ({ ...prev, ...data }));
         }
       } catch {
-        // Keep TELEMETRY_DEFAULTS silently
+        // Fallback to defaults
       }
     }
-
     loadTelemetry();
     return () => {
       active = false;
     };
   }, []);
 
-  // Game Mode animation tick for GitHub heatmap
   useEffect(() => {
     if (!githubModalOpen || !gameMode) return;
     const id = setInterval(() => {
@@ -181,14 +194,11 @@ export default function TelemetrySection() {
     return () => clearInterval(id);
   }, [githubModalOpen, gameMode]);
 
-  // Body scroll lock & Escape handler for modals
   useEffect(() => {
     const isAnyOpen = githubModalOpen || kaggleModalOpen;
     if (!isAnyOpen) return;
-
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setGithubModalOpen(false);
@@ -196,7 +206,6 @@ export default function TelemetrySection() {
       }
     };
     window.addEventListener("keydown", onKeyDown);
-
     return () => {
       document.body.style.overflow = prevOverflow;
       window.removeEventListener("keydown", onKeyDown);
@@ -207,16 +216,14 @@ export default function TelemetrySection() {
     theme === "dark" ? HEATMAP_COLORS_DARK : HEATMAP_COLORS_LIGHT;
 
   return (
-    <section
-      id="telemetry"
-      className="relative w-full py-24 md:py-32 px-5 sm:px-8 md:px-12 lg:px-16 border-t border-zinc-200 dark:border-white/10"
-    >
-      <div className="max-w-7xl mx-auto space-y-8">
-        {/* Top Row: GitHub + Kaggle */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* Card 1: GitHub Ecosystem */}
+    <section id="telemetry" className="relative z-20 w-full bg-white dark:bg-[#050507]">
+      {/* 3 STICKY OVERLAPPING H-SCREEN TELEMETRY CARDS */}
+      <div ref={stackRef} className="relative max-w-6xl mx-auto px-5 sm:px-8">
+        {/* Card 1: GitHub Ecosystem (z-index 1) */}
+        <div className="h-screen flex items-center justify-center sticky top-[-2vh] z-[1]">
           <motion.div
             id="github-stats"
+            style={{ scale: card1Scale }}
             role="button"
             tabIndex={0}
             onClick={() => setGithubModalOpen(true)}
@@ -226,24 +233,18 @@ export default function TelemetrySection() {
                 setGithubModalOpen(true);
               }
             }}
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-60px" }}
-            transition={{ duration: 0.55 }}
-            className="group relative cursor-pointer overflow-hidden rounded-3xl border border-zinc-200 dark:border-white/10 bg-zinc-50/80 dark:bg-[#0b0b0f] p-7 sm:p-9 transition-all duration-300 hover:border-emerald-500/40 dark:hover:border-emerald-400/40 hover:shadow-[0_0_40px_-15px_rgba(16,185,129,0.25)]"
+            className="group relative w-full origin-top cursor-pointer overflow-hidden rounded-[2.5rem] md:rounded-[3rem] border border-zinc-200 dark:border-white/15 bg-zinc-50 dark:bg-[#0b0b0f] p-8 sm:p-12 md:p-14 shadow-[0_20px_70px_rgba(0,0,0,0.45)] transition-colors hover:border-emerald-500/40"
           >
-            <div className="pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full bg-emerald-500/10 blur-3xl transition-opacity duration-500 group-hover:opacity-100 opacity-60" />
-
+            <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-emerald-500/15 blur-3xl" />
             <div className="flex items-center justify-between gap-4">
-              <div className="inline-flex items-center gap-2.5">
-                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-500 dark:text-emerald-400 border border-emerald-500/25">
-                  <OctocatIcon className="w-3.5 h-3.5" />
+              <div className="inline-flex items-center gap-3">
+                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-500 border border-emerald-500/25">
+                  <OctocatIcon className="w-4 h-4" />
                 </span>
-                <span className="font-mono-code text-[11px] tracking-[0.22em] uppercase text-emerald-600 dark:text-emerald-400 font-medium">
+                <span className="font-mono-code text-xs tracking-[0.22em] uppercase text-emerald-600 dark:text-emerald-400 font-medium">
                   GITHUB ECOSYSTEM
                 </span>
               </div>
-
               <button
                 type="button"
                 aria-label="Open GitHub Ecosystem Details"
@@ -251,50 +252,59 @@ export default function TelemetrySection() {
                   e.stopPropagation();
                   setGithubModalOpen(true);
                 }}
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-zinc-300 dark:border-white/15 bg-white dark:bg-white/5 text-zinc-700 dark:text-zinc-200 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:border-emerald-500/50 group-hover:text-emerald-500"
+                className="flex h-12 w-12 items-center justify-center rounded-full border border-zinc-300 dark:border-white/15 bg-white dark:bg-white/5 text-zinc-700 dark:text-white group-hover:scale-105 transition-transform"
               >
-                <ArrowUpRight className="w-4 h-4" />
+                <ArrowUpRight className="w-5 h-5" />
               </button>
             </div>
 
-            <h3 className="mt-7 text-2xl sm:text-3xl font-semibold tracking-tight text-zinc-900 dark:text-white leading-snug">
+            <h3 className="mt-8 text-3xl sm:text-5xl font-bold tracking-tight text-zinc-900 dark:text-white leading-tight">
               {t("Creative Engineering, now", "Rekayasa Kreatif, kini")}{" "}
               <span className="text-emerald-500 dark:text-emerald-400">
                 Open Source.
               </span>
             </h3>
+            <p className="mt-3 text-sm sm:text-base text-zinc-600 dark:text-zinc-400 max-w-2xl">
+              {t(
+                "A verified dashboard of technical milestones, total contributions, and real-time project activity.",
+                "Dasbor terverifikasi pencapaian teknis, total kontribusi, dan aktivitas proyek real-time."
+              )}
+            </p>
 
-            <div className="mt-8 grid grid-cols-3 gap-4 border-t border-zinc-200 dark:border-white/10 pt-6">
+            <div className="mt-10 grid grid-cols-3 gap-6 border-t border-zinc-200 dark:border-white/10 pt-8">
               <div>
-                <p className="text-2xl sm:text-3xl font-bold tracking-tight text-zinc-900 dark:text-white">
+                <p className="text-3xl sm:text-5xl font-black tracking-tight text-zinc-900 dark:text-white">
                   {github.totalContributions.toLocaleString()}
                 </p>
-                <p className="mt-1 font-mono-code text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                <p className="mt-1.5 font-mono-code text-xs uppercase tracking-wider text-zinc-500">
                   {t("Total Contributions", "Total Kontribusi")}
                 </p>
               </div>
               <div>
-                <p className="text-2xl sm:text-3xl font-bold tracking-tight text-zinc-900 dark:text-white">
+                <p className="text-3xl sm:text-5xl font-black tracking-tight text-zinc-900 dark:text-white">
                   {github.followers}
                 </p>
-                <p className="mt-1 font-mono-code text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                <p className="mt-1.5 font-mono-code text-xs uppercase tracking-wider text-zinc-500">
                   {t("Followers", "Pengikut")}
                 </p>
               </div>
               <div>
-                <p className="text-2xl sm:text-3xl font-bold tracking-tight text-zinc-900 dark:text-white">
+                <p className="text-3xl sm:text-5xl font-black tracking-tight text-zinc-900 dark:text-white">
                   {github.repositories}
                 </p>
-                <p className="mt-1 font-mono-code text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                <p className="mt-1.5 font-mono-code text-xs uppercase tracking-wider text-zinc-500">
                   {t("Repositories", "Repositori")}
                 </p>
               </div>
             </div>
           </motion.div>
+        </div>
 
-          {/* Card 2: Kaggle Intelligence */}
+        {/* Card 2: Kaggle Intelligence (z-index 2) */}
+        <div className="h-screen flex items-center justify-center sticky top-[calc(24px-2vh)] z-[2]">
           <motion.div
             id="kaggle-stats"
+            style={{ scale: card2Scale }}
             role="button"
             tabIndex={0}
             onClick={() => setKaggleModalOpen(true)}
@@ -304,25 +314,19 @@ export default function TelemetrySection() {
                 setKaggleModalOpen(true);
               }
             }}
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-60px" }}
-            transition={{ duration: 0.55, delay: 0.08 }}
-            className="group relative cursor-pointer overflow-hidden rounded-3xl border border-zinc-200 dark:border-white/10 bg-zinc-50/80 dark:bg-[#0b0b0f] p-7 sm:p-9 transition-all duration-300 hover:border-sky-500/40 dark:hover:border-sky-400/40 hover:shadow-[0_0_40px_-15px_rgba(56,189,248,0.25)]"
+            className="group relative w-full origin-top cursor-pointer overflow-hidden rounded-[2.5rem] md:rounded-[3rem] border border-zinc-200 dark:border-white/15 bg-white dark:bg-[#0e1017] p-8 sm:p-12 md:p-14 shadow-[0_20px_70px_rgba(0,0,0,0.5)] transition-colors hover:border-sky-500/40"
           >
-            <div className="pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full bg-sky-500/10 blur-3xl transition-opacity duration-500 group-hover:opacity-100 opacity-60" />
-
+            <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-sky-500/15 blur-3xl" />
             <div className="flex items-center justify-between gap-4">
-              <div className="inline-flex items-center gap-2.5">
-                <span className="relative flex h-7 w-7 items-center justify-center rounded-full bg-sky-500/15 border border-sky-500/25">
+              <div className="inline-flex items-center gap-3">
+                <span className="relative flex h-9 w-9 items-center justify-center rounded-full bg-sky-500/15 border border-sky-500/25">
                   <span className="absolute inline-flex h-3 w-3 animate-ping rounded-full bg-sky-400 opacity-75" />
-                  <span className="relative inline-flex h-2 w-2 rounded-full bg-sky-400" />
+                  <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-sky-400" />
                 </span>
-                <span className="font-mono-code text-[11px] tracking-[0.22em] uppercase text-sky-600 dark:text-sky-400 font-medium">
+                <span className="font-mono-code text-xs tracking-[0.22em] uppercase text-sky-600 dark:text-sky-400 font-medium">
                   KAGGLE INTELLIGENCE
                 </span>
               </div>
-
               <button
                 type="button"
                 aria-label="Open Kaggle Intelligence Details"
@@ -330,41 +334,47 @@ export default function TelemetrySection() {
                   e.stopPropagation();
                   setKaggleModalOpen(true);
                 }}
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-sky-500/30 bg-sky-500/10 text-sky-500 dark:text-sky-400 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:bg-sky-500 group-hover:text-white"
+                className="flex h-12 w-12 items-center justify-center rounded-full border border-sky-500/30 bg-sky-500/10 text-sky-500 dark:text-sky-400 group-hover:bg-sky-500 group-hover:text-white transition-all"
               >
-                <ArrowUpRight className="w-4 h-4" />
+                <ArrowUpRight className="w-5 h-5" />
               </button>
             </div>
 
-            <h3 className="mt-7 text-2xl sm:text-3xl font-semibold tracking-tight text-zinc-900 dark:text-white leading-snug">
+            <h3 className="mt-8 text-3xl sm:text-5xl font-bold tracking-tight text-zinc-900 dark:text-white leading-tight">
               {t("Verified Kaggle profile", "Profil Kaggle Terverifikasi")}{" "}
               <span className="text-sky-500 dark:text-sky-400">
                 In-Production.
               </span>
             </h3>
+            <p className="mt-3 text-sm sm:text-base text-zinc-600 dark:text-zinc-400 max-w-2xl">
+              {t(
+                "Authenticated data retrieved directly from the Kaggle Public API. Complete inventory of technical assets.",
+                "Data terautentikasi langsung dari Kaggle Public API. Inventaris lengkap aset teknis."
+              )}
+            </p>
 
-            <div className="mt-8 grid grid-cols-3 gap-4 border-t border-zinc-200 dark:border-white/10 pt-6">
+            <div className="mt-10 grid grid-cols-3 gap-6 border-t border-zinc-200 dark:border-white/10 pt-8">
               <div>
-                <p className="text-2xl sm:text-3xl font-bold tracking-tight text-zinc-900 dark:text-white">
+                <p className="text-3xl sm:text-5xl font-black tracking-tight text-zinc-900 dark:text-white">
                   {kaggle.contributions}
                 </p>
-                <p className="mt-1 font-mono-code text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                <p className="mt-1.5 font-mono-code text-xs uppercase tracking-wider text-zinc-500">
                   {t("Contributions", "Kontribusi")}
                 </p>
               </div>
               <div>
-                <p className="text-2xl sm:text-3xl font-bold tracking-tight text-zinc-900 dark:text-white">
+                <p className="text-3xl sm:text-5xl font-black tracking-tight text-zinc-900 dark:text-white">
                   {kaggle.datasetsCount}
                 </p>
-                <p className="mt-1 font-mono-code text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                <p className="mt-1.5 font-mono-code text-xs uppercase tracking-wider text-zinc-500">
                   {t("Datasets", "Dataset")}
                 </p>
               </div>
               <div>
-                <p className="text-2xl sm:text-3xl font-bold tracking-tight text-zinc-900 dark:text-white">
+                <p className="text-3xl sm:text-5xl font-black tracking-tight text-zinc-900 dark:text-white">
                   {kaggle.notebooksCount}
                 </p>
-                <p className="mt-1 font-mono-code text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                <p className="mt-1.5 font-mono-code text-xs uppercase tracking-wider text-zinc-500">
                   Notebooks
                 </p>
               </div>
@@ -372,98 +382,145 @@ export default function TelemetrySection() {
           </motion.div>
         </div>
 
-        {/* Card 3: WakaTime Metrics */}
-        <motion.div
-          id="wakatime-stats"
-          ref={wakaRef}
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-60px" }}
-          transition={{ duration: 0.55, delay: 0.12 }}
-          className="relative overflow-hidden rounded-3xl border border-zinc-200 dark:border-white/10 bg-zinc-50/80 dark:bg-[#0b0b0f] p-7 sm:p-9"
-        >
-          <div className="pointer-events-none absolute -right-24 -bottom-24 h-64 w-64 rounded-full bg-amber-500/10 blur-3xl" />
+        {/* Card 3: WakaTime Metrics (z-index 3) */}
+        <div className="h-screen flex items-center justify-center sticky top-[calc(48px-2vh)] z-[3]">
+          <div
+            id="wakatime-stats"
+            ref={wakaRef}
+            className="relative w-full origin-top overflow-hidden rounded-[2.5rem] md:rounded-[3rem] border border-zinc-200 dark:border-white/15 bg-zinc-100 dark:bg-[#121218] p-8 sm:p-12 md:p-14 shadow-[0_20px_70px_rgba(0,0,0,0.55)]"
+          >
+            <div className="pointer-events-none absolute -right-24 -bottom-24 h-72 w-72 rounded-full bg-amber-500/15 blur-3xl" />
 
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-            <div>
-              <span className="font-mono-code text-[11px] tracking-[0.22em] uppercase text-amber-600 dark:text-amber-400 font-medium">
-                WAKATIME METRICS
-              </span>
-              <h3 className="mt-2 text-2xl sm:text-3xl font-semibold tracking-tight text-zinc-900 dark:text-white">
-                {t(
-                  "Code Runtime Activity Analyzed.",
-                  "Aktivitas Runtime Kode Teranalisis."
-                )}
-              </h3>
-            </div>
-          </div>
-
-          <div className="mt-8 grid grid-cols-2 lg:grid-cols-4 gap-6 border-t border-b border-zinc-200 dark:border-white/10 py-6">
-            <div>
-              <p className="text-2xl sm:text-3xl font-bold tracking-tight text-zinc-900 dark:text-white">
-                <CountUpMetric target={wakatime.totalWeekHrs} active={wakaInView} />
-              </p>
-              <p className="mt-1 font-mono-code text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-                {t("Total This Week", "Total Minggu Ini")}
-              </p>
-            </div>
-            <div>
-              <p className="text-2xl sm:text-3xl font-bold tracking-tight text-zinc-900 dark:text-white">
-                <CountUpMetric target={wakatime.dailyAvgHrs} active={wakaInView} />
-              </p>
-              <p className="mt-1 font-mono-code text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-                {t("Daily Average", "Rata-rata Harian")}
-              </p>
-            </div>
-            <div>
-              <p className="text-2xl sm:text-3xl font-bold tracking-tight text-zinc-900 dark:text-white">
-                <CountUpMetric target={wakatime.bestDayHrs} active={wakaInView} />
-              </p>
-              <p className="mt-1 font-mono-code text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-                {t("Best Day", "Hari Terbaik")}
-              </p>
-            </div>
-            <div>
-              <p className="text-2xl sm:text-3xl font-bold tracking-tight text-zinc-900 dark:text-white">
-                <CountUpMetric target={wakatime.allTimeHrs} active={wakaInView} />
-              </p>
-              <p className="mt-1 font-mono-code text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-                {t("All-Time", "Sepanjang Masa")}
-              </p>
-            </div>
-          </div>
-
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-            <span className="font-mono-code text-[11px] tracking-[0.2em] uppercase text-zinc-500 dark:text-zinc-400">
-              VERIFIED WAKATIME PULSE INTEGRATION
+            <span className="font-mono-code text-xs tracking-[0.22em] uppercase text-amber-600 dark:text-amber-400 font-medium">
+              WAKATIME METRICS
             </span>
-            <div className="inline-flex items-center gap-2">
-              <span className="relative flex h-2.5 w-2.5">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-400 opacity-75" />
-                <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-amber-500 shadow-[0_0_10px_rgba(245,158,11,0.8)]" />
+            <h3 className="mt-3 text-3xl sm:text-5xl font-bold tracking-tight text-zinc-900 dark:text-white">
+              {t(
+                "Code Runtime Activity Analyzed.",
+                "Aktivitas Runtime Kode Teranalisis."
+              )}
+            </h3>
+
+            <div className="mt-10 grid grid-cols-2 lg:grid-cols-4 gap-6 border-t border-b border-zinc-200 dark:border-white/10 py-8">
+              <div>
+                <p className="text-3xl sm:text-4xl font-black tracking-tight text-zinc-900 dark:text-white">
+                  <CountUpMetric target={wakatime.totalWeekHrs} active={wakaInView} />
+                </p>
+                <p className="mt-1.5 font-mono-code text-xs uppercase tracking-wider text-zinc-500">
+                  {t("Total This Week", "Total Minggu Ini")}
+                </p>
+              </div>
+              <div>
+                <p className="text-3xl sm:text-4xl font-black tracking-tight text-zinc-900 dark:text-white">
+                  <CountUpMetric target={wakatime.dailyAvgHrs} active={wakaInView} />
+                </p>
+                <p className="mt-1.5 font-mono-code text-xs uppercase tracking-wider text-zinc-500">
+                  {t("Daily Average", "Rata-rata Harian")}
+                </p>
+              </div>
+              <div>
+                <p className="text-3xl sm:text-4xl font-black tracking-tight text-zinc-900 dark:text-white">
+                  <CountUpMetric target={wakatime.bestDayHrs} active={wakaInView} />
+                </p>
+                <p className="mt-1.5 font-mono-code text-xs uppercase tracking-wider text-zinc-500">
+                  {t("Best Day", "Hari Terbaik")}
+                </p>
+              </div>
+              <div>
+                <p className="text-3xl sm:text-4xl font-black tracking-tight text-zinc-900 dark:text-white">
+                  <CountUpMetric target={wakatime.allTimeHrs} active={wakaInView} />
+                </p>
+                <p className="mt-1.5 font-mono-code text-xs uppercase tracking-wider text-zinc-500">
+                  {t("All-Time", "Sepanjang Masa")}
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+              <span className="font-mono-code text-xs tracking-[0.2em] uppercase text-zinc-500">
+                VERIFIED WAKATIME PULSE INTEGRATION
               </span>
-              <span className="font-mono-code text-xs text-amber-600 dark:text-amber-400">
-                {t("Live Authenticated Stream", "Aliran Terautentikasi Langsung")}
-              </span>
+              <div className="inline-flex items-center gap-2">
+                <span className="relative flex h-2.5 w-2.5">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-400 opacity-75" />
+                  <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-amber-500" />
+                </span>
+                <span className="font-mono-code text-xs text-amber-600 dark:text-amber-400">
+                  {t("Live Authenticated Stream", "Aliran Terautentikasi Langsung")}
+                </span>
+              </div>
             </div>
           </div>
+        </div>
+      </div>
+
+      {/* BLOCK 4: ARCHITECTING DIGITAL REALITY + 3D OPEN BOX + FLOATING ROLE PILLS */}
+      <div className="relative min-h-[110vh] flex flex-col items-center justify-center overflow-hidden px-6 py-24">
+        {/* Scattered Floating Role Pills */}
+        {FLOATING_ROLE_PILLS.map((pill, i) => (
+          <motion.span
+            key={pill.label}
+            animate={{ y: [0, i % 2 === 0 ? -10 : 10, 0] }}
+            transition={{ duration: 4 + i * 0.5, repeat: Infinity, ease: "easeInOut" }}
+            className={`hidden md:inline-flex absolute ${pill.pos} rounded-full border border-zinc-300 dark:border-white/20 bg-white/80 dark:bg-white/5 backdrop-blur-md px-4 py-1.5 font-mono-code text-[11px] tracking-[0.2em] text-zinc-700 dark:text-zinc-300 shadow-lg`}
+          >
+            {pill.label}
+          </motion.span>
+        ))}
+
+        {/* Interactive 3D Open Cardboard Box SVG */}
+        <motion.div
+          whileHover={{ scale: 1.03, rotateX: 4, rotateY: -4 }}
+          transition={{ type: "spring", stiffness: 200, damping: 20 }}
+          className="relative z-0 w-full max-w-[620px] rounded-3xl border border-zinc-200 dark:border-white/10 bg-zinc-100/50 dark:bg-white/[0.02] backdrop-blur-md p-6 sm:p-10 shadow-2xl"
+        >
+          <svg
+            viewBox="0 0 655 352"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            className="w-full h-auto text-zinc-800 dark:text-zinc-200"
+            aria-label="3D Open Box Architecture Illustration"
+          >
+            {/* Back Flap */}
+            <path
+              d="M170 95L327.5 35L485 95L327.5 155L170 95Z"
+              className="fill-zinc-300/60 dark:fill-white/10 stroke-current"
+              strokeWidth="2"
+            />
+            {/* Left Open Flap */}
+            <path
+              d="M170 95L95 140L252.5 200L327.5 155L170 95Z"
+              className="fill-zinc-200/70 dark:fill-white/[0.06] stroke-current"
+              strokeWidth="2"
+            />
+            {/* Right Open Flap */}
+            <path
+              d="M485 95L560 140L402.5 200L327.5 155L485 95Z"
+              className="fill-zinc-200/70 dark:fill-white/[0.06] stroke-current"
+              strokeWidth="2"
+            />
+            {/* Box Left Wall */}
+            <path
+              d="M170 95V255L327.5 318V155L170 95Z"
+              className="fill-zinc-300/40 dark:fill-white/[0.04] stroke-current"
+              strokeWidth="2"
+            />
+            {/* Box Right Wall */}
+            <path
+              d="M485 95V255L327.5 318V155L485 95Z"
+              className="fill-zinc-400/30 dark:fill-white/[0.08] stroke-current"
+              strokeWidth="2"
+            />
+          </svg>
         </motion.div>
 
-        {/* Typographic Transition */}
-        <motion.div
-          initial={{ opacity: 0, y: 28 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-80px" }}
-          transition={{ duration: 0.7 }}
-          className="pt-20 pb-8 text-center"
-        >
-          <h2 className="text-4xl sm:text-6xl md:text-7xl lg:text-8xl tracking-tight text-zinc-900 dark:text-white leading-[1.05]">
-            <span className="font-bold uppercase">ARCHITECTING</span>{" "}
-            <span className="font-editorial italic font-normal text-zinc-700 dark:text-zinc-200">
-              digital reality.
-            </span>
-          </h2>
-        </motion.div>
+        {/* Mix-Blend-Difference Heading Overlapping Center */}
+        <h2 className="relative z-10 -mt-20 sm:-mt-28 text-center text-4xl sm:text-6xl md:text-7xl lg:text-8xl tracking-tight text-white mix-blend-difference leading-[1.02] pointer-events-none select-none">
+          <span className="font-black uppercase block">ARCHITECTING</span>
+          <span className="font-editorial italic font-normal block">
+            digital reality.
+          </span>
+        </h2>
       </div>
 
       {/* Full-Screen GitHub Ecosystem Modal */}
@@ -476,7 +533,6 @@ export default function TelemetrySection() {
             className="fixed inset-0 z-50 overflow-y-auto bg-white/95 dark:bg-[#050507]/95 backdrop-blur-xl"
           >
             <div className="max-w-6xl mx-auto px-5 sm:px-8 py-8 sm:py-12">
-              {/* Modal Header */}
               <div className="flex items-start justify-between gap-4 border-b border-zinc-200 dark:border-white/10 pb-6">
                 <div>
                   <div className="inline-flex items-center gap-2.5">
@@ -495,13 +551,12 @@ export default function TelemetrySection() {
                   type="button"
                   onClick={() => setGithubModalOpen(false)}
                   aria-label="Close GitHub Modal"
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-zinc-300 dark:border-white/15 bg-zinc-100 dark:bg-white/5 text-zinc-700 dark:text-white hover:bg-zinc-200 dark:hover:bg-white/15 transition-colors"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-zinc-300 dark:border-white/15 bg-zinc-100 dark:bg-white/5 text-zinc-700 dark:text-white"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
 
-              {/* Activity Heatmap */}
               <div className="mt-8 rounded-2xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-[#0b0b0f] p-5 sm:p-6">
                 <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
                   <div>
@@ -512,7 +567,6 @@ export default function TelemetrySection() {
                       52-week contribution cadence across public &amp; private repositories
                     </p>
                   </div>
-
                   <div className="flex items-center gap-4">
                     <button
                       type="button"
@@ -526,27 +580,22 @@ export default function TelemetrySection() {
                       <Sparkles className="w-3.5 h-3.5" />
                       Game Mode: {gameMode ? "ON" : "OFF"}
                     </button>
-
                     <div className="hidden sm:flex items-center gap-1.5 text-[11px] font-mono-code text-zinc-500 dark:text-zinc-400">
                       <span>Less</span>
                       {heatmapPalette.map((cls, i) => (
-                        <span
-                          key={i}
-                          className={`h-3 w-3 rounded-[3px] border ${cls}`}
-                        />
+                        <span key={i} className={`h-3 w-3 rounded-[3px] border ${cls}`} />
                       ))}
                       <span>More</span>
                     </div>
                   </div>
                 </div>
-
                 <div className="overflow-x-auto pb-2">
                   <div className="inline-grid grid-flow-col grid-rows-7 gap-1 min-w-[680px]">
                     {Array.from({ length: HEATMAP_WEEKS }).map((_, weekIdx) =>
                       Array.from({ length: HEATMAP_DAYS }).map((__, dayIdx) => {
                         const baseLevel = getSeededLevel(weekIdx, dayIdx);
                         const waveDist = Math.abs(
-                          ((weekIdx - gameTick + HEATMAP_WEEKS) % HEATMAP_WEEKS)
+                          (weekIdx - gameTick + HEATMAP_WEEKS) % HEATMAP_WEEKS
                         );
                         const level = gameMode
                           ? waveDist < 3
@@ -555,7 +604,6 @@ export default function TelemetrySection() {
                             ? Math.max(2, baseLevel)
                             : baseLevel
                           : baseLevel;
-
                         return (
                           <div
                             key={`${weekIdx}-${dayIdx}`}
@@ -568,7 +616,6 @@ export default function TelemetrySection() {
                 </div>
               </div>
 
-              {/* Achievements & Language Breakdown */}
               <div className="mt-6 grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <div className="rounded-2xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-[#0b0b0f] p-5 sm:p-6">
                   <div className="flex items-center gap-2 mb-4">
@@ -614,7 +661,7 @@ export default function TelemetrySection() {
                         </div>
                         <div className="h-2 w-full overflow-hidden rounded-full bg-zinc-200 dark:bg-white/10">
                           <div
-                            className="h-full rounded-full transition-all duration-700"
+                            className="h-full rounded-full"
                             style={{
                               width: `${langItem.percent * 3.5}%`,
                               maxWidth: "100%",
@@ -628,7 +675,6 @@ export default function TelemetrySection() {
                 </div>
               </div>
 
-              {/* 6 Pinned Repositories */}
               <div className="mt-6">
                 <h3 className="text-sm font-semibold uppercase tracking-wider text-zinc-900 dark:text-white mb-4">
                   Pinned Repositories
@@ -640,20 +686,20 @@ export default function TelemetrySection() {
                       href={repo.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="group flex flex-col justify-between rounded-2xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-[#0b0b0f] p-5 transition-colors hover:border-emerald-500/40"
+                      className="group flex flex-col justify-between rounded-2xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-[#0b0b0f] p-5 hover:border-emerald-500/40"
                     >
                       <div>
                         <div className="flex items-center justify-between gap-2">
-                          <span className="font-semibold text-zinc-900 dark:text-white group-hover:text-emerald-500 transition-colors">
+                          <span className="font-semibold text-zinc-900 dark:text-white group-hover:text-emerald-500">
                             {repo.name}
                           </span>
-                          <ExternalLink className="w-4 h-4 text-zinc-400 group-hover:text-emerald-500 shrink-0" />
+                          <ExternalLink className="w-4 h-4 text-zinc-400 shrink-0" />
                         </div>
                         <p className="mt-2 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400 line-clamp-3">
                           {repo.description}
                         </p>
                       </div>
-                      <div className="mt-4 flex items-center justify-between text-xs font-mono-code text-zinc-500 dark:text-zinc-400 pt-3 border-t border-zinc-200 dark:border-white/10">
+                      <div className="mt-4 flex items-center justify-between text-xs font-mono-code text-zinc-500 pt-3 border-t border-zinc-200 dark:border-white/10">
                         <span>{repo.language}</span>
                         <div className="flex items-center gap-3">
                           <span className="inline-flex items-center gap-1">
@@ -671,7 +717,6 @@ export default function TelemetrySection() {
                 </div>
               </div>
 
-              {/* Realtime Commit History */}
               <div className="mt-6 rounded-2xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-[#0b0b0f] p-5 sm:p-6">
                 <div className="flex items-center gap-2 mb-4">
                   <GitCommitHorizontal className="w-4 h-4 text-emerald-500" />
@@ -694,7 +739,7 @@ export default function TelemetrySection() {
                           {commit.message}
                         </span>
                       </div>
-                      <span className="font-mono-code text-xs text-zinc-500 dark:text-zinc-500 shrink-0">
+                      <span className="font-mono-code text-xs text-zinc-500 shrink-0">
                         {commit.ago}
                       </span>
                     </div>
@@ -719,7 +764,7 @@ export default function TelemetrySection() {
               <div className="flex items-start justify-between gap-4 border-b border-zinc-200 dark:border-white/10 pb-6">
                 <div>
                   <div className="inline-flex items-center gap-2.5">
-                    <span className="h-2.5 w-2.5 rounded-full bg-sky-400 shadow-[0_0_10px_rgba(56,189,248,0.8)]" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-sky-400" />
                     <span className="font-mono-code text-xs uppercase tracking-[0.22em] text-sky-600 dark:text-sky-400">
                       KAGGLE INTELLIGENCE • VERIFIED PROFILE
                     </span>
@@ -732,13 +777,12 @@ export default function TelemetrySection() {
                   type="button"
                   onClick={() => setKaggleModalOpen(false)}
                   aria-label="Close Kaggle Modal"
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-zinc-300 dark:border-white/15 bg-zinc-100 dark:bg-white/5 text-zinc-700 dark:text-white hover:bg-zinc-200 dark:hover:bg-white/15 transition-colors"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-zinc-300 dark:border-white/15 bg-zinc-100 dark:bg-white/5 text-zinc-700 dark:text-white"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
 
-              {/* Tabs */}
               <div className="mt-6 flex flex-wrap gap-2">
                 {(
                   [
@@ -755,7 +799,7 @@ export default function TelemetrySection() {
                     className={`rounded-full px-4 py-2 text-xs font-mono-code uppercase tracking-wider border transition-colors ${
                       kaggleTab === tab.id
                         ? "border-sky-500 bg-sky-500/15 text-sky-600 dark:text-sky-300"
-                        : "border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-white/5 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white"
+                        : "border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-white/5 text-zinc-600 dark:text-zinc-400"
                     }`}
                   >
                     {tab.label}
@@ -763,7 +807,6 @@ export default function TelemetrySection() {
                 ))}
               </div>
 
-              {/* Tab Content */}
               <div className="mt-6">
                 {kaggleTab === "inventory" && (
                   <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -776,21 +819,13 @@ export default function TelemetrySection() {
                       </div>
                       <ul className="space-y-3">
                         {kaggle.datasets.slice(0, 5).map((ds) => (
-                          <li
-                            key={ds.title}
-                            className="border-b border-zinc-200 dark:border-white/5 pb-2.5 last:border-0"
-                          >
-                            <p className="text-sm font-medium text-zinc-900 dark:text-white">
-                              {ds.title}
-                            </p>
-                            <p className="text-xs font-mono-code text-zinc-500 mt-0.5">
-                              {ds.date} · {ds.size}
-                            </p>
+                          <li key={ds.title} className="border-b border-zinc-200 dark:border-white/5 pb-2.5 last:border-0">
+                            <p className="text-sm font-medium text-zinc-900 dark:text-white">{ds.title}</p>
+                            <p className="text-xs font-mono-code text-zinc-500 mt-0.5">{ds.date} · {ds.size}</p>
                           </li>
                         ))}
                       </ul>
                     </div>
-
                     <div className="rounded-2xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-[#0b0b0f] p-5">
                       <div className="flex items-center gap-2 mb-4">
                         <FileCode2 className="w-4 h-4 text-sky-500" />
@@ -800,21 +835,13 @@ export default function TelemetrySection() {
                       </div>
                       <ul className="space-y-3">
                         {kaggle.notebooks.map((nb) => (
-                          <li
-                            key={nb.title}
-                            className="border-b border-zinc-200 dark:border-white/5 pb-2.5 last:border-0"
-                          >
-                            <p className="text-sm font-medium text-zinc-900 dark:text-white">
-                              {nb.title}
-                            </p>
-                            <p className="text-xs font-mono-code text-zinc-500 mt-0.5">
-                              {nb.meta}
-                            </p>
+                          <li key={nb.title} className="border-b border-zinc-200 dark:border-white/5 pb-2.5 last:border-0">
+                            <p className="text-sm font-medium text-zinc-900 dark:text-white">{nb.title}</p>
+                            <p className="text-xs font-mono-code text-zinc-500 mt-0.5">{nb.meta}</p>
                           </li>
                         ))}
                       </ul>
                     </div>
-
                     <div className="rounded-2xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-[#0b0b0f] p-5">
                       <div className="flex items-center gap-2 mb-4">
                         <Layers className="w-4 h-4 text-sky-500" />
@@ -824,16 +851,9 @@ export default function TelemetrySection() {
                       </div>
                       <ul className="space-y-3">
                         {kaggle.models.map((m) => (
-                          <li
-                            key={m.title}
-                            className="border-b border-zinc-200 dark:border-white/5 pb-2.5 last:border-0"
-                          >
-                            <p className="text-sm font-medium text-zinc-900 dark:text-white">
-                              {m.title}
-                            </p>
-                            <p className="text-xs font-mono-code text-zinc-500 mt-0.5">
-                              {m.meta}
-                            </p>
+                          <li key={m.title} className="border-b border-zinc-200 dark:border-white/5 pb-2.5 last:border-0">
+                            <p className="text-sm font-medium text-zinc-900 dark:text-white">{m.title}</p>
+                            <p className="text-xs font-mono-code text-zinc-500 mt-0.5">{m.meta}</p>
                           </li>
                         ))}
                       </ul>
@@ -843,9 +863,6 @@ export default function TelemetrySection() {
 
                 {kaggleTab === "achievements" && (
                   <div className="rounded-2xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-[#0b0b0f] p-6">
-                    <h3 className="text-sm font-semibold uppercase tracking-wider text-zinc-900 dark:text-white mb-4">
-                      Kaggle Achievement Slots (24)
-                    </h3>
                     <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-3">
                       {Array.from({ length: 24 }).map((_, idx) => {
                         const unlocked = idx < 8;
@@ -858,11 +875,7 @@ export default function TelemetrySection() {
                                 : "border-zinc-200 dark:border-white/10 bg-white/50 dark:bg-white/[0.02] text-zinc-400 opacity-60"
                             }`}
                           >
-                            {unlocked ? (
-                              <Flame className="w-5 h-5 mb-2" />
-                            ) : (
-                              <Terminal className="w-5 h-5 mb-2" />
-                            )}
+                            {unlocked ? <Flame className="w-5 h-5 mb-2" /> : <Terminal className="w-5 h-5 mb-2" />}
                             <span className="font-mono-code text-[11px]">
                               {unlocked ? `Badge #${idx + 1}` : `Slot #${idx + 1}`}
                             </span>
@@ -876,17 +889,10 @@ export default function TelemetrySection() {
                 {kaggleTab === "datasets" && (
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {kaggle.datasets.map((ds) => (
-                      <div
-                        key={ds.title}
-                        className="flex items-center justify-between gap-4 rounded-2xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-[#0b0b0f] p-5"
-                      >
+                      <div key={ds.title} className="flex items-center justify-between gap-4 rounded-2xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-[#0b0b0f] p-5">
                         <div>
-                          <p className="font-semibold text-zinc-900 dark:text-white">
-                            {ds.title}
-                          </p>
-                          <p className="mt-1 font-mono-code text-xs text-zinc-500">
-                            {ds.date} · {ds.size}
-                          </p>
+                          <p className="font-semibold text-zinc-900 dark:text-white">{ds.title}</p>
+                          <p className="mt-1 font-mono-code text-xs text-zinc-500">{ds.date} · {ds.size}</p>
                         </div>
                         <span className="rounded-full border border-sky-500/30 bg-sky-500/10 px-3 py-1 font-mono-code text-xs text-sky-600 dark:text-sky-400 shrink-0">
                           {ds.votes} Votes
@@ -899,19 +905,12 @@ export default function TelemetrySection() {
                 {kaggleTab === "competitions" && (
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {kaggle.competitions.map((comp) => (
-                      <div
-                        key={comp.title}
-                        className="flex items-center justify-between gap-4 rounded-2xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-[#0b0b0f] p-5"
-                      >
+                      <div key={comp.title} className="flex items-center justify-between gap-4 rounded-2xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-[#0b0b0f] p-5">
                         <div className="flex items-center gap-3">
                           <Trophy className="w-5 h-5 text-sky-500 shrink-0" />
-                          <span className="font-semibold text-zinc-900 dark:text-white">
-                            {comp.title}
-                          </span>
+                          <span className="font-semibold text-zinc-900 dark:text-white">{comp.title}</span>
                         </div>
-                        <span className="font-mono-code text-xs text-zinc-500 shrink-0">
-                          {comp.teams}
-                        </span>
+                        <span className="font-mono-code text-xs text-zinc-500 shrink-0">{comp.teams}</span>
                       </div>
                     ))}
                   </div>
