@@ -126,7 +126,12 @@ function FourPointStar({ className = "w-10 h-10" }: { className?: string }) {
   );
 }
 
-export default function AboutFocusStats() {
+export interface AboutFocusStatsProps {
+  showCoreFocus?: boolean;
+  showStatsAndAbout?: boolean;
+}
+
+function StatsAndAboutTrack() {
   const { t } = useApp();
   const trackRef = useRef<HTMLDivElement>(null);
 
@@ -144,93 +149,6 @@ export default function AboutFocusStats() {
   const aboutCardScale = useTransform(scrollYProgress, [0.5, 0.85], [0.91, 1]);
 
   return (
-    <div className="relative">
-      {/* STICKY Z-0 BACKDROP: CORE FOCUS */}
-      <div className="sticky top-0 h-screen w-full flex items-center justify-center z-0 overflow-hidden px-4 sm:px-8 md:px-14 bg-white dark:bg-[#050507]">
-        <div className="relative w-full max-w-[1440px] border border-red-900/60 dark:border-red-500/40 p-7 sm:p-12 md:p-16 bg-zinc-50/40 dark:bg-black/40">
-          {/* 4 Red Corner Square Anchors */}
-          <span className="absolute -top-1 -left-1 w-2 h-2 bg-red-500" aria-hidden="true" />
-          <span className="absolute -top-1 -right-1 w-2 h-2 bg-red-500" aria-hidden="true" />
-          <span className="absolute -bottom-1 -left-1 w-2 h-2 bg-red-500" aria-hidden="true" />
-          <span className="absolute -bottom-1 -right-1 w-2 h-2 bg-red-500" aria-hidden="true" />
-
-          {/* Top Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-4 mb-10 md:mb-14">
-            <span className="font-mono-code text-xs tracking-[0.22em] uppercase text-red-600 dark:text-red-500">
-              {t("CORE FOCUS", "FOKUS UTAMA")}
-            </span>
-            <span className="font-mono-code text-xs tracking-[0.22em] uppercase text-zinc-500 dark:text-zinc-400">
-              {t("AI, DATA & SOFTWARE ENGINEER", "INSINYUR AI, DATA & PERANGKAT LUNAK")}
-            </span>
-          </div>
-
-          {/* Large Editorial Quote */}
-          <h2 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.06] text-zinc-950 dark:text-white mb-12 md:mb-16">
-            &ldquo;{t("Applied AI.", "AI Terapan.")}{" "}
-            <span className="text-zinc-400 dark:text-zinc-500">
-              {t("Scalable Data.", "Data Skalabel.")}
-            </span>{" "}
-            <span className="font-editorial italic font-normal text-zinc-900 dark:text-zinc-100">
-              {t("robust software engineering", "rekayasa perangkat lunak tangguh")}
-            </span>
-            .&rdquo;
-          </h2>
-
-          {/* Bottom 3-Column Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 pt-10 border-t border-black/10 dark:border-white/10">
-            <div>
-              <p className="text-base md:text-lg leading-relaxed text-zinc-700 dark:text-zinc-300">
-                {t(
-                  "I build intelligent systems and the",
-                  "Saya membangun sistem cerdas dan"
-                )}{" "}
-                <span className="font-editorial italic text-zinc-950 dark:text-white">
-                  {t("data infrastructure", "infrastruktur data")}
-                </span>{" "}
-                {t(
-                  "that makes them reliable at scale.",
-                  "yang membuatnya andal dalam skala besar."
-                )}
-              </p>
-            </div>
-
-            <div className="space-y-2.5">
-              <p className="font-mono-code text-[11px] tracking-[0.2em] uppercase text-zinc-500 dark:text-zinc-400">
-                {t("SCOPE & PLATFORM", "CAKUPAN & PLATFORM")}
-              </p>
-              <p className="text-sm md:text-base leading-relaxed text-zinc-600 dark:text-zinc-400">
-                {t(
-                  "Focusing on predictive models, optimized data processing, and RAG pipelines designed for production environments and measurable performance.",
-                  "Berfokus pada model prediktif, pemrosesan data teroptimasi, dan pipeline RAG yang dirancang untuk lingkungan produksi dan performa terukur."
-                )}
-              </p>
-              <p className="font-editorial italic text-sm text-red-600 dark:text-red-400 pt-1">
-                {t(
-                  "Bridging labs and live systems.",
-                  "Menjembatani riset dan sistem produksi."
-                )}
-              </p>
-            </div>
-
-            <div className="space-y-2.5">
-              <p className="font-mono-code text-[11px] tracking-[0.2em] uppercase text-zinc-500 dark:text-zinc-400">
-                {t("INTEGRATION", "INTEGRASI")}
-              </p>
-              <p className="text-sm md:text-base leading-relaxed text-zinc-600 dark:text-zinc-400">
-                {t(
-                  "Beyond models, I architect full-stack ecosystems: secure backends, robust data architectures, and scalable pipelines.",
-                  "Di luar model, saya merancang ekosistem full-stack: backend aman, arsitektur data tangguh, dan pipeline skalabel."
-                )}
-              </p>
-              <span className="font-signature text-3xl text-zinc-900 dark:text-white block pt-1 select-none">
-                Azril
-              </span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* CURTAIN Z-10: SLIDES OVER CORE FOCUS (mt-[20vh]) */}
       <div className="relative z-10 mt-[20vh] bg-white dark:bg-[#050507] shadow-[0_-25px_70px_rgba(0,0,0,0.45)]">
         {/* BLOCK 0 (h-[520vh]): 200vw HORIZONTAL SCRUBBED TRACK */}
         <div ref={trackRef} className="relative h-[520vh] w-full">
@@ -324,13 +242,13 @@ export default function AboutFocusStats() {
                     <div className="lg:col-span-5 flex justify-start lg:justify-end">
                       <div className="relative w-52 h-64 sm:w-60 sm:h-72 rounded-3xl overflow-hidden border border-white/15 bg-gradient-to-br from-zinc-800 via-zinc-900 to-black flex flex-col items-center justify-center p-6 text-center shadow-2xl">
                         <div className="w-20 h-20 rounded-full bg-[#D1FF4D] text-black flex items-center justify-center font-black text-2xl mb-4">
-                          SA
+                          GG
                         </div>
                         <p className="font-mono-code text-xs uppercase tracking-[0.2em] text-zinc-400">
                           Profile
                         </p>
                         <p className="text-sm font-semibold text-white mt-1">
-                          Syahril Arfian Almazril
+                          Gourav Garg
                         </p>
                       </div>
                     </div>
@@ -357,6 +275,108 @@ export default function AboutFocusStats() {
           </div>
         </div>
       </div>
+  );
+}
+
+export default function AboutFocusStats({
+  showCoreFocus = true,
+  showStatsAndAbout = true,
+}: AboutFocusStatsProps = {}) {
+  const { t } = useApp();
+
+  if (!showCoreFocus && !showStatsAndAbout) {
+    return null;
+  }
+
+  return (
+    <div className="relative">
+      {showCoreFocus && (
+        <div className="sticky top-0 h-screen w-full flex items-center justify-center z-0 overflow-hidden px-4 sm:px-8 md:px-14 bg-white dark:bg-[#050507]">
+          <div className="relative w-full max-w-[1440px] border border-red-900/60 dark:border-red-500/40 p-7 sm:p-12 md:p-16 bg-zinc-50/40 dark:bg-black/40">
+            {/* 4 Red Corner Square Anchors */}
+            <span className="absolute -top-1 -left-1 w-2 h-2 bg-red-500" aria-hidden="true" />
+            <span className="absolute -top-1 -right-1 w-2 h-2 bg-red-500" aria-hidden="true" />
+            <span className="absolute -bottom-1 -left-1 w-2 h-2 bg-red-500" aria-hidden="true" />
+            <span className="absolute -bottom-1 -right-1 w-2 h-2 bg-red-500" aria-hidden="true" />
+
+            {/* Top Bar */}
+            <div className="flex flex-wrap items-center justify-between gap-4 mb-10 md:mb-14">
+              <span className="font-mono-code text-xs tracking-[0.22em] uppercase text-red-600 dark:text-red-500">
+                {t("CORE FOCUS", "FOKUS UTAMA")}
+              </span>
+              <span className="font-mono-code text-xs tracking-[0.22em] uppercase text-zinc-500 dark:text-zinc-400">
+                {t("AI, DATA & SOFTWARE ENGINEER", "INSINYUR AI, DATA & PERANGKAT LUNAK")}
+              </span>
+            </div>
+
+            {/* Large Editorial Quote */}
+            <h2 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.06] text-zinc-950 dark:text-white mb-12 md:mb-16">
+              &ldquo;{t("Applied AI.", "AI Terapan.")}{" "}
+              <span className="text-zinc-400 dark:text-zinc-500">
+                {t("Scalable Data.", "Data Skalabel.")}
+              </span>{" "}
+              <span className="font-editorial italic font-normal text-zinc-900 dark:text-zinc-100">
+                {t("robust software engineering", "rekayasa perangkat lunak tangguh")}
+              </span>
+              .&rdquo;
+            </h2>
+
+            {/* Bottom 3-Column Grid */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 pt-10 border-t border-black/10 dark:border-white/10">
+              <div>
+                <p className="text-base md:text-lg leading-relaxed text-zinc-700 dark:text-zinc-300">
+                  {t(
+                    "I build intelligent systems and the",
+                    "Saya membangun sistem cerdas dan"
+                  )}{" "}
+                  <span className="font-editorial italic text-zinc-950 dark:text-white">
+                    {t("data infrastructure", "infrastruktur data")}
+                  </span>{" "}
+                  {t(
+                    "that makes them reliable at scale.",
+                    "yang membuatnya andal dalam skala besar."
+                  )}
+                </p>
+              </div>
+
+              <div className="space-y-2.5">
+                <p className="font-mono-code text-[11px] tracking-[0.2em] uppercase text-zinc-500 dark:text-zinc-400">
+                  {t("SCOPE & PLATFORM", "CAKUPAN & PLATFORM")}
+                </p>
+                <p className="text-sm md:text-base leading-relaxed text-zinc-600 dark:text-zinc-400">
+                  {t(
+                    "Focusing on predictive models, optimized data processing, and RAG pipelines designed for production environments and measurable performance.",
+                    "Berfokus pada model prediktif, pemrosesan data teroptimasi, dan pipeline RAG yang dirancang untuk lingkungan produksi dan performa terukur."
+                  )}
+                </p>
+                <p className="font-editorial italic text-sm text-red-600 dark:text-red-400 pt-1">
+                  {t(
+                    "Bridging labs and live systems.",
+                    "Menjembatani riset dan sistem produksi."
+                  )}
+                </p>
+              </div>
+
+              <div className="space-y-2.5">
+                <p className="font-mono-code text-[11px] tracking-[0.2em] uppercase text-zinc-500 dark:text-zinc-400">
+                  {t("INTEGRATION", "INTEGRASI")}
+                </p>
+                <p className="text-sm md:text-base leading-relaxed text-zinc-600 dark:text-zinc-400">
+                  {t(
+                    "Beyond models, I architect full-stack ecosystems: secure backends, robust data architectures, and scalable pipelines.",
+                    "Di luar model, saya merancang ekosistem full-stack: backend aman, arsitektur data tangguh, dan pipeline skalabel."
+                  )}
+                </p>
+                <span className="font-signature text-3xl text-zinc-900 dark:text-white block pt-1 select-none">
+                  Gourav
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showStatsAndAbout && <StatsAndAboutTrack />}
     </div>
   );
 }

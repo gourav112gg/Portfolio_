@@ -15,8 +15,8 @@ import {
   Mail,
   X,
 } from "lucide-react";
-import { SOCIAL_LINKS } from "@/data/portfolio";
 import { useApp } from "@/context/AppContext";
+import { useContent } from "@/context/ContentContext";
 
 const DRAWER_MARQUEE =
   "BACKEND ARCHITECTURE • UI/UX DESIGN • CREATIVE CODING • SYSTEM OPTIMIZATION • OPEN TO OPPORTUNITIES • FRONTEND DEVELOPMENT";
@@ -32,6 +32,8 @@ const ABOUT_SUBPAGES = [
 
 export default function Footer() {
   const { t } = useApp();
+  const { content } = useContent();
+  const { profile } = content;
 
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
@@ -119,7 +121,7 @@ export default function Footer() {
                 >
                   {altCopyright
                     ? t("All rights reserved.", "Hak cipta dilindungi.")
-                    : "Syahril Arfian Almazril."}
+                    : `${profile.name}.`}
                 </motion.span>
               </AnimatePresence>
             </div>
@@ -129,7 +131,7 @@ export default function Footer() {
           <div className="flex items-center gap-2">
             <div className="flex items-center gap-1">
               <a
-                href={SOCIAL_LINKS.github}
+                href={profile.githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="GitHub"
@@ -138,7 +140,7 @@ export default function Footer() {
                 <Github className="w-4 h-4" />
               </a>
               <a
-                href={SOCIAL_LINKS.linkedin}
+                href={profile.linkedinUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="LinkedIn"
@@ -147,7 +149,7 @@ export default function Footer() {
                 <Linkedin className="w-4 h-4" />
               </a>
               <a
-                href={SOCIAL_LINKS.instagram}
+                href={profile.instagramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Instagram"
@@ -156,7 +158,7 @@ export default function Footer() {
                 <Instagram className="w-4 h-4" />
               </a>
               <a
-                href={SOCIAL_LINKS.workspace}
+                href={profile.workspaceUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Workspace"
@@ -307,7 +309,7 @@ export default function Footer() {
                 <ul className="space-y-3 text-base text-zinc-300">
                   <li>
                     <a
-                      href={SOCIAL_LINKS.email}
+                      href={`mailto:${profile.email}`}
                       className="inline-flex items-center gap-2 hover:text-white transition-colors"
                     >
                       <Mail className="w-4 h-4" />
@@ -316,7 +318,7 @@ export default function Footer() {
                   </li>
                   <li>
                     <a
-                      href={SOCIAL_LINKS.linkedin}
+                      href={profile.linkedinUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-2 hover:text-white transition-colors"
@@ -327,7 +329,7 @@ export default function Footer() {
                   </li>
                   <li>
                     <a
-                      href={SOCIAL_LINKS.instagram}
+                      href={profile.instagramUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-2 hover:text-white transition-colors"
@@ -338,7 +340,7 @@ export default function Footer() {
                   </li>
                   <li>
                     <a
-                      href={SOCIAL_LINKS.github}
+                      href={profile.githubUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-2 hover:text-white transition-colors"
@@ -380,7 +382,7 @@ export default function Footer() {
             {/* Oversized Bottom Wordmark */}
             <div className="w-full overflow-hidden border-t border-white/10 pt-4 pb-2 px-4 text-center select-none">
               <p className="font-black tracking-tighter leading-[0.82] text-[15vw] text-white/95">
-                ARFAZRLL
+                GOURAV GARG
               </p>
             </div>
           </motion.div>

@@ -128,7 +128,15 @@ const FLOATING_ROLE_PILLS = [
   { label: "DATA ENGINEER", pos: "top-1/2 right-4 sm:right-10 -translate-y-1/2 rotate-12" },
 ];
 
-export default function TelemetrySection() {
+export interface TelemetrySectionProps {
+  showTelemetry?: boolean;
+  showArchitectingBox?: boolean;
+}
+
+export default function TelemetrySection({
+  showTelemetry = true,
+  showArchitectingBox = true,
+}: TelemetrySectionProps = {}) {
   const { t, theme } = useApp();
 
   const [github, setGithub] = useState<GitHubData>(TELEMETRY_DEFAULTS.github);
@@ -215,9 +223,14 @@ export default function TelemetrySection() {
   const heatmapPalette =
     theme === "dark" ? HEATMAP_COLORS_DARK : HEATMAP_COLORS_LIGHT;
 
+  if (!showTelemetry && !showArchitectingBox) {
+    return null;
+  }
+
   return (
     <section id="telemetry" className="relative z-20 w-full bg-white dark:bg-[#050507]">
       {/* 3 STICKY OVERLAPPING H-SCREEN TELEMETRY CARDS */}
+      {showTelemetry ? (
       <div ref={stackRef} className="relative max-w-6xl mx-auto px-5 sm:px-8">
         {/* Card 1: GitHub Ecosystem (z-index 1) */}
         <div className="h-screen flex items-center justify-center sticky top-[-2vh] z-[1]">
@@ -453,8 +466,12 @@ export default function TelemetrySection() {
           </div>
         </div>
       </div>
+      ) : (
+        <div ref={stackRef} className="h-0 overflow-hidden" aria-hidden="true" />
+      )}
 
       {/* BLOCK 4: ARCHITECTING DIGITAL REALITY + 3D OPEN BOX + FLOATING ROLE PILLS */}
+      {showArchitectingBox && (
       <div className="relative min-h-[110vh] flex flex-col items-center justify-center overflow-hidden px-6 py-24">
         {/* Scattered Floating Role Pills */}
         {FLOATING_ROLE_PILLS.map((pill, i) => (
@@ -522,6 +539,7 @@ export default function TelemetrySection() {
           </span>
         </h2>
       </div>
+      )}
 
       {/* Full-Screen GitHub Ecosystem Modal */}
       <AnimatePresence>

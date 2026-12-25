@@ -4,20 +4,14 @@ import React, { useRef } from "react";
 import Link from "next/link";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { ArrowRight, ArrowUpRight, Award, ShieldCheck } from "lucide-react";
-import { CERTIFICATES, EXPERIENCES } from "@/data/portfolio";
+import { CertificateItem, ExperienceItem } from "@/data/portfolio";
 import { useApp } from "@/context/AppContext";
-
-const JOURNEY_ITEMS = EXPERIENCES.filter((e) => e.category === "Journey");
-const CERT_ITEMS = CERTIFICATES.filter((c) => c.type === "certification");
-
-const COL_1 = CERT_ITEMS.slice(0, 4);
-const COL_2 = CERT_ITEMS.slice(3, 7);
-const COL_3 = CERT_ITEMS.slice(6, 10);
+import { useContent } from "@/context/ContentContext";
 
 function CertMasonryCard({
   cert,
 }: {
-  cert: (typeof CERT_ITEMS)[number];
+  cert: CertificateItem;
 }) {
   return (
     <div className="rounded-2xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-[#0d0d12] p-5 space-y-4 shadow-sm">
@@ -57,7 +51,7 @@ function CertMasonryCard({
   );
 }
 
-export default function JourneyAndCerts() {
+function JourneyTimeline({ journeyItems }: { journeyItems: ExperienceItem[] }) {
   const { t } = useApp();
   const journeyRef = useRef<HTMLDivElement>(null);
 
@@ -71,106 +65,135 @@ export default function JourneyAndCerts() {
   const lineWidth = useTransform(scrollYProgress, [0.05, 0.92], ["8%", "100%"]);
 
   return (
+    <div ref={journeyRef} className="relative h-[400vh] w-full">
+      <div className="sticky top-0 h-screen w-full overflow-hidden flex flex-col justify-between py-20 px-6 md:px-14">
+        {/* Header */}
+        <div className="max-w-[1600px] w-full mx-auto flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div>
+            <span className="font-mono-code text-xs uppercase tracking-[0.22em] text-zinc-500 dark:text-zinc-400">
+              {t("CAREER TIMELINE", "LINI MASA KARIER")}
+            </span>
+            <h2 className="mt-2 text-4xl sm:text-5xl md:text-6xl font-black tracking-tight bg-gradient-to-r from-zinc-950 to-zinc-500 dark:from-white dark:to-neutral-500 bg-clip-text text-transparent">
+              {t("Professional Journey", "Perjalanan Profesional")}
+            </h2>
+          </div>
+          <p className="text-sm sm:text-base text-zinc-600 dark:text-zinc-400 max-w-md">
+            {t(
+              "A timeline of roles, responsibilities, and professional growth across various organizations.",
+              "Linimasa peran, tanggung jawab, dan pertumbuhan profesional di berbagai organisasi."
+            )}
+          </p>
+        </div>
+
+        {/* Center Horizontal Track + Progress Line */}
+        <div className="relative w-full my-auto py-8">
+          {/* Base hairline + Gradient Progress Bar */}
+          <div className="absolute left-0 right-0 top-1/2 -translate-y-1/2 h-[2px] bg-zinc-200 dark:bg-white/10">
+            <motion.div
+              style={{ width: lineWidth }}
+              className="h-full bg-gradient-to-r from-purple-500 via-blue-500 to-cyan-400"
+            />
+          </div>
+
+          <motion.div
+            style={{ x: timelineX }}
+            className="relative flex items-center gap-10 md:gap-14 w-max px-6"
+          >
+            {journeyItems.map((item, idx) => (
+              <div
+                key={item.id}
+                className="relative w-[320px] sm:w-[400px] shrink-0 rounded-3xl border border-zinc-200 dark:border-white/10 bg-zinc-50/95 dark:bg-[#0c0c12]/95 backdrop-blur-md p-6 sm:p-7 shadow-xl"
+              >
+                {/* Node Index & Period */}
+                <div className="flex items-center justify-between gap-3 mb-4">
+                  <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-zinc-900 text-white dark:bg-white dark:text-black font-mono-code text-xs font-bold">
+                    0{idx + 1}
+                  </span>
+                  <span className="font-mono-code text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                    {item.period}
+                  </span>
+                </div>
+
+                <h3 className="text-xl sm:text-2xl font-bold text-zinc-950 dark:text-white leading-snug">
+                  {item.role}
+                </h3>
+                <p className="font-mono-code text-xs text-sky-600 dark:text-sky-400 mt-1 mb-3">
+                  {item.organization}
+                </p>
+                <p className="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed line-clamp-4">
+                  {item.description}
+                </p>
+
+                <div className="mt-4 flex flex-wrap gap-1.5 pt-3 border-t border-zinc-200 dark:border-white/10">
+                  {item.tags.slice(0, 3).map((tag) => (
+                    <span
+                      key={tag}
+                      className="rounded-full bg-zinc-200/70 dark:bg-white/10 px-2.5 py-0.5 font-mono-code text-[10px] text-zinc-700 dark:text-zinc-300"
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            ))}
+
+            {/* End Card CTA */}
+            <Link
+              href="/experience"
+              className="w-[260px] h-[240px] shrink-0 rounded-3xl border border-dashed border-zinc-300 dark:border-white/20 flex flex-col items-center justify-center gap-3 text-center p-6 hover:border-zinc-950 dark:hover:border-white transition-colors group"
+            >
+              <span className="w-12 h-12 rounded-full bg-zinc-950 text-white dark:bg-white dark:text-black flex items-center justify-center group-hover:scale-110 transition-transform">
+                <ArrowRight className="w-5 h-5" />
+              </span>
+              <span className="font-mono-code text-xs uppercase tracking-widest text-zinc-700 dark:text-zinc-300">
+                {t("View Full Experience", "Lihat Pengalaman Lengkap")}
+              </span>
+            </Link>
+          </motion.div>
+        </div>
+
+        <div className="max-w-[1600px] w-full mx-auto flex justify-between items-center font-mono-code text-xs text-zinc-500">
+          <span>01 — 0{journeyItems.length}</span>
+          <span>{t("SCROLL TO SCRUB TIMELINE", "GULIR UNTUK MENJELAJAHI")}</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export interface JourneyAndCertsProps {
+  showJourney?: boolean;
+  showCertifications?: boolean;
+}
+
+export default function JourneyAndCerts({
+  showJourney = true,
+  showCertifications = true,
+}: JourneyAndCertsProps = {}) {
+  const { t } = useApp();
+  const { content } = useContent();
+
+  if (!showJourney && !showCertifications) {
+    return null;
+  }
+
+  const journeyItems = content.experiences.filter((e) => e.category === "Journey");
+  const certItems = content.certificates.filter((c) => c.type === "certification");
+
+  const col1 = certItems.slice(0, 4);
+  const col2 = certItems.length > 3 ? certItems.slice(3, 7) : certItems;
+  const col3 = certItems.length > 6 ? certItems.slice(6, 10) : certItems;
+
+  return (
     <div
       id="journey-and-certs"
       className="-mt-[40vh] relative z-20 bg-white dark:bg-[#050507] rounded-t-[40px] md:rounded-t-[64px] pt-24 md:pt-32 shadow-[0_-30px_80px_rgba(0,0,0,0.65)]"
     >
       {/* PART A: 400vh STICKY HORIZONTAL SCROLL-SCRUBBED TIMELINE */}
-      <div ref={journeyRef} className="relative h-[400vh] w-full">
-        <div className="sticky top-0 h-screen w-full overflow-hidden flex flex-col justify-between py-20 px-6 md:px-14">
-          {/* Header */}
-          <div className="max-w-[1600px] w-full mx-auto flex flex-col md:flex-row md:items-end justify-between gap-4">
-            <div>
-              <span className="font-mono-code text-xs uppercase tracking-[0.22em] text-zinc-500 dark:text-zinc-400">
-                {t("CAREER TIMELINE", "LINI MASA KARIER")}
-              </span>
-              <h2 className="mt-2 text-4xl sm:text-5xl md:text-6xl font-black tracking-tight bg-gradient-to-r from-zinc-950 to-zinc-500 dark:from-white dark:to-neutral-500 bg-clip-text text-transparent">
-                {t("Professional Journey", "Perjalanan Profesional")}
-              </h2>
-            </div>
-            <p className="text-sm sm:text-base text-zinc-600 dark:text-zinc-400 max-w-md">
-              {t(
-                "A timeline of roles, responsibilities, and professional growth across various organizations.",
-                "Linimasa peran, tanggung jawab, dan pertumbuhan profesional di berbagai organisasi."
-              )}
-            </p>
-          </div>
-
-          {/* Center Horizontal Track + Progress Line */}
-          <div className="relative w-full my-auto py-8">
-            {/* Base hairline + Gradient Progress Bar */}
-            <div className="absolute left-0 right-0 top-1/2 -translate-y-1/2 h-[2px] bg-zinc-200 dark:bg-white/10">
-              <motion.div
-                style={{ width: lineWidth }}
-                className="h-full bg-gradient-to-r from-purple-500 via-blue-500 to-cyan-400"
-              />
-            </div>
-
-            <motion.div
-              style={{ x: timelineX }}
-              className="relative flex items-center gap-10 md:gap-14 w-max px-6"
-            >
-              {JOURNEY_ITEMS.map((item, idx) => (
-                <div
-                  key={item.id}
-                  className="relative w-[320px] sm:w-[400px] shrink-0 rounded-3xl border border-zinc-200 dark:border-white/10 bg-zinc-50/95 dark:bg-[#0c0c12]/95 backdrop-blur-md p-6 sm:p-7 shadow-xl"
-                >
-                  {/* Node Index & Period */}
-                  <div className="flex items-center justify-between gap-3 mb-4">
-                    <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-zinc-900 text-white dark:bg-white dark:text-black font-mono-code text-xs font-bold">
-                      0{idx + 1}
-                    </span>
-                    <span className="font-mono-code text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-                      {item.period}
-                    </span>
-                  </div>
-
-                  <h3 className="text-xl sm:text-2xl font-bold text-zinc-950 dark:text-white leading-snug">
-                    {item.role}
-                  </h3>
-                  <p className="font-mono-code text-xs text-sky-600 dark:text-sky-400 mt-1 mb-3">
-                    {item.organization}
-                  </p>
-                  <p className="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed line-clamp-4">
-                    {item.description}
-                  </p>
-
-                  <div className="mt-4 flex flex-wrap gap-1.5 pt-3 border-t border-zinc-200 dark:border-white/10">
-                    {item.tags.slice(0, 3).map((tag) => (
-                      <span
-                        key={tag}
-                        className="rounded-full bg-zinc-200/70 dark:bg-white/10 px-2.5 py-0.5 font-mono-code text-[10px] text-zinc-700 dark:text-zinc-300"
-                      >
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              ))}
-
-              {/* End Card CTA */}
-              <Link
-                href="/experience"
-                className="w-[260px] h-[240px] shrink-0 rounded-3xl border border-dashed border-zinc-300 dark:border-white/20 flex flex-col items-center justify-center gap-3 text-center p-6 hover:border-zinc-950 dark:hover:border-white transition-colors group"
-              >
-                <span className="w-12 h-12 rounded-full bg-zinc-950 text-white dark:bg-white dark:text-black flex items-center justify-center group-hover:scale-110 transition-transform">
-                  <ArrowRight className="w-5 h-5" />
-                </span>
-                <span className="font-mono-code text-xs uppercase tracking-widest text-zinc-700 dark:text-zinc-300">
-                  {t("View Full Experience", "Lihat Pengalaman Lengkap")}
-                </span>
-              </Link>
-            </motion.div>
-          </div>
-
-          <div className="max-w-[1600px] w-full mx-auto flex justify-between items-center font-mono-code text-xs text-zinc-500">
-            <span>01 — 0{JOURNEY_ITEMS.length}</span>
-            <span>{t("SCROLL TO SCRUB TIMELINE", "GULIR UNTUK MENJELAJAHI")}</span>
-          </div>
-        </div>
-      </div>
+      {showJourney && <JourneyTimeline journeyItems={journeyItems} />}
 
       {/* PART B: CERTIFICATIONS & ACHIEVEMENTS (3-COLUMN VERTICAL MASONRY) */}
+      {showCertifications && (
       <div className="max-w-7xl mx-auto px-6 md:px-14 pt-24 pb-20 space-y-12">
         <div className="text-center max-w-3xl mx-auto space-y-5">
           <span className="font-mono-code text-xs uppercase tracking-[0.25em] text-zinc-500 dark:text-zinc-400">
@@ -211,7 +234,7 @@ export default function JourneyAndCerts() {
             transition={{ duration: 24, repeat: Infinity, ease: "linear" }}
             className="flex flex-col gap-5"
           >
-            {[...COL_1, ...COL_1].map((cert, i) => (
+            {[...col1, ...col1].map((cert, i) => (
               <CertMasonryCard key={`c1-${cert.id}-${i}`} cert={cert} />
             ))}
           </motion.div>
@@ -222,7 +245,7 @@ export default function JourneyAndCerts() {
             transition={{ duration: 28, repeat: Infinity, ease: "linear" }}
             className="hidden md:flex flex-col gap-5"
           >
-            {[...COL_2, ...COL_2].map((cert, i) => (
+            {[...col2, ...col2].map((cert, i) => (
               <CertMasonryCard key={`c2-${cert.id}-${i}`} cert={cert} />
             ))}
           </motion.div>
@@ -233,12 +256,13 @@ export default function JourneyAndCerts() {
             transition={{ duration: 26, repeat: Infinity, ease: "linear" }}
             className="hidden md:flex flex-col gap-5"
           >
-            {[...COL_3, ...COL_3].map((cert, i) => (
+            {[...col3, ...col3].map((cert, i) => (
               <CertMasonryCard key={`c3-${cert.id}-${i}`} cert={cert} />
             ))}
           </motion.div>
         </div>
       </div>
+      )}
     </div>
   );
 }

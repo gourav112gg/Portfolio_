@@ -10,8 +10,8 @@ import {
   Layers,
   Mail,
 } from "lucide-react";
-import { BLOG_POSTS, GALLERY_ITEMS } from "@/data/portfolio";
 import { useApp } from "@/context/AppContext";
+import { useContent } from "@/context/ContentContext";
 
 const TECH_RIBBON =
   "Next.js • React • Python • PyTorch • Pandas • TypeScript • Node.js • Scikit-Learn • TensorFlow • SQL";
@@ -56,8 +56,19 @@ const COLLAGE_LAYOUT = [
   "col-start-2 col-span-2 row-start-4 row-span-1",
 ];
 
-export default function GalleryAndStories() {
+export interface GalleryAndStoriesProps {
+  showGallery?: boolean;
+  showLatestStories?: boolean;
+  showCta?: boolean;
+}
+
+export default function GalleryAndStories({
+  showGallery = true,
+  showLatestStories = true,
+  showCta = true,
+}: GalleryAndStoriesProps = {}) {
   const { t } = useApp();
+  const { content } = useContent();
   const zoomRef = useRef<HTMLDivElement>(null);
   const [storyOffset, setStoryOffset] = useState(0);
 
@@ -68,25 +79,29 @@ export default function GalleryAndStories() {
 
   const collageScale = useTransform(scrollYProgress, [0, 1], [1, 3.6]);
 
-  const featuredStories = BLOG_POSTS.slice(0, 3);
-  const rotatedStories = featuredStories.map(
-    (_, idx) => featuredStories[(idx + storyOffset) % featuredStories.length]
-  );
+  if (!showGallery && !showLatestStories && !showCta) {
+    return null;
+  }
 
-  // Center Hygiene Team 2 first in the 7-photo collage
-  const collageItems = [
-    GALLERY_ITEMS[7], // Hygiene Team 2 in center
-    GALLERY_ITEMS[0],
-    GALLERY_ITEMS[1],
-    GALLERY_ITEMS[2],
-    GALLERY_ITEMS[3],
-    GALLERY_ITEMS[4],
-    GALLERY_ITEMS[6],
-  ];
+  const featuredStories = content.blogPosts.slice(0, 3);
+  const rotatedStories =
+    featuredStories.length > 0
+      ? featuredStories.map(
+          (_, idx) => featuredStories[(idx + storyOffset) % featuredStories.length]
+        )
+      : [];
+
+  const gallery = content.galleryItems;
+  // Center Hygiene Team 2 (or last item) first in the 7-photo collage
+  const orderedIndices = [7, 0, 1, 2, 3, 4, 6];
+  const collageItems = orderedIndices
+    .map((idx) => gallery[idx] ?? gallery[idx % Math.max(gallery.length, 1)])
+    .filter((item): item is NonNullable<typeof item> => Boolean(item));
 
   return (
     <div className="relative w-full">
       {/* SECTION 3: JOURNAL & INSIGHTS — 300vh ZOOM PARALLAX COLLAGE */}
+      {showGallery ? (
       <section className="relative z-10 bg-white dark:bg-[#050507] pt-24">
         <div className="max-w-3xl mx-auto text-center px-5 mb-12">
           <h2 className="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight text-zinc-900 dark:text-white">
@@ -140,10 +155,15 @@ export default function GalleryAndStories() {
           </div>
         </div>
       </section>
+      ) : (
+        <div ref={zoomRef} className="h-0 overflow-hidden" aria-hidden="true" />
+      )}
 
       {/* SECTION 4: STICKY Z-0 LATEST STORIES + Z-20 X-CROSSED MARQUEES & CTA CURTAIN */}
+      {(showLatestStories || showCta) && (
       <div className="relative">
         {/* Sticky Z-0 Underlay: Latest Stories */}
+        {showLatestStories && (
         <section className="sticky top-0 z-0 overflow-hidden bg-white dark:bg-[#050507] py-24 px-5 sm:px-8 md:px-14">
           <div className="max-w-7xl mx-auto relative">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
@@ -225,8 +245,10 @@ export default function GalleryAndStories() {
             </div>
           </div>
         </section>
+        )}
 
         {/* Z-20 Curtain: X-Crossed Diagonal Marquees + Final CTA */}
+        {showCta && (
         <section className="relative z-20 bg-white dark:bg-[#050507] shadow-[0_-25px_70px_rgba(0,0,0,0.65)] pt-20 pb-28 overflow-hidden">
           {/* True Centered X-Crossed Diagonal Marquees */}
           <div className="relative h-48 sm:h-56 flex items-center justify-center overflow-hidden my-6">
@@ -293,7 +315,9 @@ export default function GalleryAndStories() {
             </div>
           </div>
         </section>
+        )}
       </div>
+      )}
     </div>
   );
 }

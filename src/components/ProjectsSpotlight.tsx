@@ -9,10 +9,9 @@ import {
   useScroll,
 } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
-import { PROJECTS, type ProjectItem } from "@/data/portfolio";
+import { type ProjectItem } from "@/data/portfolio";
 import { useApp } from "@/context/AppContext";
-
-const FEATURED = PROJECTS.slice(0, 5);
+import { useContent } from "@/context/ContentContext";
 
 function ProjectPreviewVisual({ project }: { project: ProjectItem }) {
   return (
@@ -48,9 +47,12 @@ function ProjectPreviewVisual({ project }: { project: ProjectItem }) {
 
 export default function ProjectsSpotlight() {
   const { t } = useApp();
+  const { content } = useContent();
   const containerRef = useRef<HTMLDivElement>(null);
   const [activeIdx, setActiveIdx] = useState(0);
   const [progress, setProgress] = useState(0);
+
+  const featured = content.projects.slice(0, 5);
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
@@ -59,14 +61,16 @@ export default function ProjectsSpotlight() {
 
   useMotionValueEvent(scrollYProgress, "change", (latest) => {
     setProgress(latest);
+    if (featured.length === 0) return;
     const idx = Math.min(
-      FEATURED.length - 1,
-      Math.max(0, Math.floor(latest * FEATURED.length))
+      featured.length - 1,
+      Math.max(0, Math.floor(latest * featured.length))
     );
     setActiveIdx(idx);
   });
 
-  const project = FEATURED[activeIdx];
+  const project = featured[activeIdx] ?? featured[0];
+  if (!project) return null;
 
   return (
     <section
@@ -173,7 +177,7 @@ export default function ProjectsSpotlight() {
         <div className="relative z-20 px-6 md:px-14 pb-24 sm:pb-16 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <span className="font-mono-code text-xs tracking-[0.22em] text-zinc-300">
-              PAGE {activeIdx + 1} / {FEATURED.length}
+              PAGE {activeIdx + 1} / {featured.length}
             </span>
             <div className="w-36 sm:w-52 h-1 bg-white/15 rounded-full overflow-hidden">
               <div
@@ -184,7 +188,7 @@ export default function ProjectsSpotlight() {
           </div>
 
           <div className="flex items-center gap-2">
-            {FEATURED.map((item, idx) => (
+            {featured.map((item, idx) => (
               <span
                 key={item.id}
                 className={`h-1.5 rounded-full transition-all ${

@@ -326,7 +326,7 @@ export default function BlogPage() {
           {/* CREATIVE COMMONS NOTICE */}
           <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-black/10 bg-black/[0.02] px-5 py-3 text-xs text-zinc-600 dark:border-white/10 dark:bg-white/[0.02] dark:text-zinc-400">
             <span className="font-mono-code">
-              © 2026 Arfazrll.{" "}
+              © 2026 Gourav Garg.{" "}
               {t(
                 "Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0).",
                 "Dilisensikan di bawah Creative Commons Attribution 4.0 International (CC BY 4.0)."

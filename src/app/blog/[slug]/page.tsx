@@ -170,7 +170,7 @@ export default function BlogDetailPage() {
                 {post.category}
               </span>
               <p className="font-mono-code text-xs uppercase tracking-[0.25em] text-white/70">
-                ARFAZRLL // ENGINEERING DISPATCH
+                GOURAV GARG // ENGINEERING DISPATCH
               </p>
             </div>
           </motion.div>
@@ -184,7 +184,7 @@ export default function BlogDetailPage() {
                 </div>
                 <div>
                   <p className="text-sm font-semibold text-zinc-950 dark:text-white">
-                    Written by Azril
+                    Written by Gourav Garg
                   </p>
                   <p className="font-mono-code text-[11px] text-zinc-500 dark:text-zinc-400">
                     AI &amp; Software Engineer
@@ -265,7 +265,7 @@ export default function BlogDetailPage() {
               &ldquo;{post.quote}&rdquo;
             </p>
             <footer className="font-mono-code mt-5 text-xs uppercase tracking-[0.2em] text-zinc-500 dark:text-zinc-400">
-              — Azril / AI Engineer
+              — Gourav Garg / AI Engineer
             </footer>
           </blockquote>
         </article>

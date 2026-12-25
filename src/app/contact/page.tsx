@@ -22,7 +22,7 @@ interface SocialMarqueeItem {
 const SOCIAL_ROW_1: SocialMarqueeItem[] = [
   {
     platform: "LinkedIn",
-    handle: "@Syahril Arfian Almazril",
+    handle: "@Gourav Garg",
     href: SOCIAL_LINKS.linkedin,
   },
   {

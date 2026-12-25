@@ -7,6 +7,7 @@ import {
 } from "next/font/google";
 import "./globals.css";
 import { AppProvider } from "@/context/AppContext";
+import { ContentProvider } from "@/context/ContentContext";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -82,7 +83,9 @@ export default function RootLayout({
       <body
         className={`${inter.variable} ${jetbrainsMono.variable} ${playfair.variable} ${alexBrush.variable} antialiased selection:bg-white selection:text-black dark:selection:bg-white dark:selection:text-black`}
       >
-        <AppProvider>{children}</AppProvider>
+        <AppProvider>
+          <ContentProvider>{children}</ContentProvider>
+        </AppProvider>
       </body>
     </html>
   );

@@ -296,7 +296,7 @@ export default function ResumePage() {
                   {/* CV Header */}
                   <header className="border-b-2 border-zinc-900 pb-5">
                     <h1 className="text-2xl font-bold tracking-tight text-zinc-950 sm:text-3xl">
-                      SYAHRIL ARFIAN ALMAZRIL
+                      GOURAV GARG
                     </h1>
                     <p className="mt-1 font-mono-code text-xs font-semibold uppercase tracking-[0.22em] text-zinc-600">
                       AI &amp; Software Engineer
@@ -388,7 +388,7 @@ export default function ResumePage() {
                   </section>
 
                   <footer className="mt-8 flex items-center justify-between border-t border-zinc-200 pt-3 font-mono-code text-[10px] text-zinc-400">
-                    <span>SYAHRIL ARFIAN ALMAZRIL — CV</span>
+                    <span>GOURAV GARG — CV</span>
                     <span>Page 1 of 2</span>
                   </footer>
                 </article>
@@ -478,7 +478,7 @@ export default function ResumePage() {
                   </section>
 
                   <footer className="mt-10 flex items-center justify-between border-t border-zinc-200 pt-3 font-mono-code text-[10px] text-zinc-400">
-                    <span>SYAHRIL ARFIAN ALMAZRIL — CV</span>
+                    <span>GOURAV GARG — CV</span>
                     <span>Page 2 of 2</span>
                   </footer>
                 </article>

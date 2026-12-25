@@ -5,9 +5,12 @@ import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowDownRight, Bot, Github, Instagram, Linkedin, Zap } from "lucide-react";
 import { useApp } from "@/context/AppContext";
+import { useContent } from "@/context/ContentContext";
 
 export default function HeroSection() {
   const { t } = useApp();
+  const { content } = useContent();
+  const { profile } = content;
   const [botHovered, setBotHovered] = useState(false);
 
   return (
@@ -100,7 +103,7 @@ export default function HeroSection() {
           className="block bg-white text-black py-10 px-4 text-[10px] font-black uppercase tracking-[0.5em] shadow-2xl rounded-r-3xl border-r border-y border-zinc-200 cursor-pointer hover:px-5 transition-all"
         >
           <span className="block [writing-mode:vertical-rl] rotate-0">
-            {t("AVAILABLE FOR OPPORTUNITY", "TERSEDIA UNTUK PELUANG")}
+            {t(profile.availabilityText, "TERSEDIA UNTUK PELUANG")}
           </span>
         </Link>
       </motion.div>
@@ -116,8 +119,8 @@ export default function HeroSection() {
         >
           <p className="text-xs leading-relaxed tracking-[0.2em] font-medium uppercase md:text-right md:max-w-[220px] text-zinc-500 dark:text-[hsl(0,0%,65%)]">
             {t(
-              "HI, I'M SYAHRIL ARFIAN ALMAZRIL. I BUILD SCALABLE SYSTEMS POWERED BY INTELLIGENCE.",
-              "HALO, SAYA SYAHRIL ARFIAN ALMAZRIL. SAYA MEMBANGUN SISTEM SKALABEL BERBASIS KECERDASAN."
+              profile.bioLeft,
+              "HALO, SAYA GOURAV GARG. SAYA MEMBANGUN SISTEM SKALABEL BERBASIS KECERDASAN."
             )}
           </p>
 
@@ -126,7 +129,7 @@ export default function HeroSection() {
           </h1>
 
           <motion.a
-            href="https://github.com/Arfazrll"
+            href={profile.githubUrl}
             target="_blank"
             rel="noreferrer"
             aria-label="GitHub"
@@ -146,7 +149,7 @@ export default function HeroSection() {
           className="flex items-center md:justify-center relative"
         >
           <motion.a
-            href="https://linkedin.com/in/syahril-arfian-almazril"
+            href={profile.linkedinUrl}
             target="_blank"
             rel="noreferrer"
             aria-label="LinkedIn"
@@ -236,7 +239,7 @@ export default function HeroSection() {
 
           <p className="text-xs leading-relaxed tracking-widest font-medium uppercase text-left md:max-w-[200px] md:pt-8 text-zinc-500 dark:text-[hsl(0,0%,65%)]">
             {t(
-              "OPEN TO ALL FORMS OF COLLABORATION, REGARDLESS OF LOCATION AND LANGUAGE.",
+              profile.bioRight,
               "TERBUKA UNTUK SEGALA BENTUK KOLABORASI, TANPA BATAS LOKASI DAN BAHASA."
             )}
           </p>
