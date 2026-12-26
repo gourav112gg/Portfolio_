@@ -162,7 +162,11 @@ export default function HeroSection() {
 
           <h1 className="text-[clamp(3rem,11vw,13rem)] font-black leading-[0.85] tracking-tighter px-4 uppercase select-none flex items-center pointer-events-none">
             <span className="text-shiny">SOFT</span>
-            <motion.span
+            <motion.a
+              href={profile.workspaceUrl}
+              target="_blank"
+              rel="noreferrer"
+              aria-label="Open Focus Mode Workspace"
               animate={{ scale: [1, 1.2, 1] }}
               transition={{
                 duration: 2.4,
@@ -170,13 +174,13 @@ export default function HeroSection() {
                 ease: "easeInOut",
               }}
               className="inline-flex items-center justify-center group cursor-pointer pointer-events-auto mx-[0.05em]"
-              title="High-Velocity Engineering"
+              title="Open Focus Mode Workspace"
             >
               <Zap
                 className="w-[0.8em] h-[0.8em] text-sky-400 group-hover:text-sky-300 transition-colors"
                 strokeWidth={1.5}
               />
-            </motion.span>
+            </motion.a>
             <span className="text-shiny">WARE</span>
           </h1>
 

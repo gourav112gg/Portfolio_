@@ -8,6 +8,7 @@ import {
   Award,
   CheckCircle2,
   Expand,
+  ExternalLink,
   LayoutGrid,
   List,
   Search,
@@ -17,8 +18,9 @@ import {
 } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { CERTIFICATES, CertificateItem } from "@/data/portfolio";
+import { CertificateItem } from "@/data/portfolio";
 import { useApp } from "@/context/AppContext";
+import { useContent } from "@/context/ContentContext";
 
 type CategoryFilter = "all" | "certification" | "award" | "competition";
 type ViewMode = "grid" | "list";
@@ -40,6 +42,8 @@ function parseCertDate(dateStr: string): number {
 
 export default function AchievementsPage() {
   const { t } = useApp();
+  const { content } = useContent();
+  const CERTIFICATES = content.certificates;
 
   const [category, setCategory] = useState<CategoryFilter>("all");
   const [searchQuery, setSearchQuery] = useState("");
@@ -362,6 +366,20 @@ export default function AchievementsPage() {
                   className="group flex flex-col justify-between rounded-2xl border border-black/10 bg-white/80 p-6 transition-all duration-300 hover:-translate-y-1 hover:border-black/25 hover:shadow-lg dark:border-white/10 dark:bg-zinc-900/60 dark:hover:border-white/25"
                 >
                   <div>
+                    {cert.image && (
+                      <div
+                        onClick={() => setSelectedCert(cert)}
+                        className="mb-4 h-40 w-full cursor-pointer overflow-hidden rounded-xl border border-black/10 bg-white dark:border-white/10"
+                      >
+                        <img
+                          src={cert.image}
+                          alt={cert.title}
+                          className="h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-105"
+                          loading="lazy"
+                        />
+                      </div>
+                    )}
+
                     <div className="flex items-center justify-between gap-2">
                       <span
                         className="font-mono-code inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-medium uppercase tracking-wider"
@@ -467,7 +485,7 @@ export default function AchievementsPage() {
               exit={{ opacity: 0, scale: 0.94, y: 12 }}
               transition={{ duration: 0.2 }}
               onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-xl overflow-hidden rounded-3xl border border-white/15 bg-zinc-950 p-7 text-white shadow-2xl md:p-9"
+              className="relative w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-3xl border border-white/15 bg-zinc-950 p-6 text-white shadow-2xl md:p-8"
             >
               <button
                 type="button"
@@ -490,11 +508,22 @@ export default function AchievementsPage() {
                 {selectedCert.type}
               </div>
 
-              <h2 className="mt-5 text-2xl font-bold leading-snug text-white sm:text-3xl">
+              <h2 className="mt-4 text-2xl font-bold leading-snug text-white sm:text-3xl">
                 {selectedCert.title}
               </h2>
 
-              <div className="mt-6 grid grid-cols-2 gap-4 rounded-2xl border border-white/10 bg-white/[0.03] p-5">
+              {/* Original Document Proof Preview */}
+              {selectedCert.image && (
+                <div className="mt-5 overflow-hidden rounded-2xl border border-white/15 bg-white">
+                  <img
+                    src={selectedCert.image}
+                    alt={`${selectedCert.title} — Original Document`}
+                    className="w-full max-h-[52vh] object-contain"
+                  />
+                </div>
+              )}
+
+              <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-4 rounded-2xl border border-white/10 bg-white/[0.03] p-5">
                 <div>
                   <p className="font-mono-code text-[10px] uppercase tracking-wider text-zinc-400">
                     {t("Issuing Organization", "Penerbit")}
@@ -529,6 +558,33 @@ export default function AchievementsPage() {
                   </p>
                 </div>
               </div>
+
+              {(selectedCert.image || selectedCert.verifyUrl) && (
+                <div className="mt-5 flex flex-wrap gap-3">
+                  {selectedCert.image && (
+                    <a
+                      href={selectedCert.image}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 font-mono-code text-xs font-semibold uppercase tracking-wider text-zinc-950 transition-transform hover:scale-[1.02]"
+                    >
+                      <ExternalLink className="h-3.5 w-3.5" />
+                      <span>Open Original Doc</span>
+                    </a>
+                  )}
+                  {selectedCert.verifyUrl && (
+                    <a
+                      href={selectedCert.verifyUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-2 rounded-full border border-white/20 px-5 py-2.5 font-mono-code text-xs font-semibold uppercase tracking-wider text-white transition-colors hover:bg-white/10"
+                    >
+                      <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
+                      <span>Verify Credential</span>
+                    </a>
+                  )}
+                </div>
+              )}
             </motion.div>
           </motion.div>
         )}

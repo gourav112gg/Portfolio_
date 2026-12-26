@@ -28,6 +28,12 @@ export async function POST(request: NextRequest) {
       request.headers.get("x-forwarded-proto") === "https" ||
       request.nextUrl.protocol === "https:";
     const token = createSessionToken();
+    if (!token) {
+      return NextResponse.json(
+        { ok: false, error: "ADMIN_PASSKEY is not configured on the server" },
+        { status: 500 }
+      );
+    }
     const response = NextResponse.json({ ok: true, authenticated: true });
     response.cookies.set(ADMIN_COOKIE_NAME, token, {
       httpOnly: true,

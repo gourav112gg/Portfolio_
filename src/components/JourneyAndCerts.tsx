@@ -14,37 +14,48 @@ import { useContent } from "@/context/ContentContext";
 
 function CertMasonryCard({ cert }: { cert: CertificateItem }) {
   return (
-    <div className="rounded-2xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-[#0d0d12] p-5 space-y-4 shadow-sm">
-      <div
-        className="h-32 rounded-xl border border-black/10 dark:border-white/10 p-4 flex flex-col justify-between relative overflow-hidden"
-        style={{
-          background: `linear-gradient(135deg, ${cert.accent}22, transparent 70%)`,
-        }}
-      >
-        <div className="flex items-center justify-between">
-          <span
-            className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-mono-code text-[10px] font-semibold uppercase tracking-wider text-black"
-            style={{ backgroundColor: cert.accent }}
-          >
-            <ShieldCheck className="w-3 h-3" />
-            Verified
-          </span>
-          <span className="font-mono-code text-[10px] text-zinc-500 dark:text-zinc-400">
-            {cert.date}
-          </span>
+    <div className="rounded-2xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-[#0d0d12] p-4 space-y-3 shadow-sm">
+      {cert.image ? (
+        <div className="relative h-40 w-full overflow-hidden rounded-xl border border-black/10 dark:border-white/10 bg-white">
+          <img
+            src={cert.image}
+            alt={cert.title}
+            className="h-full w-full object-cover object-top"
+            loading="lazy"
+          />
         </div>
-        <p className="font-mono-code text-[11px] uppercase tracking-widest text-zinc-600 dark:text-zinc-300">
-          {cert.issuer}
-        </p>
-      </div>
+      ) : (
+        <div
+          className="h-32 rounded-xl border border-black/10 dark:border-white/10 p-4 flex flex-col justify-between relative overflow-hidden"
+          style={{
+            background: `linear-gradient(135deg, ${cert.accent}22, transparent 70%)`,
+          }}
+        >
+          <div className="flex items-center justify-between">
+            <span
+              className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-mono-code text-[10px] font-semibold uppercase tracking-wider text-black"
+              style={{ backgroundColor: cert.accent }}
+            >
+              <ShieldCheck className="w-3 h-3" />
+              Verified
+            </span>
+            <span className="font-mono-code text-[10px] text-zinc-500 dark:text-zinc-400">
+              {cert.date}
+            </span>
+          </div>
+          <p className="font-mono-code text-[11px] uppercase tracking-widest text-zinc-600 dark:text-zinc-300">
+            {cert.issuer}
+          </p>
+        </div>
+      )}
 
       <div className="space-y-1.5">
-        <h4 className="font-semibold text-base text-zinc-950 dark:text-white leading-snug">
+        <h4 className="font-semibold text-sm sm:text-base text-zinc-950 dark:text-white leading-snug">
           {cert.title}
         </h4>
         <div className="flex items-center justify-between font-mono-code text-[10px] text-zinc-500 dark:text-zinc-400 pt-1">
-          <span>ID: {cert.credentialId}</span>
-          <Award className="w-3.5 h-3.5" style={{ color: cert.accent }} />
+          <span className="truncate">{cert.credentialId} · {cert.date}</span>
+          <Award className="w-3.5 h-3.5 shrink-0 ml-2" style={{ color: cert.accent }} />
         </div>
       </div>
     </div>
@@ -240,10 +251,12 @@ export default function JourneyAndCerts({
   const { content } = useContent();
 
   const journeyItems = content.experiences.filter((e) => e.category === "Journey");
-  const certItems = content.certificates.filter((c) => c.type === "certification");
-  const col1 = certItems.slice(0, 4);
-  const col2 = certItems.slice(3, 7);
-  const col3 = certItems.slice(6, 10);
+  const certItems = content.certificates.filter(
+    (c) => c.type === "certification" || c.type === "award"
+  );
+  const col1 = certItems.filter((_, i) => i % 3 === 0);
+  const col2 = certItems.filter((_, i) => i % 3 === 1);
+  const col3 = certItems.filter((_, i) => i % 3 === 2);
 
   if (!showJourney && !showCertifications) return null;
 

@@ -56,6 +56,74 @@ export type GalleryItem = {
   gradient: string;
 };
 
+export interface FeatureCubeItem {
+  id: string;
+  number: string;
+  title: string;
+  description: string;
+  skills: string[];
+  wipeColor: string;
+  cubeSide: "left" | "right";
+  faceLabels: [string, string, string, string, string, string];
+}
+
+export const DEFAULT_FEATURE_CUBES: FeatureCubeItem[] = [
+  {
+    id: "intelligence-systems",
+    number: "01",
+    title: "Intelligence Systems",
+    description:
+      "Specializing in architecting autonomous systems and intelligence-driven platforms. From fine-tuning LLMs and engineering RAG architectures to developing deep learning models for Computer Vision and NLP.",
+    skills: [
+      "LLM Fine-tuning",
+      "RAG Systems",
+      "Deep Learning",
+      "Computer Vision",
+      "MLOps",
+      "Data Analytics",
+    ],
+    wipeColor: "bg-emerald-500",
+    cubeSide: "left",
+    faceLabels: ["AI", "NN", "LLM", "DATA", "VISION", "ML"],
+  },
+  {
+    id: "scalable-systems",
+    number: "02",
+    title: "Scalable Systems",
+    description:
+      "Building the foundation for resilient digital ecosystems. I engineer full-stack solutions with a focus on system architecture, modular design, and high-performance backends using Node.js, Next.js, and Python.",
+    skills: [
+      "System Architecture",
+      "Full-Stack Dev",
+      "Docker & K8s",
+      "API Design",
+      "DevOps",
+      "Software Design",
+    ],
+    wipeColor: "bg-sky-500",
+    cubeSide: "right",
+    faceLabels: ["BACKEND", "CODE", "CLI", "ARCH", "SECURE", "CI/CD"],
+  },
+  {
+    id: "strategic-innovation",
+    number: "03",
+    title: "Strategic Innovation",
+    description:
+      "Translating complex technical requirements into impactful business solutions through systemic thinking, strategic leadership, and clear communication within cross-functional teams.",
+    skills: [
+      "Systemic Thinking",
+      "Leadership",
+      "Problem Solving",
+      "Teamwork",
+      "Communication",
+      "Research",
+    ],
+    wipeColor: "bg-amber-500",
+    cubeSide: "left",
+    faceLabels: ["IDEA", "TEAM", "TALK", "GOAL", "SYSTEM", "LEAD"],
+  },
+];
+
 export interface PortfolioContent {
   profile: ProfileContent;
   sectionVisibility: SectionVisibility;
@@ -64,6 +132,7 @@ export interface PortfolioContent {
   certificates: CertificateItem[];
   blogPosts: BlogPost[];
   galleryItems: GalleryItem[];
+  featureCubes: FeatureCubeItem[];
 }
 
 export const DEFAULT_SECTION_VISIBILITY: SectionVisibility = {
@@ -75,7 +144,7 @@ export const DEFAULT_SECTION_VISIBILITY: SectionVisibility = {
   featuredProjects: true,
   journey: true,
   certifications: true,
-  telemetry: true,
+  telemetry: false,
   architectingBox: true,
   gallery: true,
   latestStories: true,
@@ -100,7 +169,7 @@ export const DEFAULT_PROFILE_CONTENT: ProfileContent = {
   xUrl: "https://x.com/ntgourav",
   discordHandle: "510432",
   spotifyUrl: "https://open.spotify.com/user/31kl3vddq2meigbwzefkzii5ou2y",
-  workspaceUrl: "https://github.com/gourav112gg",
+  workspaceUrl: "https://gouravsworkplace.vercel.app",
 };
 
 export const DEFAULT_PORTFOLIO_CONTENT: PortfolioContent = {
@@ -111,6 +180,7 @@ export const DEFAULT_PORTFOLIO_CONTENT: PortfolioContent = {
   certificates: CERTIFICATES,
   blogPosts: BLOG_POSTS,
   galleryItems: [...GALLERY_ITEMS],
+  featureCubes: DEFAULT_FEATURE_CUBES,
 };
 
 export function mergePortfolioContent(
@@ -144,5 +214,8 @@ export function mergePortfolioContent(
     galleryItems: Array.isArray(partial.galleryItems)
       ? partial.galleryItems
       : DEFAULT_PORTFOLIO_CONTENT.galleryItems,
+    featureCubes: Array.isArray(partial.featureCubes)
+      ? partial.featureCubes
+      : DEFAULT_PORTFOLIO_CONTENT.featureCubes,
   };
 }

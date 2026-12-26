@@ -5,6 +5,7 @@ import Link from "next/link";
 import {
   ArrowLeft,
   Award,
+  Box,
   Briefcase,
   Check,
   Download,
@@ -30,7 +31,7 @@ import type {
   ExperienceItem,
   ProjectItem,
 } from "@/data/portfolio";
-import type { GalleryItem, SectionVisibility } from "@/lib/cms-types";
+import type { FeatureCubeItem, GalleryItem, SectionVisibility } from "@/lib/cms-types";
 
 type AdminTab =
   | "sections"
@@ -39,7 +40,8 @@ type AdminTab =
   | "experience"
   | "certificates"
   | "blog"
-  | "gallery";
+  | "gallery"
+  | "cubes";
 
 interface TabDef {
   id: AdminTab;
@@ -55,6 +57,7 @@ const TABS: TabDef[] = [
   { id: "certificates", label: "Certificates & Awards", icon: Award },
   { id: "blog", label: "Blog Posts", icon: FileText },
   { id: "gallery", label: "Gallery", icon: ImageIcon },
+  { id: "cubes", label: "3D Feature Cubes", icon: Box },
 ];
 
 const SECTION_ITEMS: {
@@ -215,6 +218,9 @@ export default function AdminPage() {
   );
   const [selectedGalleryId, setSelectedGalleryId] = useState<string>(
     content.galleryItems[0]?.id ?? ""
+  );
+  const [selectedCubeId, setSelectedCubeId] = useState<string>(
+    content.featureCubes[0]?.id ?? ""
   );
 
   const showToast = (msg: string) => {
@@ -1867,6 +1873,212 @@ export default function AdminPage() {
             </div>
           </section>
         )}
+        {/* TAB 8: 3D FEATURE CUBES MANAGER */}
+        {activeTab === "cubes" && (() => {
+          const activeCube =
+            content.featureCubes.find((c) => c.id === selectedCubeId) ??
+            content.featureCubes[0];
+
+          const addCube = () => {
+            const nextNum = String(content.featureCubes.length + 1).padStart(2, "0");
+            const id = `cube-${Date.now()}`;
+            const created: FeatureCubeItem = {
+              id,
+              number: nextNum,
+              title: "New Featured Pillar",
+              description: "Describe this capability or featured project highlight.",
+              skills: ["React", "TypeScript", "Python", "AI / ML", "Node.js", "Cloud"],
+              wipeColor: "bg-emerald-500",
+              cubeSide: content.featureCubes.length % 2 === 0 ? "left" : "right",
+              faceLabels: ["APP", "AI", "CODE", "DATA", "CLOUD", "UI"],
+            };
+            updateContent((prev) => ({
+              ...prev,
+              featureCubes: [...prev.featureCubes, created],
+            }));
+            setSelectedCubeId(id);
+          };
+
+          const updateCube = (id: string, patch: Partial<FeatureCubeItem>) => {
+            updateContent((prev) => ({
+              ...prev,
+              featureCubes: prev.featureCubes.map((c) =>
+                c.id === id ? { ...c, ...patch } : c
+              ),
+            }));
+          };
+
+          const deleteCube = (id: string) => {
+            updateContent((prev) => ({
+              ...prev,
+              featureCubes: prev.featureCubes.filter((c) => c.id !== id),
+            }));
+          };
+
+          return (
+            <section className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <div className="lg:col-span-4 space-y-3">
+                <button
+                  type="button"
+                  onClick={addCube}
+                  className="w-full inline-flex items-center justify-center gap-2 rounded-2xl border border-dashed border-zinc-300 dark:border-white/20 py-3 font-mono-code text-xs uppercase tracking-wider hover:border-zinc-950 dark:hover:border-white transition-colors"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>Add Feature Cube</span>
+                </button>
+                <div className="space-y-2">
+                  {content.featureCubes.map((cube) => {
+                    const isSelected = activeCube?.id === cube.id;
+                    return (
+                      <button
+                        key={cube.id}
+                        type="button"
+                        onClick={() => setSelectedCubeId(cube.id)}
+                        className={`w-full text-left rounded-2xl border p-4 transition-all ${
+                          isSelected
+                            ? "border-zinc-950 dark:border-white bg-zinc-100 dark:bg-white/10"
+                            : "border-zinc-200 dark:border-white/10 hover:border-zinc-400 dark:hover:border-white/25"
+                        }`}
+                      >
+                        <p className="font-mono-code text-[10px] uppercase tracking-widest text-zinc-500">
+                          FEATURE — {cube.number} · {cube.cubeSide}
+                        </p>
+                        <p className="font-bold text-sm mt-1 truncate">{cube.title}</p>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="lg:col-span-8 rounded-3xl border border-zinc-200 dark:border-white/10 bg-zinc-50/70 dark:bg-white/[0.02] p-6 space-y-5">
+                {activeCube ? (
+                  <>
+                    <div className="flex items-center justify-between gap-4 border-b border-zinc-200 dark:border-white/10 pb-4">
+                      <div>
+                        <h2 className="text-lg font-bold">Edit Feature Cube</h2>
+                        <p className="text-xs text-zinc-500">
+                          Customize text, cube side, 6 face labels, and 6 hover badges. Remember to click Save Changes.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => deleteCube(activeCube.id)}
+                        className="inline-flex items-center gap-1.5 rounded-full border border-rose-500/30 text-rose-600 dark:text-rose-400 px-3 py-1.5 font-mono-code text-[11px] uppercase hover:bg-rose-500/10"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        <span>Delete</span>
+                      </button>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      <div>
+                        <label className={LABEL_CLASS}>Feature Number</label>
+                        <input
+                          type="text"
+                          className={INPUT_CLASS}
+                          value={activeCube.number}
+                          onChange={(e) => updateCube(activeCube.id, { number: e.target.value })}
+                        />
+                      </div>
+                      <div>
+                        <label className={LABEL_CLASS}>Cube Side</label>
+                        <select
+                          className={INPUT_CLASS}
+                          value={activeCube.cubeSide}
+                          onChange={(e) =>
+                            updateCube(activeCube.id, {
+                              cubeSide: e.target.value === "right" ? "right" : "left",
+                            })
+                          }
+                        >
+                          <option value="left">Left</option>
+                          <option value="right">Right</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className={LABEL_CLASS}>Badge Wipe Color</label>
+                        <select
+                          className={INPUT_CLASS}
+                          value={activeCube.wipeColor}
+                          onChange={(e) => updateCube(activeCube.id, { wipeColor: e.target.value })}
+                        >
+                          <option value="bg-emerald-500">Emerald</option>
+                          <option value="bg-sky-500">Sky Blue</option>
+                          <option value="bg-amber-500">Amber</option>
+                          <option value="bg-rose-500">Rose</option>
+                          <option value="bg-violet-500">Violet</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className={LABEL_CLASS}>Title</label>
+                      <input
+                        type="text"
+                        className={INPUT_CLASS}
+                        value={activeCube.title}
+                        onChange={(e) => updateCube(activeCube.id, { title: e.target.value })}
+                      />
+                    </div>
+
+                    <div>
+                      <label className={LABEL_CLASS}>Description</label>
+                      <textarea
+                        rows={3}
+                        className={INPUT_CLASS}
+                        value={activeCube.description}
+                        onChange={(e) => updateCube(activeCube.id, { description: e.target.value })}
+                      />
+                    </div>
+
+                    <div>
+                      <label className={LABEL_CLASS}>6 Cube Face Labels (comma-separated)</label>
+                      <input
+                        type="text"
+                        className={INPUT_CLASS}
+                        value={activeCube.faceLabels.join(", ")}
+                        onChange={(e) => {
+                          const parts = e.target.value
+                            .split(",")
+                            .map((s) => s.trim())
+                            .filter(Boolean);
+                          const padded: [string, string, string, string, string, string] = [
+                            parts[0] || "AI",
+                            parts[1] || "NN",
+                            parts[2] || "LLM",
+                            parts[3] || "DATA",
+                            parts[4] || "CODE",
+                            parts[5] || "ML",
+                          ];
+                          updateCube(activeCube.id, { faceLabels: padded });
+                        }}
+                      />
+                    </div>
+
+                    <div>
+                      <label className={LABEL_CLASS}>Skill / Highlight Badges (comma-separated)</label>
+                      <input
+                        type="text"
+                        className={INPUT_CLASS}
+                        value={activeCube.skills.join(", ")}
+                        onChange={(e) =>
+                          updateCube(activeCube.id, {
+                            skills: e.target.value
+                              .split(",")
+                              .map((s) => s.trim())
+                              .filter(Boolean),
+                          })
+                        }
+                      />
+                    </div>
+                  </>
+                ) : (
+                  <p className="text-sm text-zinc-500">No feature cubes yet. Click Add Feature Cube to create one.</p>
+                )}
+              </div>
+            </section>
+          );
+        })()}
       </main>
     </div>
   );

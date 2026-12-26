@@ -347,7 +347,7 @@ export default function ResumePage() {
                       <div className="text-right font-mono-code text-xs text-zinc-700">
                         <p>2023 – Present</p>
                         <p className="font-semibold text-zinc-950">
-                          GPA: 3.62/4.0
+                          CGPA: 9.0/10
                         </p>
                       </div>
                     </div>

@@ -310,12 +310,12 @@ export const EXPERIENCES: ExperienceItem[] = [
   {
     id: "exp-1",
     role: "Summer Intern – Full-Stack & Data Analytics",
-    period: "Jun 2026 – Jul 2026",
+    period: "15 Jun 2026 – 24 Jul 2026",
     year: "2026",
     organization: "ReadyNest Corp. · Mohali, Punjab (Hybrid)",
     category: "Journey",
     description:
-      "Part of a six-person team that built VendorOS, an AI-powered operations platform for small manufacturers, owning the Super Admin Portal and security layer; contributed the PRD, TRD, and landing pages.",
+      "Part of a six-person team that built VendorOS, an AI-powered operations platform for small manufacturers, owning the Super Admin Portal and security layer; contributed the PRD, TRD, and landing pages. Received official Letter of Recommendation (Ref: RN/LOR/2026/DA029).",
     highlights: [
       "Hardened the platform with JWT auth, role-based access control (RBAC), AES-256-GCM encryption, and Razorpay webhook signature verification.",
       "Root-caused and fixed a production authentication outage triggered by an unplanned Firestore-to-MongoDB migration through phased debugging.",
@@ -326,12 +326,12 @@ export const EXPERIENCES: ExperienceItem[] = [
   {
     id: "exp-2",
     role: "Marketing Team Lead (promoted from Content Lead)",
-    period: "Aug 2026 – Present",
+    period: "24 Aug 2026 – Present",
     year: "2026",
     organization: "CodeZen Community · Sahibzada Ajit Singh Nagar, Punjab (Hybrid)",
     category: "Journey",
     description:
-      "Promoted to lead the marketing team in recognition of community contribution; own brand strategy, content calendar, and graphic design for the community.",
+      "Officially promoted from Content Lead to Marketing Lead (Ref: CZ/PROM/2026/ML008) in recognition of community contribution; own brand strategy, content calendar, and graphic design.",
     highlights: [
       "Own end-to-end brand strategy, content calendar, and graphic design.",
       "Grew reach and community engagement across channels.",
@@ -374,12 +374,12 @@ export const EXPERIENCES: ExperienceItem[] = [
   {
     id: "exp-5",
     role: "Content Development Intern",
-    period: "Sep 2025 – Jan 2026",
+    period: "1 Sep 2025 – Jan 2026",
     year: "2025",
-    organization: "JEEsociety (Freelance, Remote) · Punjab, India",
+    organization: "JEEsociety (Freelance, Remote) · Howrah / Punjab, India",
     category: "Journey",
     description:
-      "Produced research-backed educational content and documentation using Canva and structured writing workflows.",
+      "Produced research-backed educational content and documentation directly with Founder Sreyash Gupta using Canva and structured writing workflows.",
     highlights: [
       "Created research-backed educational documentation and visuals.",
       "Streamlined structured remote content workflows with Canva.",
@@ -405,15 +405,15 @@ export const EXPERIENCES: ExperienceItem[] = [
   },
   {
     id: "exp-7",
-    role: "Matriculation (Class X), PCM",
+    role: "Matriculation (Class X)",
     period: "Apr 2022 – Mar 2023",
     year: "2023",
     organization: "DAV Schools Network",
     category: "Education",
     description:
-      "Completed Matriculation (Class X) with focus on Physics, Chemistry, and Mathematics.",
-    highlights: ["PCM Foundation", "NCC \"A\" Certificate"],
-    tags: ["PCM", "Academics"],
+      "Completed Matriculation (Class X) with focus on Science and Mathematics.",
+    highlights: ["NCC \"A\" Certificate"],
+    tags: ["Academics", "Science"],
     imageGradient: "from-zinc-800 to-zinc-950",
   },
 ];
@@ -426,11 +426,129 @@ export interface CertificateItem {
   type: "certification" | "award" | "competition";
   credentialId: string;
   accent: string;
+  image?: string;
+  verifyUrl?: string;
 }
 
 export const CERTIFICATES: CertificateItem[] = [
   {
-    id: "cert-1",
+    id: "award-matlab",
+    title: "3rd Position — MATLAB & Simulink Project Competition",
+    issuer: "CGC University, Mohali · IEEE Student Branch & Electrovision Club",
+    date: "2026",
+    type: "award",
+    credentialId: "Roll 2547061 · AIDS",
+    accent: "#eab308",
+    image: "/certificates/matlab-3rd-place.jpg",
+  },
+  {
+    id: "cert-nitj-drone",
+    title: "Build2Fly – Drone Assembly & Integration Bootcamp (28/30)",
+    issuer: "NIT Jalandhar × CGC University, Mohali (MeitY)",
+    date: "SEP 2026",
+    type: "certification",
+    credentialId: "NITJ/BOOTCAMP/28/2026/020",
+    accent: "#38bdf8",
+  },
+  {
+    id: "cert-infosys-java",
+    title: "Java Programming Fundamentals",
+    issuer: "Infosys Springboard",
+    date: "SEP 2026",
+    type: "certification",
+    credentialId: "Verified on Wingspan",
+    accent: "#0ea5e9",
+    verifyUrl: "https://verify.onwingspan.com",
+  },
+  {
+    id: "cert-tensorik-api",
+    title: "Real-World API Integration using Java",
+    issuer: "Tensorik Technologies Pvt. Ltd.",
+    date: "MAY 2026",
+    type: "certification",
+    credentialId: "tensorik.in/verify/17556f",
+    accent: "#2563eb",
+    image: "/certificates/tensorik-java-api.jpg",
+    verifyUrl: "https://www.tensorik.in/verify/17556f",
+  },
+  {
+    id: "cert-coord-genai",
+    title: "Certificate of Coordination — Python Meets Generative AI",
+    issuer: "CodeZen Club & Dept. of Applied Sciences, CGC University",
+    date: "OCT 2026",
+    type: "certification",
+    credentialId: "Student Coordinator",
+    accent: "#a855f7",
+  },
+  {
+    id: "cert-coord-java-api",
+    title: "Certificate of Coordination — Real-World API Integration Using Java",
+    issuer: "CodeZen Club & Dept. of Applied Sciences, CGC University",
+    date: "MAY 2026",
+    type: "certification",
+    credentialId: "Coordination Award",
+    accent: "#ef4444",
+  },
+  {
+    id: "cert-coord-python",
+    title: "Certificate of Coordination — Hands-on Python Bootcamp",
+    issuer: "CodeZen Club, CGC University, Mohali",
+    date: "APR 2026",
+    type: "certification",
+    credentialId: "Student Coordinator",
+    accent: "#f97316",
+    image: "/certificates/python-bootcamp.jpg",
+  },
+  {
+    id: "cert-coord-bugbounty",
+    title: "Certificate of Coordinator — Bug Bounty & Web App Security",
+    issuer: "Dept. of CSE, CGC University, Mohali",
+    date: "MAR 2026",
+    type: "certification",
+    credentialId: "Event Coordinator",
+    accent: "#dc2626",
+    image: "/certificates/bug-bounty.jpg",
+  },
+  {
+    id: "cert-ibm-data",
+    title: "Data Fundamentals",
+    issuer: "IBM SkillsBuild",
+    date: "2026",
+    type: "certification",
+    credentialId: "IBM Digital Credential",
+    accent: "#ec4899",
+    image: "/certificates/ibm-data-fundamentals.png",
+  },
+  {
+    id: "cert-ibm-genai",
+    title: "Supercharge Your Data Analytics with Generative AI",
+    issuer: "IBM SkillsBuild",
+    date: "2026",
+    type: "certification",
+    credentialId: "IBM Digital Credential",
+    accent: "#db2777",
+    image: "/certificates/ibm-genai-analytics.png",
+  },
+  {
+    id: "award-codezen-promo",
+    title: "Letter of Promotion — Content Lead to Marketing Lead",
+    issuer: "CodeZen Community",
+    date: "AUG 2026",
+    type: "award",
+    credentialId: "CZ/PROM/2026/ML008",
+    accent: "#22c55e",
+  },
+  {
+    id: "award-readynest-lor",
+    title: "Letter of Recommendation — Data Analytics Intern",
+    issuer: "ReadyNest Corp.",
+    date: "AUG 2026",
+    type: "award",
+    credentialId: "RN/LOR/2026/DA029",
+    accent: "#14b8a6",
+  },
+  {
+    id: "comp-sih-2026",
     title: "Smart India Hackathon (SIH) 2026",
     issuer: "Ministry of Education Innovation Cell",
     date: "2026",
@@ -439,31 +557,13 @@ export const CERTIFICATES: CertificateItem[] = [
     accent: "#eab308",
   },
   {
-    id: "cert-2",
+    id: "cert-ncc",
     title: "NCC \"A\" Certificate",
     issuer: "National Cadet Corps (India)",
     date: "2023",
     type: "certification",
     credentialId: "NCC-A-CERT",
     accent: "#22c55e",
-  },
-  {
-    id: "cert-3",
-    title: "Full-Stack & Data Analytics Internship",
-    issuer: "ReadyNest Corp.",
-    date: "JUL 2026",
-    type: "certification",
-    credentialId: "VendorOS-2026",
-    accent: "#38bdf8",
-  },
-  {
-    id: "cert-4",
-    title: "Marketing Team Lead Promotion",
-    issuer: "CodeZen Community",
-    date: "AUG 2026",
-    type: "award",
-    credentialId: "CodeZen-Lead",
-    accent: "#a855f7",
   },
 ];
 
@@ -626,18 +726,11 @@ export const GALLERY_ITEMS = [
 export const TELEMETRY_DEFAULTS = {
   github: {
     username: "gourav112gg",
-    totalContributions: 1469,
-    yearlyContributions: 1813,
-    followers: 83,
-    repositories: 66,
-    badges: [
-      "starstruck",
-      "pull-shark",
-      "arctic-code-vault-contributor",
-      "pair-extraordinaire",
-      "quickdraw",
-      "yolo",
-    ],
+    totalContributions: 0,
+    yearlyContributions: 0,
+    followers: 0,
+    repositories: 0,
+    badges: [],
     languages: [
       { name: "TYPESCRIPT", percent: 34, color: "#3178c6" },
       { name: "PYTHON", percent: 28, color: "#3572a5" },
@@ -709,9 +802,9 @@ export const TELEMETRY_DEFAULTS = {
     ],
   },
   kaggle: {
-    contributions: 29,
-    datasetsCount: 10,
-    notebooksCount: 9,
+    contributions: 0,
+    datasetsCount: 0,
+    notebooksCount: 0,
     datasets: [
       { title: "Bathinda F&B Geospatial Dataset", date: "2026", votes: 2, size: "4.2 MB" },
       { title: "Brain MRI Showcase Dataset", date: "2026", votes: 3, size: "128.4 MB" },
@@ -728,10 +821,10 @@ export const TELEMETRY_DEFAULTS = {
     ],
   },
   wakatime: {
-    totalWeekHrs: 42,
-    dailyAvgHrs: 6,
-    bestDayHrs: 11,
-    allTimeHrs: 1240,
+    totalWeekHrs: 0,
+    dailyAvgHrs: 0,
+    bestDayHrs: 0,
+    allTimeHrs: 0,
   },
 };
 
@@ -742,6 +835,6 @@ export const SOCIAL_LINKS = {
   x: "https://x.com/ntgourav",
   discord: "510432",
   spotify: "https://open.spotify.com/user/31kl3vddq2meigbwzefkzii5ou2y",
-  workspace: "https://github.com/gourav112gg",
+  workspace: "https://gouravsworkplace.vercel.app",
   email: "mailto:garggourav647@gmail.com",
 };

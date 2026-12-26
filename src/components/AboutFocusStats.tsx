@@ -19,43 +19,43 @@ interface StatItem {
 
 const STATS: StatItem[] = [
   {
-    id: "gpa",
-    labelEn: "Current GPA",
-    labelId: "IPK Saat Ini",
-    target: 3.62,
-    decimals: 2,
-    suffixEn: " /4.0",
-    suffixId: " /4.0",
+    id: "cgpa",
+    labelEn: "Current CGPA",
+    labelId: "Current CGPA",
+    target: 9.0,
+    decimals: 1,
+    suffixEn: " /10",
+    suffixId: " /10",
     href: "/resume",
   },
   {
     id: "projects",
-    labelEn: "Projects Completed",
-    labelId: "Proyek Selesai",
-    target: 20,
+    labelEn: "Featured Projects",
+    labelId: "Featured Projects",
+    target: 6,
     decimals: 0,
-    suffixEn: "+",
-    suffixId: "+",
+    suffixEn: "",
+    suffixId: "",
     href: "/projects",
   },
   {
     id: "experience",
-    labelEn: "Professional Exp",
-    labelId: "Pengalaman Profesional",
-    target: 2,
+    labelEn: "Roles & Internships",
+    labelId: "Roles & Internships",
+    target: 5,
     decimals: 0,
-    suffixEn: "Years",
-    suffixId: "Tahun",
+    suffixEn: "",
+    suffixId: "",
     href: "/experience",
   },
   {
     id: "tools",
     labelEn: "Tech & Tools",
-    labelId: "Teknologi & Alat",
-    target: 34,
+    labelId: "Tech & Tools",
+    target: 35,
     decimals: 0,
-    suffixEn: "+",
-    suffixId: "+",
+    suffixEn: "",
+    suffixId: "",
     href: "/skills",
   },
 ];
@@ -233,8 +233,8 @@ function StatsAndAboutTrack() {
                       </h3>
                       <p className="text-base sm:text-lg text-zinc-300 leading-relaxed max-w-2xl">
                         {t(
-                          "An Informatics engineer from Bandung bridging applied machine learning research with resilient full-stack architecture — turning experimental models into reliable production software.",
-                          "Insinyur Informatika dari Bandung yang menjembatani riset machine learning terapan dengan arsitektur full-stack tangguh — mengubah model eksperimental menjadi perangkat lunak produksi."
+                          "A B.Tech Computer Science (AI & Data Science) student at Chandigarh Engineering College, CGC Jhanjeri (Punjab, India) shipping full-stack and AI products end to end — from architecture to production.",
+                          "A B.Tech Computer Science (AI & Data Science) student at Chandigarh Engineering College, CGC Jhanjeri (Punjab, India) shipping full-stack and AI products end to end — from architecture to production."
                         )}
                       </p>
                     </div>

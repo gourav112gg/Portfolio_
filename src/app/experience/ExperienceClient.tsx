@@ -33,7 +33,7 @@ const PARTNER_LOGOS_ROW_2 = [
   { name: "Digistar Club", tag: "Telkom Indonesia" },
   { name: "BiruLangit", tag: "Data Engineering" },
   { name: "Informatics Lab", tag: "Practicum" },
-  { name: "Bandung City Gov", tag: "Food & Agriculture" },
+  { name: "ReadyNest Corp.", tag: "VendorOS Internship" },
 ];
 
 function PartnerBadge({ name, tag }: { name: string; tag: string }) {
