@@ -8,6 +8,7 @@ export type Theme = "dark" | "light";
 
 interface AppContextType {
   theme: Theme;
+  setTheme: (theme: Theme) => void;
   toggleTheme: () => void;
   lang: Lang;
   t: (en: string, _id?: string) => string;
@@ -15,6 +16,7 @@ interface AppContextType {
 
 const AppContext = createContext<AppContextType>({
   theme: "dark",
+  setTheme: () => {},
   toggleTheme: () => {},
   lang: "EN",
   t: (en) => en,
@@ -67,6 +69,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     <AppContext.Provider
       value={{
         theme,
+        setTheme,
         toggleTheme,
         lang: "EN",
         t,

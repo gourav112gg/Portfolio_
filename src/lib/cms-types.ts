@@ -69,62 +69,63 @@ export interface FeatureCubeItem {
 
 export const DEFAULT_FEATURE_CUBES: FeatureCubeItem[] = [
   {
-    id: "intelligence-systems",
+    id: "zanqir",
     number: "01",
-    title: "Intelligence Systems",
+    title: "Zanqir",
     description:
-      "Specializing in architecting autonomous systems and intelligence-driven platforms. From fine-tuning LLMs and engineering RAG architectures to developing deep learning models for Computer Vision and NLP.",
+      "Verified campus marketplace to buy, sell, rent, exchange, and borrow directly with trusted students on campus.",
     skills: [
-      "LLM Fine-tuning",
-      "RAG Systems",
-      "Deep Learning",
-      "Computer Vision",
-      "MLOps",
-      "Data Analytics",
+      "Verified Campus",
+      "Buy & Sell",
+      "Rent & Borrow",
+      "Exchange",
+      "Rust + Postgres",
+      "Kotlin + Firebase",
     ],
     wipeColor: "bg-emerald-500",
     cubeSide: "left",
-    faceLabels: ["AI", "NN", "LLM", "DATA", "VISION", "ML"],
+    faceLabels: ["ZANQIR", "REACT", "KOTLIN", "RUST", "POSTGRES", "FIREBASE"],
   },
   {
-    id: "scalable-systems",
+    id: "vendoros",
     number: "02",
-    title: "Scalable Systems",
+    title: "VendorOS",
     description:
-      "Building the foundation for resilient digital ecosystems. I engineer full-stack solutions with a focus on system architecture, modular design, and high-performance backends using Node.js, Next.js, and Python.",
+      "AI-powered operations platform for small manufacturers, built in a six-person team. Owned the Super Admin Portal and security layer.",
     skills: [
-      "System Architecture",
-      "Full-Stack Dev",
-      "Docker & K8s",
-      "API Design",
-      "DevOps",
-      "Software Design",
+      "Super Admin Portal",
+      "JWT & RBAC",
+      "AES-256-GCM",
+      "Razorpay Webhooks",
+      "Google Gemini",
+      "PRD & TRD",
     ],
     wipeColor: "bg-sky-500",
     cubeSide: "right",
-    faceLabels: ["BACKEND", "CODE", "CLI", "ARCH", "SECURE", "CI/CD"],
+    faceLabels: ["VENDOROS", "REACT", "NODE", "MONGODB", "GEMINI", "RBAC"],
   },
   {
-    id: "strategic-innovation",
+    id: "airqr",
     number: "03",
-    title: "Strategic Innovation",
+    title: "AirQR",
     description:
-      "Translating complex technical requirements into impactful business solutions through systemic thinking, strategic leadership, and clear communication within cross-functional teams.",
+      "Fully offline peer-to-peer file transfer through fountain-coded animated QR codes with SHA-256 integrity verification.",
     skills: [
-      "Systemic Thinking",
-      "Leadership",
-      "Problem Solving",
-      "Teamwork",
-      "Communication",
-      "Research",
+      "100% Offline",
+      "Fountain Codes",
+      "Animated QR",
+      "SHA-256 Integrity",
+      "Vite + React",
+      "Capacitor",
     ],
     wipeColor: "bg-amber-500",
     cubeSide: "left",
-    faceLabels: ["IDEA", "TEAM", "TALK", "GOAL", "SYSTEM", "LEAD"],
+    faceLabels: ["AIRQR", "OFFLINE", "REACT", "VITE", "BC-UR", "SHA-256"],
   },
 ];
 
 export interface PortfolioContent {
+  defaultTheme: "dark" | "light";
   profile: ProfileContent;
   sectionVisibility: SectionVisibility;
   projects: ProjectItem[];
@@ -161,8 +162,8 @@ export const DEFAULT_PROFILE_CONTENT: ProfileContent = {
   bioLeft:
     "HI, I'M GOURAV GARG. B.TECH CS (AI & DS) STUDENT SHIPPING FULL-STACK & AI PRODUCTS.",
   bioRight:
-    "OPEN TO ALL FORMS OF COLLABORATION, REGARDLESS OF LOCATION AND LANGUAGE.",
-  availabilityText: "AVAILABLE FOR OPPORTUNITY",
+    "B.Tech student building AI products and full-stack apps, from first sketch to live deployment. Currently building Zanqir.",
+  availabilityText: "BUILDING ZANQIR",
   githubUrl: "https://github.com/gourav112gg",
   linkedinUrl: "https://www.linkedin.com/in/gourav-garg-418926304",
   instagramUrl: "https://www.instagram.com/var_gouravx",
@@ -173,6 +174,7 @@ export const DEFAULT_PROFILE_CONTENT: ProfileContent = {
 };
 
 export const DEFAULT_PORTFOLIO_CONTENT: PortfolioContent = {
+  defaultTheme: "dark",
   profile: DEFAULT_PROFILE_CONTENT,
   sectionVisibility: DEFAULT_SECTION_VISIBILITY,
   projects: PROJECTS,
@@ -191,6 +193,7 @@ export function mergePortfolioContent(
   }
 
   return {
+    defaultTheme: partial.defaultTheme === "light" ? "light" : "dark",
     profile: {
       ...DEFAULT_PROFILE_CONTENT,
       ...(partial.profile ?? {}),

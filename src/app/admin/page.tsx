@@ -20,10 +20,13 @@ import {
   Plus,
   RotateCcw,
   Save,
+  Sun,
+  Moon,
   Trash2,
   User,
 } from "lucide-react";
 import Navbar from "@/components/Navbar";
+import { useApp } from "@/context/AppContext";
 import { useContent } from "@/context/ContentContext";
 import type {
   BlogPost,
@@ -155,6 +158,7 @@ const LABEL_CLASS =
   "block font-mono-code text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1.5";
 
 export default function AdminPage() {
+  const { setTheme } = useApp();
   const { content, updateContent, saveContent, resetContent } = useContent();
   const [activeTab, setActiveTab] = useState<AdminTab>("sections");
   const [saving, setSaving] = useState(false);
@@ -715,6 +719,50 @@ export default function AdminPage() {
         {/* TAB 1: SECTIONS & VISIBILITY */}
         {activeTab === "sections" && (
           <section className="mt-8 space-y-6">
+            {/* Default Site Theme Selector */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl border border-zinc-200 dark:border-white/10 bg-zinc-50/80 dark:bg-white/[0.02] p-5">
+              <div>
+                <h2 className="text-lg font-bold">Default Site Theme</h2>
+                <p className="text-sm text-zinc-500 dark:text-zinc-400">
+                  Choose whether visitors see Black (Dark) or White (Light) theme by default.
+                </p>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                {(["dark", "light"] as const).map((mode) => {
+                  const active = content.defaultTheme === mode;
+                  return (
+                    <button
+                      key={mode}
+                      type="button"
+                      onClick={async () => {
+                        setTheme(mode);
+                        const res = await saveContent({
+                          ...content,
+                          defaultTheme: mode,
+                        });
+                        if (!res.ok) {
+                          showToast(res.error ?? "Please unlock Admin to save.");
+                          if (res.error?.includes("Session locked")) setAuthState("locked");
+                          return;
+                        }
+                        showToast(
+                          `Default theme set to ${mode === "dark" ? "Black (Dark)" : "White (Light)"} & saved!`
+                        );
+                      }}
+                      className={`inline-flex items-center gap-2 rounded-full px-4 py-2 font-mono-code text-xs font-semibold uppercase tracking-wider border transition-all ${
+                        active
+                          ? "bg-zinc-950 text-white border-zinc-950 dark:bg-white dark:text-zinc-950 dark:border-white"
+                          : "border-zinc-300 dark:border-white/15 text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white"
+                      }`}
+                    >
+                      {mode === "dark" ? <Moon className="w-3.5 h-3.5" /> : <Sun className="w-3.5 h-3.5" />}
+                      <span>{mode === "dark" ? "Black (Dark)" : "White (Light)"}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
                 <h2 className="text-xl font-bold">Section Visibility</h2>

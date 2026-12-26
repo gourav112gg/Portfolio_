@@ -25,8 +25,50 @@ export interface ProjectItem {
 
 export const PROJECTS: ProjectItem[] = [
   {
-    id: "1",
+    id: "zanqir",
     index: "01",
+    slug: "zanqir",
+    title: "Zanqir",
+    category: "Campus Marketplace",
+    realm: "Software Architecture",
+    year: "2026",
+    status: "ongoing",
+    shortDescription:
+      "Verified campus marketplace to buy, sell, rent, exchange, and borrow directly with trusted students.",
+    description:
+      "Currently building Zanqir — a verified campus marketplace empowering students to buy, sell, rent, exchange, and borrow securely.",
+    role: "Founder & Full-Stack Builder",
+    timeline: "2026 – Present",
+    team: "Core Builder",
+    techStack: ["React", "Kotlin", "Rust", "PostgreSQL", "Firebase"],
+    gradient: "from-emerald-950 via-zinc-900 to-black",
+    accentColor: "#22c55e",
+    githubUrl: "https://github.com/gourav112gg",
+    liveUrl: "https://zanqir.online/",
+    missionBrief:
+      "Zanqir makes peer-to-peer campus commerce safe and fast with verified student accounts, supporting buy, sell, rent, exchange, and borrow flows.",
+    keyFeatures: [
+      "Verified student marketplace for buying, selling, renting, exchanging, and borrowing.",
+      "High-performance Rust + PostgreSQL backend architecture.",
+      "Cross-platform Kotlin + React experience backed by Firebase.",
+    ],
+    challenges: [
+      {
+        title: "Trust & Verification in P2P Commerce",
+        solution:
+          "Designed campus-verified onboarding so every listing and exchange stays confined to trusted peers.",
+      },
+    ],
+    installation: [
+      {
+        title: "Live Platform",
+        command: "https://zanqir.online/",
+      },
+    ],
+  },
+  {
+    id: "1",
+    index: "02",
     slug: "vendoros",
     title: "VendorOS",
     category: "AI Operations SaaS",
@@ -34,11 +76,11 @@ export const PROJECTS: ProjectItem[] = [
     year: "2026",
     status: "done",
     shortDescription:
-      "AI-powered operations platform for small manufacturers with payments, RBAC, and Gemini features.",
+      "AI-powered operations platform for small manufacturers, built in a six-person team.",
     description:
-      "AI-powered operations platform for small manufacturers built during the ReadyNest Corp. summer internship, featuring Razorpay payments, secure multi-role access, and Google Gemini integration.",
+      "AI-powered operations platform for small manufacturers built in a six-person team at ReadyNest Corp. Owned the Super Admin Portal and security layer; contributed PRD, TRD, and landing pages.",
     role: "Full-Stack & Security Engineer (Intern)",
-    timeline: "Jun 2026 – Jul 2026",
+    timeline: "15 Jun 2026 – 24 Jul 2026",
     team: "Team of 6 (ReadyNest Corp.)",
     techStack: [
       "React",
@@ -52,6 +94,7 @@ export const PROJECTS: ProjectItem[] = [
     gradient: "from-sky-950 via-zinc-900 to-black",
     accentColor: "#38bdf8",
     githubUrl: "https://github.com/gourav112gg",
+    liveUrl: "https://vendor-os-rho.vercel.app",
     missionBrief:
       "Owned the Super Admin Portal and security layer while contributing the PRD, TRD, and landing pages for VendorOS — a production AI-powered operations platform serving small manufacturers.",
     keyFeatures: [
@@ -103,9 +146,7 @@ export const PROJECTS: ProjectItem[] = [
     gradient: "from-emerald-950 via-zinc-900 to-black",
     accentColor: "#22c55e",
     githubUrl: "https://github.com/gourav112gg",
-    liveUrl: "https://github.com/gourav112gg",
-    missionBrief:
-      "Maps local food & beverage businesses across Bathinda to reveal underserved zones, digital-presence gaps, and actionable market expansion opportunities.",
+    liveUrl: "https://opp-map.vercel.app",
     keyFeatures: [
       "Interactive Leaflet geospatial map with layered business filters.",
       "Digital-presence gap scoring across local F&B listings.",
@@ -270,6 +311,7 @@ export const PROJECTS: ProjectItem[] = [
     gradient: "from-teal-950 via-zinc-900 to-black",
     accentColor: "#14b8a6",
     githubUrl: "https://github.com/gourav112gg",
+    liveUrl: "https://air-qr-three.vercel.app",
     missionBrief:
       "Enables air-gapped, zero-network file sharing between devices using fountain-coded animated QR streams that recover seamlessly from missed camera frames.",
     keyFeatures: [
@@ -325,13 +367,13 @@ export const EXPERIENCES: ExperienceItem[] = [
   },
   {
     id: "exp-2",
-    role: "Marketing Team Lead (promoted from Content Lead)",
+    role: "Graphic Designer → Content Lead → Marketing Lead",
     period: "24 Aug 2026 – Present",
     year: "2026",
     organization: "CodeZen Community · Sahibzada Ajit Singh Nagar, Punjab (Hybrid)",
     category: "Journey",
     description:
-      "Officially promoted from Content Lead to Marketing Lead (Ref: CZ/PROM/2026/ML008) in recognition of community contribution; own brand strategy, content calendar, and graphic design.",
+      "Progressed from Graphic Designer to Content Lead and officially promoted to Marketing Lead (Ref: CZ/PROM/2026/ML008) in recognition of community contribution; own brand strategy, content calendar, and graphic design.",
     highlights: [
       "Own end-to-end brand strategy, content calendar, and graphic design.",
       "Grew reach and community engagement across channels.",
@@ -363,12 +405,12 @@ export const EXPERIENCES: ExperienceItem[] = [
     organization: "Wiztron CGC Jhanjeri · India (Hybrid)",
     category: "Journey",
     description:
-      "Coordinated campus tech events and marketing campaigns, managing timelines, volunteers, and deliverables.",
+      "Coordinated campus tech events — including the hands-on Robotics Workshop — and marketing campaigns, managing timelines, volunteers, and deliverables.",
     highlights: [
-      "Managed cross-functional timelines, volunteers, and event deliverables.",
+      "Coordinated the Robotics Workshop and cross-functional event timelines.",
       "Executed campus-wide marketing campaigns for tech initiatives.",
     ],
-    tags: ["Project Management", "Marketing", "Campus Events"],
+    tags: ["Robotics Workshop", "Project Management", "Marketing", "Campus Events"],
     imageGradient: "from-amber-900/40 to-zinc-900",
   },
   {
@@ -449,6 +491,7 @@ export const CERTIFICATES: CertificateItem[] = [
     type: "certification",
     credentialId: "NITJ/BOOTCAMP/28/2026/020",
     accent: "#38bdf8",
+    image: "/certificates/nitj-build2fly.jpg",
   },
   {
     id: "cert-infosys-java",
@@ -458,6 +501,7 @@ export const CERTIFICATES: CertificateItem[] = [
     type: "certification",
     credentialId: "Verified on Wingspan",
     accent: "#0ea5e9",
+    image: "/certificates/infosys-java.jpg",
     verifyUrl: "https://verify.onwingspan.com",
   },
   {
@@ -479,6 +523,7 @@ export const CERTIFICATES: CertificateItem[] = [
     type: "certification",
     credentialId: "Student Coordinator",
     accent: "#a855f7",
+    image: "/certificates/codezen-python-genai.jpg",
   },
   {
     id: "cert-coord-java-api",
@@ -488,6 +533,7 @@ export const CERTIFICATES: CertificateItem[] = [
     type: "certification",
     credentialId: "Coordination Award",
     accent: "#ef4444",
+    image: "/certificates/codezen-java-api.jpg",
   },
   {
     id: "cert-coord-python",
@@ -537,6 +583,7 @@ export const CERTIFICATES: CertificateItem[] = [
     type: "award",
     credentialId: "CZ/PROM/2026/ML008",
     accent: "#22c55e",
+    image: "/certificates/codezen-promotion.jpg",
   },
   {
     id: "award-readynest-lor",
@@ -546,14 +593,15 @@ export const CERTIFICATES: CertificateItem[] = [
     type: "award",
     credentialId: "RN/LOR/2026/DA029",
     accent: "#14b8a6",
+    image: "/certificates/readynest-lor.jpg",
   },
   {
     id: "comp-sih-2026",
-    title: "Smart India Hackathon (SIH) 2026",
+    title: "Smart India Hackathon (SIH) 2026 (Result Pending)",
     issuer: "Ministry of Education Innovation Cell",
     date: "2026",
     type: "competition",
-    credentialId: "Team Ravikishan_Phantoms",
+    credentialId: "Team Ravikishan_Phantoms · Result Pending",
     accent: "#eab308",
   },
   {

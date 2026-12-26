@@ -121,26 +121,26 @@ function OctocatIcon({ className = "w-4 h-4" }: { className?: string }) {
 
 const EMERGING_ROLES = [
   {
-    title: "AI Engineer",
-    subtitle: "Architect intelligent systems",
+    title: "AI Developer",
+    subtitle: "Building practical intelligent systems",
     accent: "bg-sky-500/20 text-sky-400 border-sky-400/30",
     Icon: Sparkles,
   },
   {
-    title: "Data Engineer",
-    subtitle: "Building scalable pipelines",
+    title: "Full-Stack Developer",
+    subtitle: "From first sketch to live deployment",
     accent: "bg-emerald-500/20 text-emerald-400 border-emerald-400/30",
-    Icon: Database,
-  },
-  {
-    title: "Software Engineer",
-    subtitle: "Crafting robust applications",
-    accent: "bg-violet-500/20 text-violet-400 border-violet-400/30",
     Icon: Code2,
   },
   {
-    title: "ML Engineer",
-    subtitle: "Deploying production models",
+    title: "Data Science Student",
+    subtitle: "B.Tech CS (AI & DS) · 9.0/10 CGPA",
+    accent: "bg-violet-500/20 text-violet-400 border-violet-400/30",
+    Icon: Database,
+  },
+  {
+    title: "Creative Designer",
+    subtitle: "Brand strategy & visual interfaces",
     accent: "bg-amber-500/20 text-amber-400 border-amber-400/30",
     Icon: Layers,
   },

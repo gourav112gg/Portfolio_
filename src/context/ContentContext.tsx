@@ -12,8 +12,9 @@ import {
   PortfolioContent,
   mergePortfolioContent,
 } from "@/lib/cms-types";
+import { useApp } from "@/context/AppContext";
 
-export const CMS_STORAGE_KEY = "portfolio_cms_v1";
+export const CMS_STORAGE_KEY = "portfolio_cms_v2";
 
 interface SaveResult {
   ok: boolean;
@@ -38,10 +39,17 @@ const ContentContext = createContext<ContentContextType>({
 });
 
 export function ContentProvider({ children }: { children: React.ReactNode }) {
+  const { setTheme } = useApp();
   const [content, setContent] = useState<PortfolioContent>(
     DEFAULT_PORTFOLIO_CONTENT
   );
   const [isLoaded, setIsLoaded] = useState(false);
+
+  useEffect(() => {
+    if (isLoaded && content.defaultTheme) {
+      setTheme(content.defaultTheme);
+    }
+  }, [isLoaded, content.defaultTheme, setTheme]);
 
   useEffect(() => {
     let active = true;

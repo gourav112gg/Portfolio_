@@ -161,7 +161,7 @@ export default function HeroSection() {
           </motion.a>
 
           <h1 className="text-[clamp(3rem,11vw,13rem)] font-black leading-[0.85] tracking-tighter px-4 uppercase select-none flex items-center pointer-events-none">
-            <span className="text-shiny">SOFT</span>
+            <span className="text-shiny">SCI</span>
             <motion.a
               href={profile.workspaceUrl}
               target="_blank"
@@ -181,7 +181,7 @@ export default function HeroSection() {
                 strokeWidth={1.5}
               />
             </motion.a>
-            <span className="text-shiny">WARE</span>
+            <span className="text-shiny">ENCE</span>
           </h1>
 
           <motion.a
