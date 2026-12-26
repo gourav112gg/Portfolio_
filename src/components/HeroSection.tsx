@@ -110,138 +110,143 @@ export default function HeroSection() {
 
       {/* Main Centered 3-Row Hero Container */}
       <div className="relative z-10 w-full max-w-[105rem] mx-auto px-6 flex flex-col justify-center md:items-center gap-4">
-        {/* ROW 1: bio1 (md:text-right max-w-[220px]) + AI & DATA + absolute GitHub */}
+        {/* ROW 1: bio1 (right-aligned beside AI & DATA) + AI & DATA + GitHub anchored to corner */}
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.65, delay: 0.1 }}
           className="flex flex-col md:flex-row gap-4 md:gap-8 items-start md:items-center relative"
         >
-          <p className="text-xs leading-relaxed tracking-[0.2em] font-medium uppercase md:text-right md:max-w-[220px] text-zinc-500 dark:text-[hsl(0,0%,65%)]">
+          <p className="text-xs leading-relaxed tracking-[0.2em] font-medium uppercase md:text-right md:max-w-[235px] text-zinc-500 dark:text-[hsl(0,0%,65%)]">
             {t(
               profile.bioLeft,
               "HALO, SAYA GOURAV GARG. SAYA MEMBANGUN SISTEM SKALABEL BERBASIS KECERDASAN."
             )}
           </p>
 
-          <h1 className="text-[clamp(3rem,11vw,13rem)] font-black leading-[0.85] tracking-tighter text-shiny px-4 uppercase select-none">
-            AI &amp; DATA
-          </h1>
-
-          <motion.a
-            href={profile.githubUrl}
-            target="_blank"
-            rel="noreferrer"
-            aria-label="GitHub"
-            animate={{ y: [0, -6, 0] }}
-            transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-            className="hidden md:block absolute -top-4 right-0 md:right-2 z-30 pointer-events-auto cursor-pointer text-zinc-500 dark:text-white/60 hover:text-black dark:hover:text-white transition-colors"
-          >
-            <Github width={32} height={32} strokeWidth={2} />
-          </motion.a>
+          <div className="relative inline-flex items-center">
+            <h1 className="text-[clamp(3rem,11vw,13rem)] font-black leading-[0.85] tracking-tighter text-shiny px-4 uppercase select-none pointer-events-none">
+              AI &amp; DATA
+            </h1>
+            <motion.a
+              href={profile.githubUrl}
+              target="_blank"
+              rel="noreferrer"
+              aria-label="GitHub"
+              animate={{ y: [0, -6, 0] }}
+              transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+              className="hidden md:flex absolute -top-7 -right-3 z-30 pointer-events-auto cursor-pointer text-zinc-500 dark:text-white/60 hover:text-black dark:hover:text-white transition-colors"
+            >
+              <Github width={30} height={30} strokeWidth={2} />
+            </motion.a>
+          </div>
         </motion.div>
 
-        {/* ROW 2: absolute LinkedIn + SOFT [Zap] WARE + absolute Instagram */}
+        {/* ROW 2: LinkedIn anchored above S of SCI + SCI [Zap] ENCE */}
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.65, delay: 0.2 }}
           className="flex items-center md:justify-center relative z-20"
         >
-          <motion.a
-            href={profile.linkedinUrl}
-            target="_blank"
-            rel="noreferrer"
-            aria-label="LinkedIn"
-            animate={{ y: [0, 6, 0] }}
-            transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }}
-            className="hidden md:block absolute -top-8 left-4 z-30 pointer-events-auto cursor-pointer text-zinc-500 dark:text-white/60 hover:text-black dark:hover:text-white transition-colors"
-          >
-            <Linkedin width={32} height={32} strokeWidth={2} />
-          </motion.a>
-
-          <h1 className="text-[clamp(3rem,11vw,13rem)] font-black leading-[0.85] tracking-tighter px-4 uppercase select-none flex items-center pointer-events-none">
-            <span className="text-shiny">SCI</span>
+          <div className="relative inline-flex items-center">
             <motion.a
-              href={profile.workspaceUrl}
+              href={profile.linkedinUrl}
               target="_blank"
               rel="noreferrer"
-              aria-label="Open Focus Mode Workspace"
-              animate={{ scale: [1, 1.2, 1] }}
-              transition={{
-                duration: 2.4,
-                repeat: Infinity,
-                ease: "easeInOut",
-              }}
-              className="inline-flex items-center justify-center group cursor-pointer pointer-events-auto mx-[0.05em]"
-              title="Open Focus Mode Workspace"
+              aria-label="LinkedIn"
+              animate={{ y: [0, 6, 0] }}
+              transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }}
+              className="hidden md:flex absolute -top-7 -left-3 z-30 pointer-events-auto cursor-pointer text-zinc-500 dark:text-white/60 hover:text-black dark:hover:text-white transition-colors"
             >
-              <Zap
-                className="w-[0.8em] h-[0.8em] text-sky-400 group-hover:text-sky-300 transition-colors"
-                strokeWidth={1.5}
-              />
+              <Linkedin width={30} height={30} strokeWidth={2} />
             </motion.a>
-            <span className="text-shiny">ENCE</span>
-          </h1>
 
-          <motion.a
-            href={profile.instagramUrl}
-            target="_blank"
-            rel="noreferrer"
-            aria-label="Instagram"
-            animate={{ y: [0, -5, 0] }}
-            transition={{ duration: 3.8, repeat: Infinity, ease: "easeInOut" }}
-            className="hidden md:block absolute -bottom-12 right-24 md:right-36 z-40 pointer-events-auto cursor-pointer p-1 text-zinc-500 dark:text-white/60 hover:text-black dark:hover:text-white transition-colors"
-          >
-            <Instagram width={32} height={32} strokeWidth={2} />
-          </motion.a>
+            <h1 className="text-[clamp(3rem,11vw,13rem)] font-black leading-[0.85] tracking-tighter px-4 uppercase select-none flex items-center pointer-events-none">
+              <span className="text-shiny">SCI</span>
+              <motion.a
+                href={profile.workspaceUrl}
+                target="_blank"
+                rel="noreferrer"
+                aria-label="Open Focus Mode Workspace"
+                animate={{ scale: [1, 1.2, 1] }}
+                transition={{
+                  duration: 2.4,
+                  repeat: Infinity,
+                  ease: "easeInOut",
+                }}
+                className="inline-flex items-center justify-center group cursor-pointer pointer-events-auto mx-[0.05em]"
+                title="Open Focus Mode Workspace"
+              >
+                <Zap
+                  className="w-[0.8em] h-[0.8em] text-sky-400 group-hover:text-sky-300 transition-colors"
+                  strokeWidth={1.5}
+                />
+              </motion.a>
+              <span className="text-shiny">ENCE</span>
+            </h1>
+          </div>
         </motion.div>
 
-        {/* ROW 3: EN [Bot] GINEER + bio2 (md:max-w-[200px] md:pt-8) */}
+        {/* ROW 3: EN [Bot] GINEER + Instagram anchored cleanly above R of GINEER + bio2 */}
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.65, delay: 0.3 }}
-          className="flex flex-col md:flex-row gap-4 md:gap-8 items-start md:items-center relative"
+          className="flex flex-col md:flex-row gap-4 md:gap-8 items-start md:items-center relative z-30"
         >
-          <h1 className="text-[clamp(3rem,11vw,13rem)] font-black leading-[0.85] tracking-tighter px-4 uppercase select-none flex items-center">
-            <span className="text-shiny">EN</span>
-            <span
-              className="relative inline-flex items-center justify-center mx-[0.05em]"
-              onMouseEnter={() => setBotHovered(true)}
-              onMouseLeave={() => setBotHovered(false)}
-            >
-              <AnimatePresence>
-                {botHovered && (
-                  <motion.span
-                    initial={{ opacity: 0, y: 6, scale: 0.92 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: 4, scale: 0.92 }}
-                    className="absolute -top-10 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-white text-black px-3 py-1 text-[11px] font-semibold tracking-normal normal-case shadow-xl border border-zinc-200 z-30 pointer-events-none"
-                  >
-                    Talk to my AI Assistant
-                  </motion.span>
-                )}
-              </AnimatePresence>
-              <motion.span
-                animate={{ y: [0, -10, 0], rotate: [0, 8, 0] }}
-                transition={{
-                  duration: 3.2,
-                  repeat: Infinity,
-                  ease: "easeInOut",
-                }}
-                className="inline-flex items-center justify-center group cursor-pointer"
+          <div className="relative inline-flex items-center">
+            <h1 className="text-[clamp(3rem,11vw,13rem)] font-black leading-[0.85] tracking-tighter px-4 uppercase select-none flex items-center pointer-events-none">
+              <span className="text-shiny">EN</span>
+              <span
+                className="relative inline-flex items-center justify-center mx-[0.05em] pointer-events-auto"
+                onMouseEnter={() => setBotHovered(true)}
+                onMouseLeave={() => setBotHovered(false)}
               >
-                <Bot
-                  className="w-[0.85em] h-[0.85em] text-yellow-500 fill-yellow-500/10 group-hover:text-yellow-400 group-hover:fill-yellow-400/20 transition-colors"
-                  strokeWidth={2}
-                />
-              </motion.span>
-            </span>
-            <span className="text-shiny">GINEER</span>
-          </h1>
+                <AnimatePresence>
+                  {botHovered && (
+                    <motion.span
+                      initial={{ opacity: 0, y: 6, scale: 0.92 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: 4, scale: 0.92 }}
+                      className="absolute -top-10 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-white text-black px-3 py-1 text-[11px] font-semibold tracking-normal normal-case shadow-xl border border-zinc-200 z-30 pointer-events-none"
+                    >
+                      Talk to my AI Assistant
+                    </motion.span>
+                  )}
+                </AnimatePresence>
+                <motion.span
+                  animate={{ y: [0, -10, 0], rotate: [0, 8, 0] }}
+                  transition={{
+                    duration: 3.2,
+                    repeat: Infinity,
+                    ease: "easeInOut",
+                  }}
+                  className="inline-flex items-center justify-center group cursor-pointer"
+                >
+                  <Bot
+                    className="w-[0.85em] h-[0.85em] text-yellow-500 fill-yellow-500/10 group-hover:text-yellow-400 group-hover:fill-yellow-400/20 transition-colors"
+                    strokeWidth={2}
+                  />
+                </motion.span>
+              </span>
+              <span className="text-shiny">GINEER</span>
+            </h1>
 
-          <p className="text-xs leading-relaxed tracking-widest font-medium uppercase text-left md:max-w-[200px] md:pt-8 text-zinc-500 dark:text-[hsl(0,0%,65%)]">
+            <motion.a
+              href={profile.instagramUrl}
+              target="_blank"
+              rel="noreferrer"
+              aria-label="Instagram"
+              animate={{ y: [0, -5, 0] }}
+              transition={{ duration: 3.8, repeat: Infinity, ease: "easeInOut" }}
+              className="hidden md:flex absolute -top-7 -right-3 z-40 pointer-events-auto cursor-pointer p-1 text-zinc-500 dark:text-white/60 hover:text-black dark:hover:text-white transition-colors"
+            >
+              <Instagram width={30} height={30} strokeWidth={2} />
+            </motion.a>
+          </div>
+
+          <p className="text-xs leading-relaxed tracking-[0.2em] font-medium uppercase text-left md:max-w-[235px] text-zinc-500 dark:text-[hsl(0,0%,65%)]">
             {t(
               profile.bioRight,
               "TERBUKA UNTUK SEGALA BENTUK KOLABORASI, TANPA BATAS LOKASI DAN BAHASA."
