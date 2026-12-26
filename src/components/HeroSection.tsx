@@ -135,7 +135,7 @@ export default function HeroSection() {
             aria-label="GitHub"
             animate={{ y: [0, -6, 0] }}
             transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-            className="hidden md:block absolute -top-4 right-0 md:right-2 text-zinc-500 dark:text-white/60 hover:text-black dark:hover:text-white transition-colors"
+            className="hidden md:block absolute -top-4 right-0 md:right-2 z-30 pointer-events-auto cursor-pointer text-zinc-500 dark:text-white/60 hover:text-black dark:hover:text-white transition-colors"
           >
             <Github width={32} height={32} strokeWidth={2} />
           </motion.a>
@@ -146,7 +146,7 @@ export default function HeroSection() {
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.65, delay: 0.2 }}
-          className="flex items-center md:justify-center relative"
+          className="flex items-center md:justify-center relative z-20"
         >
           <motion.a
             href={profile.linkedinUrl}
@@ -155,12 +155,12 @@ export default function HeroSection() {
             aria-label="LinkedIn"
             animate={{ y: [0, 6, 0] }}
             transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }}
-            className="hidden md:block absolute -top-8 left-4 text-zinc-500 dark:text-white/60 hover:text-black dark:hover:text-white transition-colors"
+            className="hidden md:block absolute -top-8 left-4 z-30 pointer-events-auto cursor-pointer text-zinc-500 dark:text-white/60 hover:text-black dark:hover:text-white transition-colors"
           >
             <Linkedin width={32} height={32} strokeWidth={2} />
           </motion.a>
 
-          <h1 className="text-[clamp(3rem,11vw,13rem)] font-black leading-[0.85] tracking-tighter px-4 uppercase select-none flex items-center">
+          <h1 className="text-[clamp(3rem,11vw,13rem)] font-black leading-[0.85] tracking-tighter px-4 uppercase select-none flex items-center pointer-events-none">
             <span className="text-shiny">SOFT</span>
             <motion.span
               animate={{ scale: [1, 1.2, 1] }}
@@ -169,7 +169,7 @@ export default function HeroSection() {
                 repeat: Infinity,
                 ease: "easeInOut",
               }}
-              className="inline-flex items-center justify-center group cursor-pointer mx-[0.05em]"
+              className="inline-flex items-center justify-center group cursor-pointer pointer-events-auto mx-[0.05em]"
               title="High-Velocity Engineering"
             >
               <Zap
@@ -181,13 +181,13 @@ export default function HeroSection() {
           </h1>
 
           <motion.a
-            href="https://instagram.com/arfazrll"
+            href={profile.instagramUrl}
             target="_blank"
             rel="noreferrer"
             aria-label="Instagram"
             animate={{ y: [0, -5, 0] }}
             transition={{ duration: 3.8, repeat: Infinity, ease: "easeInOut" }}
-            className="hidden md:block absolute -bottom-12 right-24 md:right-36 text-zinc-500 dark:text-white/60 hover:text-black dark:hover:text-white transition-colors"
+            className="hidden md:block absolute -bottom-12 right-24 md:right-36 z-40 pointer-events-auto cursor-pointer p-1 text-zinc-500 dark:text-white/60 hover:text-black dark:hover:text-white transition-colors"
           >
             <Instagram width={32} height={32} strokeWidth={2} />
           </motion.a>
@@ -255,8 +255,8 @@ export default function HeroSection() {
       >
         <div className="flex-1 h-[1px] bg-black/10 dark:bg-white/10" />
 
-        <span className="text-xs font-bold tracking-[0.3em] text-zinc-500 dark:text-[hsl(0,0%,65%)] whitespace-nowrap">
-          JAKARTA, ID — 2026
+        <span className="text-xs font-bold tracking-[0.3em] text-zinc-500 dark:text-[hsl(0,0%,65%)] whitespace-nowrap uppercase">
+          {profile.location} — 2026
         </span>
 
         <Link

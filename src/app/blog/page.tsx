@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import SectionDisabledNotice from "@/components/SectionDisabledNotice";
 import {
   BLOG_POSTS,
   BlogPost,
@@ -25,6 +26,7 @@ import {
   TELEMETRY_DEFAULTS,
 } from "@/data/portfolio";
 import { useApp } from "@/context/AppContext";
+import { useContent } from "@/context/ContentContext";
 
 type BlogCategory =
   | "All Publications"
@@ -119,6 +121,16 @@ export default function BlogPage() {
     setSearchQuery(value);
     setCurrentPage(1);
   };
+
+  const { content } = useContent();
+  if (!content.sectionVisibility.latestStories) {
+    return (
+      <SectionDisabledNotice
+        title="Blog Section Paused"
+        description="The blog and stories section is currently turned off in the Admin Panel."
+      />
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[var(--bg-primary)] text-[var(--text-primary)]">

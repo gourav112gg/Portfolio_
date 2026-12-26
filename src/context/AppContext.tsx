@@ -3,31 +3,25 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 import Lenis from "lenis";
 
-export type Lang = "EN" | "ID";
+export type Lang = "EN";
 export type Theme = "dark" | "light";
 
 interface AppContextType {
   theme: Theme;
   toggleTheme: () => void;
   lang: Lang;
-  toggleLang: () => void;
-  isTransitioningLang: boolean;
-  t: (en: string, id: string) => string;
+  t: (en: string, _id?: string) => string;
 }
 
 const AppContext = createContext<AppContextType>({
   theme: "dark",
   toggleTheme: () => {},
   lang: "EN",
-  toggleLang: () => {},
-  isTransitioningLang: false,
   t: (en) => en,
 });
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [theme, setTheme] = useState<Theme>("dark");
-  const [lang, setLang] = useState<Lang>("EN");
-  const [isTransitioningLang, setIsTransitioningLang] = useState(false);
 
   // Initialize Lenis smooth scroll
   useEffect(() => {
@@ -66,37 +60,19 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setTheme((prev) => (prev === "dark" ? "light" : "dark"));
   };
 
-  const toggleLang = () => {
-    setIsTransitioningLang(true);
-    setTimeout(() => {
-      setLang((prev) => (prev === "EN" ? "ID" : "EN"));
-      setTimeout(() => {
-        setIsTransitioningLang(false);
-      }, 350);
-    }, 300);
-  };
-
-  const t = (en: string, id: string) => (lang === "EN" ? en : id);
+  // English-only copy helper (keeps call sites compatible without ID translation)
+  const t = (en: string) => en;
 
   return (
     <AppContext.Provider
       value={{
         theme,
         toggleTheme,
-        lang,
-        toggleLang,
-        isTransitioningLang,
+        lang: "EN",
         t,
       }}
     >
       {children}
-      {isTransitioningLang && (
-        <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black text-white transition-opacity duration-300">
-          <span className="font-mono-code text-sm tracking-[0.35em] uppercase">
-            {lang === "EN" ? "Indonesia" : "English"}
-          </span>
-        </div>
-      )}
     </AppContext.Provider>
   );
 }

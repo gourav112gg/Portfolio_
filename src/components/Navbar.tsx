@@ -11,7 +11,6 @@ import {
   Cpu,
   FileText,
   FolderGit2,
-  Globe,
   Image as ImageIcon,
   Moon,
   Scan,
@@ -20,6 +19,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useApp } from "@/context/AppContext";
+import { useContent } from "@/context/ContentContext";
 
 interface AboutSubpage {
   titleEn: string;
@@ -28,6 +28,7 @@ interface AboutSubpage {
   subtitleId: string;
   href: string;
   icon: LucideIcon;
+  visibilityKey?: "featuredProjects" | "journey" | "certifications" | "latestStories" | "gallery";
 }
 
 const ABOUT_SUBPAGES: AboutSubpage[] = [
@@ -38,6 +39,7 @@ const ABOUT_SUBPAGES: AboutSubpage[] = [
     subtitleId: "Jelajahi karya terbaru saya",
     href: "/projects",
     icon: FolderGit2,
+    visibilityKey: "featuredProjects",
   },
   {
     titleEn: "Experience",
@@ -46,6 +48,7 @@ const ABOUT_SUBPAGES: AboutSubpage[] = [
     subtitleId: "Perjalanan profesional saya",
     href: "/experience",
     icon: Briefcase,
+    visibilityKey: "journey",
   },
   {
     titleEn: "Skill",
@@ -62,6 +65,7 @@ const ABOUT_SUBPAGES: AboutSubpage[] = [
     subtitleId: "Pencapaian yang diraih",
     href: "/achievements",
     icon: Trophy,
+    visibilityKey: "certifications",
   },
   {
     titleEn: "Blog",
@@ -70,6 +74,7 @@ const ABOUT_SUBPAGES: AboutSubpage[] = [
     subtitleId: "Wawasan dan dokumentasi",
     href: "/blog",
     icon: BookOpen,
+    visibilityKey: "latestStories",
   },
   {
     titleEn: "Gallery",
@@ -78,6 +83,7 @@ const ABOUT_SUBPAGES: AboutSubpage[] = [
     subtitleId: "Portofolio visual & momen",
     href: "/gallery",
     icon: ImageIcon,
+    visibilityKey: "gallery",
   },
   {
     titleEn: "Resume",
@@ -91,7 +97,9 @@ const ABOUT_SUBPAGES: AboutSubpage[] = [
 
 export default function Navbar() {
   const pathname = usePathname();
-  const { theme, toggleTheme, lang, toggleLang, t } = useApp();
+  const { theme, toggleTheme, t } = useApp();
+  const { content } = useContent();
+  const { profile } = content;
   const [time, setTime] = useState<string>("--:--:--");
   const [isAboutOpen, setIsAboutOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -217,7 +225,11 @@ export default function Navbar() {
                 className="absolute top-full left-1/2 -translate-x-1/2 mt-3 w-[310px] sm:w-[360px] rounded-2xl border border-black/10 dark:border-white/15 bg-white/95 dark:bg-zinc-950/95 backdrop-blur-2xl p-2 shadow-2xl"
               >
                 <div className="flex flex-col gap-0.5">
-                  {ABOUT_SUBPAGES.map((item) => {
+                  {ABOUT_SUBPAGES.filter(
+                    (item) =>
+                      !item.visibilityKey ||
+                      content.sectionVisibility[item.visibilityKey]
+                  ).map((item) => {
                     const Icon = item.icon;
                     const isActive = pathname.startsWith(item.href);
 
@@ -253,10 +265,10 @@ export default function Navbar() {
           </AnimatePresence>
         </nav>
 
-        {/* Right: 3 Circular Icon Buttons */}
+        {/* Right: 2 Circular Icon Buttons */}
         <div className="pointer-events-auto flex items-center gap-2">
           <a
-            href="https://arfazrllworkspace.vercel.app/"
+            href={profile.workspaceUrl}
             target="_blank"
             rel="noreferrer"
             title="Focus Mode"
@@ -268,21 +280,8 @@ export default function Navbar() {
 
           <button
             type="button"
-            onClick={toggleLang}
-            title={t("Switch Language", "Ganti Bahasa")}
-            aria-label="Toggle Language"
-            className="relative w-9 h-9 rounded-full border border-black/15 dark:border-white/15 bg-white/75 dark:bg-zinc-950/75 backdrop-blur-md flex items-center justify-center text-zinc-700 dark:text-zinc-300 hover:text-black dark:hover:text-white hover:border-black/40 dark:hover:border-white/40 transition-all cursor-pointer"
-          >
-            <Globe className="w-4 h-4" />
-            <span className="absolute -bottom-1 -right-1 rounded-full bg-black text-white dark:bg-white dark:text-black px-1 py-[1px] font-mono-code text-[8px] font-bold leading-none">
-              {lang}
-            </span>
-          </button>
-
-          <button
-            type="button"
             onClick={toggleTheme}
-            title={t("Toggle Theme", "Ganti Tema")}
+            title="Toggle Theme"
             aria-label="Toggle Theme"
             className="w-9 h-9 rounded-full border border-black/15 dark:border-white/15 bg-white/75 dark:bg-zinc-950/75 backdrop-blur-md flex items-center justify-center text-zinc-700 dark:text-zinc-300 hover:text-black dark:hover:text-white hover:border-black/40 dark:hover:border-white/40 transition-all cursor-pointer"
           >

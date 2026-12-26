@@ -107,7 +107,7 @@ export default function ProjectsSpotlight() {
           </span>
           <div className="flex items-center gap-4">
             <a
-              href="https://github.com/Arfazrll"
+              href={content.profile.githubUrl}
               target="_blank"
               rel="noreferrer"
               className="font-mono-code text-xs uppercase tracking-wider text-zinc-300 hover:text-white transition-colors"

@@ -23,6 +23,9 @@ export interface ProfileContent {
   githubUrl: string;
   linkedinUrl: string;
   instagramUrl: string;
+  xUrl: string;
+  discordHandle: string;
+  spotifyUrl: string;
   workspaceUrl: string;
 }
 
@@ -84,17 +87,20 @@ export const DEFAULT_PROFILE_CONTENT: ProfileContent = {
   name: "Gourav Garg",
   brandTitle: "Gourav Garg",
   roleTitle: "AI & Software Engineer",
-  location: "Jakarta, Indonesia",
-  email: SOCIAL_LINKS.email.replace(/^mailto:/, ""),
+  location: "Punjab, India",
+  email: "garggourav647@gmail.com",
   bioLeft:
-    "HI, I'M GOURAV GARG. I BUILD SCALABLE SYSTEMS POWERED BY INTELLIGENCE.",
+    "HI, I'M GOURAV GARG. B.TECH CS (AI & DS) STUDENT SHIPPING FULL-STACK & AI PRODUCTS.",
   bioRight:
-    "CRAFTING HIGH-PERFORMANCE SOFTWARE, PREDICTIVE AI MODELS & PRODUCTION DATA PIPELINES.",
+    "OPEN TO ALL FORMS OF COLLABORATION, REGARDLESS OF LOCATION AND LANGUAGE.",
   availabilityText: "AVAILABLE FOR OPPORTUNITY",
-  githubUrl: SOCIAL_LINKS.github,
-  linkedinUrl: SOCIAL_LINKS.linkedin,
-  instagramUrl: SOCIAL_LINKS.instagram,
-  workspaceUrl: SOCIAL_LINKS.workspace,
+  githubUrl: "https://github.com/gourav112gg",
+  linkedinUrl: "https://www.linkedin.com/in/gourav-garg-418926304",
+  instagramUrl: "https://www.instagram.com/var_gouravx",
+  xUrl: "https://x.com/ntgourav",
+  discordHandle: "510432",
+  spotifyUrl: "https://open.spotify.com/user/31kl3vddq2meigbwzefkzii5ou2y",
+  workspaceUrl: "https://github.com/gourav112gg",
 };
 
 export const DEFAULT_PORTFOLIO_CONTENT: PortfolioContent = {

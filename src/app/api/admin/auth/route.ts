@@ -1,0 +1,58 @@
+import { NextRequest, NextResponse } from "next/server";
+import {
+  ADMIN_COOKIE_NAME,
+  createSessionToken,
+  isAdminAuthenticated,
+  verifyPasskey,
+} from "@/lib/admin-auth";
+
+export async function GET(request: NextRequest) {
+  return NextResponse.json({
+    authenticated: isAdminAuthenticated(request),
+  });
+}
+
+export async function POST(request: NextRequest) {
+  try {
+    const body = (await request.json()) as { passkey?: string };
+    const passkey = typeof body.passkey === "string" ? body.passkey.trim() : "";
+
+    if (!passkey || !verifyPasskey(passkey)) {
+      return NextResponse.json(
+        { ok: false, error: "Invalid passkey" },
+        { status: 401 }
+      );
+    }
+
+    const isSecure =
+      request.headers.get("x-forwarded-proto") === "https" ||
+      request.nextUrl.protocol === "https:";
+    const token = createSessionToken();
+    const response = NextResponse.json({ ok: true, authenticated: true });
+    response.cookies.set(ADMIN_COOKIE_NAME, token, {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: isSecure,
+      path: "/",
+      maxAge: 60 * 60 * 24 * 7, // 7 days
+    });
+    return response;
+  } catch {
+    return NextResponse.json(
+      { ok: false, error: "Invalid request" },
+      { status: 400 }
+    );
+  }
+}
+
+export async function DELETE() {
+  const response = NextResponse.json({ ok: true, authenticated: false });
+  response.cookies.set(ADMIN_COOKIE_NAME, "", {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: 0,
+  });
+  return response;
+}

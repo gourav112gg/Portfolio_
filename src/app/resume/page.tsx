@@ -17,6 +17,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { CERTIFICATES, EXPERIENCES, PROJECTS } from "@/data/portfolio";
 import { useApp } from "@/context/AppContext";
+import { useContent } from "@/context/ContentContext";
 
 const ZOOM_LEVELS = [75, 100, 125] as const;
 type ZoomLevel = (typeof ZOOM_LEVELS)[number];
@@ -95,6 +96,8 @@ export default function ResumePage() {
       window.print();
     }
   };
+  const { content } = useContent();
+  const { profile } = content;
 
   const workExperiences = EXPERIENCES.filter(
     (exp) => exp.category !== "Education"
@@ -296,19 +299,19 @@ export default function ResumePage() {
                   {/* CV Header */}
                   <header className="border-b-2 border-zinc-900 pb-5">
                     <h1 className="text-2xl font-bold tracking-tight text-zinc-950 sm:text-3xl">
-                      GOURAV GARG
+                      {profile.name.toUpperCase()}
                     </h1>
                     <p className="mt-1 font-mono-code text-xs font-semibold uppercase tracking-[0.22em] text-zinc-600">
-                      AI &amp; Software Engineer
+                      {profile.roleTitle}
                     </p>
                     <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 font-mono-code text-[11px] text-zinc-600">
-                      <span>Bandung, Indonesia</span>
+                      <span>{profile.location}</span>
                       <span>·</span>
-                      <span>azril4974@gmail.com</span>
+                      <span>{profile.email}</span>
                       <span>·</span>
-                      <span>github.com/Arfazrll</span>
+                      <span>{profile.githubUrl.replace(/^https?:\/\/(www\.)?/, "")}</span>
                       <span>·</span>
-                      <span>linkedin.com/in/syahril-arfian-almazril</span>
+                      <span>{profile.linkedinUrl.replace(/^https?:\/\/(www\.)?/, "")}</span>
                     </div>
                   </header>
 

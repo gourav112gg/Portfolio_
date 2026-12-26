@@ -1,0 +1,1848 @@
+"use client";
+
+import React, { useEffect, useState } from "react";
+import Link from "next/link";
+import {
+  ArrowLeft,
+  Award,
+  Briefcase,
+  Check,
+  Download,
+  Eye,
+  EyeOff,
+  FileText,
+  FolderGit2,
+  Image as ImageIcon,
+  Layers,
+  Lock,
+  LogOut,
+  Plus,
+  RotateCcw,
+  Save,
+  Trash2,
+  User,
+} from "lucide-react";
+import Navbar from "@/components/Navbar";
+import { useContent } from "@/context/ContentContext";
+import type {
+  BlogPost,
+  CertificateItem,
+  ExperienceItem,
+  ProjectItem,
+} from "@/data/portfolio";
+import type { GalleryItem, SectionVisibility } from "@/lib/cms-types";
+
+type AdminTab =
+  | "sections"
+  | "profile"
+  | "projects"
+  | "experience"
+  | "certificates"
+  | "blog"
+  | "gallery";
+
+interface TabDef {
+  id: AdminTab;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+}
+
+const TABS: TabDef[] = [
+  { id: "sections", label: "Sections & Visibility", icon: Layers },
+  { id: "profile", label: "Profile & Links", icon: User },
+  { id: "projects", label: "Projects", icon: FolderGit2 },
+  { id: "experience", label: "Experience", icon: Briefcase },
+  { id: "certificates", label: "Certificates & Awards", icon: Award },
+  { id: "blog", label: "Blog Posts", icon: FileText },
+  { id: "gallery", label: "Gallery", icon: ImageIcon },
+];
+
+const SECTION_ITEMS: {
+  key: keyof SectionVisibility;
+  label: string;
+  description: string;
+}[] = [
+  {
+    key: "preloader",
+    label: "Preloader",
+    description: "Initial animated intro curtain on page load.",
+  },
+  {
+    key: "hero",
+    label: "Hero",
+    description: "Main 3-row editorial hero with availability badge & links.",
+  },
+  {
+    key: "coreFocus",
+    label: "Core Focus",
+    description: "Sticky red-bordered Core Focus editorial statement.",
+  },
+  {
+    key: "statsAndAbout",
+    label: "Stats & About Me",
+    description: "Horizontal scrubbed statistics track & About Me curtain.",
+  },
+  {
+    key: "featureCubes",
+    label: "3D Feature Cubes",
+    description: "Interactive 3D rotating feature cubes showcase.",
+  },
+  {
+    key: "featuredProjects",
+    label: "Featured Projects",
+    description: "500vh sticky project spotlight section.",
+  },
+  {
+    key: "journey",
+    label: "Professional Journey",
+    description: "Horizontal scroll-scrubbed career timeline.",
+  },
+  {
+    key: "certifications",
+    label: "Certifications",
+    description: "3-column vertical scrolling certification masonry.",
+  },
+  {
+    key: "telemetry",
+    label: "Telemetry",
+    description: "Live GitHub, Kaggle, and WakaTime telemetry cards.",
+  },
+  {
+    key: "architectingBox",
+    label: "Architecting 3D Box",
+    description: "3D open box centerpiece with floating role pills.",
+  },
+  {
+    key: "gallery",
+    label: "Journal & Insights Gallery",
+    description: "300vh zoom parallax 7-photo collage.",
+  },
+  {
+    key: "latestStories",
+    label: "Latest Stories / Blog",
+    description: "Featured blog cards carousel underlay.",
+  },
+  {
+    key: "ctaAndMarquees",
+    label: "Crossed Marquees & CTA",
+    description: "X-crossed diagonal marquees with Hire Me & Resume CTA.",
+  },
+  {
+    key: "footer",
+    label: "Footer",
+    description: "Document-bottom footer with social links & drawer.",
+  },
+];
+
+function slugify(value: string): string {
+  
+  return (
+    value
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "") || `item-${Date.now()}`
+  );
+}
+
+const INPUT_CLASS =
+  "w-full rounded-xl border border-zinc-200 dark:border-white/15 bg-white dark:bg-white/[0.04] px-3.5 py-2.5 text-sm text-zinc-900 dark:text-white placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/40";
+
+const LABEL_CLASS =
+  "block font-mono-code text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1.5";
+
+export default function AdminPage() {
+  const { content, updateContent, saveContent, resetContent } = useContent();
+  const [activeTab, setActiveTab] = useState<AdminTab>("sections");
+  const [saving, setSaving] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
+  const [authState, setAuthState] = useState<"checking" | "locked" | "unlocked">("checking");
+  const [passkeyInput, setPasskeyInput] = useState("");
+  const [showPasskey, setShowPasskey] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [authSubmitting, setAuthSubmitting] = useState(false);
+
+  useEffect(() => {
+    fetch("/api/admin/auth")
+      .then((res) => res.json())
+      .then((data: { authenticated?: boolean }) => {
+        setAuthState(data.authenticated ? "unlocked" : "locked");
+      })
+      .catch(() => {
+        setAuthState("locked");
+      });
+  }, []);
+
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAuthSubmitting(true);
+    setAuthError(null);
+    try {
+      const res = await fetch("/api/admin/auth", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ passkey: passkeyInput }),
+      });
+      if (!res.ok) {
+        setAuthError("Invalid passkey. Please try again.");
+        return;
+      }
+      setPasskeyInput("");
+      setAuthState("unlocked");
+    } catch {
+      setAuthError("Unable to verify passkey. Please try again.");
+    } finally {
+      setAuthSubmitting(false);
+    }
+  };
+
+  const handleLogout = async () => {
+    await fetch("/api/admin/auth", { method: "DELETE" });
+    setAuthState("locked");
+  };
+
+  const [selectedProjectId, setSelectedProjectId] = useState<string>(
+    content.projects[0]?.id ?? ""
+  );
+  const [selectedExpId, setSelectedExpId] = useState<string>(
+    content.experiences[0]?.id ?? ""
+  );
+  const [selectedCertId, setSelectedCertId] = useState<string>(
+    content.certificates[0]?.id ?? ""
+  );
+  const [selectedBlogSlug, setSelectedBlogSlug] = useState<string>(
+    content.blogPosts[0]?.slug ?? ""
+  );
+  const [selectedGalleryId, setSelectedGalleryId] = useState<string>(
+    content.galleryItems[0]?.id ?? ""
+  );
+
+  const showToast = (msg: string) => {
+    setToast(msg);
+    setTimeout(() => {
+      setToast((prev) => (prev === msg ? null : prev));
+    }, 3200);
+  };
+
+  const handleSave = async () => {
+    setSaving(true);
+    try {
+      const res = await saveContent(content);
+      showToast(
+        res.persisted === "disk"
+          ? "Saved to disk & localStorage!"
+          : "Saved to browser storage (client-only)!"
+      );
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleExport = () => {
+    const blob = new Blob([JSON.stringify(content, null, 2)], {
+      type: "application/json",
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "portfolio-content.json";
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast("Exported portfolio-content.json");
+  };
+
+  const handleReset = async () => {
+    await resetContent();
+    showToast("Reset all content to defaults");
+  };
+
+  const toggleSection = (key: keyof SectionVisibility) => {
+    updateContent((prev) => ({
+      ...prev,
+      sectionVisibility: {
+        ...prev.sectionVisibility,
+        [key]: !prev.sectionVisibility[key],
+      },
+    }));
+  };
+
+  const setAllSections = (value: boolean) => {
+    updateContent((prev) => {
+      const next = { ...prev.sectionVisibility };
+      for (const item of SECTION_ITEMS) {
+        next[item.key] = value;
+      }
+      return { ...prev, sectionVisibility: next };
+    });
+  };
+
+  // --- Projects helpers ---
+  const activeProject =
+    content.projects.find((p) => p.id === selectedProjectId) ??
+    content.projects[0];
+
+  const addProject = () => {
+    const nextIdx = String(content.projects.length + 1).padStart(2, "0");
+    const newId = `proj-${Date.now()}`;
+    const title = `New Project ${nextIdx}`;
+    const created: ProjectItem = {
+      id: newId,
+      index: nextIdx,
+      slug: slugify(title),
+      title,
+      category: "AI & Automation",
+      realm: "Artificial Intelligence",
+      year: String(new Date().getFullYear()),
+      status: "done",
+      shortDescription: "Short summary of the project.",
+      description: "Detailed description of the project.",
+      role: "Lead Engineer",
+      timeline: "2026",
+      team: "Personal Project",
+      techStack: ["Next.js", "TypeScript"],
+      gradient: "from-sky-950 via-zinc-900 to-black",
+      accentColor: "#38bdf8",
+      githubUrl: content.profile.githubUrl,
+      missionBrief: "Project mission brief.",
+      keyFeatures: ["Modular architecture"],
+      challenges: [],
+      installation: [],
+    };
+    updateContent((prev) => ({
+      ...prev,
+      projects: [...prev.projects, created],
+    }));
+    setSelectedProjectId(newId);
+  };
+
+  const updateProject = (id: string, patch: Partial<ProjectItem>) => {
+    updateContent((prev) => ({
+      ...prev,
+      projects: prev.projects.map((p) => {
+        if (p.id !== id) return p;
+        const updated = { ...p, ...patch };
+        if (patch.title !== undefined) {
+          updated.slug = slugify(patch.title);
+        }
+        return updated;
+      }),
+    }));
+  };
+
+  const deleteProject = (id: string) => {
+    updateContent((prev) => {
+      const filtered = prev.projects
+        .filter((p) => p.id !== id)
+        .map((p, idx) => ({
+          ...p,
+          index: String(idx + 1).padStart(2, "0"),
+        }));
+      return { ...prev, projects: filtered };
+    });
+  };
+
+  // --- Experience helpers ---
+  const activeExp =
+    content.experiences.find((e) => e.id === selectedExpId) ??
+    content.experiences[0];
+
+  const addExperience = () => {
+    const newId = `exp-${Date.now()}`;
+    const created: ExperienceItem = {
+      id: newId,
+      role: "New Engineering Role",
+      period: "2026 - Present",
+      year: "2026",
+      organization: "Organization Name",
+      category: "Journey",
+      description: "Key responsibilities and impact.",
+      highlights: ["Delivered scalable systems"],
+      tags: ["AI", "TypeScript"],
+      imageGradient: "from-sky-950 via-zinc-900 to-black",
+    };
+    updateContent((prev) => ({
+      ...prev,
+      experiences: [created, ...prev.experiences],
+    }));
+    setSelectedExpId(newId);
+  };
+
+  const updateExperience = (id: string, patch: Partial<ExperienceItem>) => {
+    updateContent((prev) => ({
+      ...prev,
+      experiences: prev.experiences.map((e) =>
+        e.id === id ? { ...e, ...patch } : e
+      ),
+    }));
+  };
+
+  const deleteExperience = (id: string) => {
+    updateContent((prev) => ({
+      ...prev,
+      experiences: prev.experiences.filter((e) => e.id !== id),
+    }));
+  };
+
+  // --- Certificates helpers ---
+  const activeCert =
+    content.certificates.find((c) => c.id === selectedCertId) ??
+    content.certificates[0];
+
+  const addCertificate = () => {
+    const newId = `cert-${Date.now()}`;
+    const created: CertificateItem = {
+      id: newId,
+      title: "New Certification",
+      issuer: "Issuing Organization",
+      date: "2026",
+      type: "certification",
+      credentialId: `CERT-${Math.floor(1000 + Math.random() * 9000)}`,
+      accent: "#38bdf8",
+    };
+    updateContent((prev) => ({
+      ...prev,
+      certificates: [created, ...prev.certificates],
+    }));
+    setSelectedCertId(newId);
+  };
+
+  const updateCertificate = (id: string, patch: Partial<CertificateItem>) => {
+    updateContent((prev) => ({
+      ...prev,
+      certificates: prev.certificates.map((c) =>
+        c.id === id ? { ...c, ...patch } : c
+      ),
+    }));
+  };
+
+  const deleteCertificate = (id: string) => {
+    updateContent((prev) => ({
+      ...prev,
+      certificates: prev.certificates.filter((c) => c.id !== id),
+    }));
+  };
+
+  // --- Blog helpers ---
+  const activeBlog =
+    content.blogPosts.find((b) => b.slug === selectedBlogSlug) ??
+    content.blogPosts[0];
+
+  const addBlog = () => {
+    const title = `New Article ${content.blogPosts.length + 1}`;
+    const slug = slugify(title);
+    const created: BlogPost = {
+      slug,
+      title,
+      subtitle: "Concise subtitle describing the article.",
+      category: "Applied AI",
+      date: new Date().toISOString().slice(0, 10),
+      featured: true,
+      cardTheme: "crimson",
+      readTime: "5 min read",
+      content: [
+        {
+          heading: "Introduction",
+          body: "Write your technical insights here.",
+        },
+      ],
+      quote: "Engineering is turning complexity into clarity.",
+    };
+    updateContent((prev) => ({
+      ...prev,
+      blogPosts: [created, ...prev.blogPosts],
+    }));
+    setSelectedBlogSlug(slug);
+  };
+
+  const updateBlog = (slug: string, patch: Partial<BlogPost>) => {
+    updateContent((prev) => ({
+      ...prev,
+      blogPosts: prev.blogPosts.map((b) =>
+        b.slug === slug ? { ...b, ...patch } : b
+      ),
+    }));
+  };
+
+  const deleteBlog = (slug: string) => {
+    updateContent((prev) => ({
+      ...prev,
+      blogPosts: prev.blogPosts.filter((b) => b.slug !== slug),
+    }));
+  };
+
+  // --- Gallery helpers ---
+  const activeGallery =
+    content.galleryItems.find((g) => g.id === selectedGalleryId) ??
+    content.galleryItems[0];
+
+  const addGalleryItem = () => {
+    const newId = `g-${Date.now()}`;
+    const created: GalleryItem = {
+      id: newId,
+      title: "New Moment",
+      tag: "Engineering",
+      type: "photo",
+      year: "2026",
+      aspect: "aspect-[4/5]",
+      gradient: "from-zinc-800 via-zinc-900 to-black",
+    };
+    updateContent((prev) => ({
+      ...prev,
+      galleryItems: [...prev.galleryItems, created],
+    }));
+    setSelectedGalleryId(newId);
+  };
+
+  const updateGalleryItem = (id: string, patch: Partial<GalleryItem>) => {
+    updateContent((prev) => ({
+      ...prev,
+      galleryItems: prev.galleryItems.map((g) =>
+        g.id === id ? { ...g, ...patch } : g
+      ),
+    }));
+  };
+
+  const deleteGalleryItem = (id: string) => {
+    updateContent((prev) => ({
+      ...prev,
+      galleryItems: prev.galleryItems.filter((g) => g.id !== id),
+    }));
+  };
+
+  if (authState !== "unlocked") {
+    return (
+      <div className="min-h-screen bg-white dark:bg-[#050507] text-zinc-950 dark:text-white flex flex-col">
+        <Navbar />
+        <main className="flex-1 flex items-center justify-center px-5 pt-24 pb-16">
+          <div className="w-full max-w-md rounded-3xl border border-zinc-200 dark:border-white/15 bg-zinc-50/90 dark:bg-[#0b0b0f] p-8 shadow-2xl space-y-6">
+            <div className="flex items-center gap-3">
+              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-zinc-950 text-white dark:bg-white dark:text-zinc-950">
+                <Lock className="w-5 h-5" />
+              </div>
+              <div>
+                <h1 className="text-xl font-bold tracking-tight">Admin Passkey</h1>
+                <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                  Protected portfolio CMS access
+                </p>
+              </div>
+            </div>
+
+            {authState === "checking" ? (
+              <p className="font-mono-code text-xs uppercase tracking-widest text-zinc-500 py-4 text-center">
+                Checking session...
+              </p>
+            ) : (
+              <form onSubmit={handleLogin} className="space-y-4">
+                <div>
+                  <label className={LABEL_CLASS}>Enter Passkey</label>
+                  <div className="relative">
+                    <input
+                      type={showPasskey ? "text" : "password"}
+                      value={passkeyInput}
+                      onChange={(e) => setPasskeyInput(e.target.value)}
+                      placeholder="Enter your admin passkey"
+                      required
+                      autoFocus
+                      className={`${INPUT_CLASS} pr-10`}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPasskey((prev) => !prev)}
+                      aria-label={showPasskey ? "Hide passkey" : "Show passkey"}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-900 dark:hover:text-white"
+                    >
+                      {showPasskey ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
+                </div>
+
+                {authError && (
+                  <p className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2 text-xs text-rose-600 dark:text-rose-400">
+                    {authError}
+                  </p>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={authSubmitting}
+                  className="w-full rounded-full bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 py-3 font-mono-code text-xs font-semibold uppercase tracking-widest hover:scale-[1.01] transition-transform disabled:opacity-60"
+                >
+                  {authSubmitting ? "Verifying..." : "Unlock Admin Panel"}
+                </button>
+
+                <div className="pt-2 text-center">
+                  <Link
+                    href="/"
+                    className="inline-flex items-center gap-1.5 font-mono-code text-xs uppercase tracking-wider text-zinc-500 hover:text-zinc-900 dark:hover:text-white"
+                  >
+                    <ArrowLeft className="w-3.5 h-3.5" />
+                    <span>Back to Portfolio</span>
+                  </Link>
+                </div>
+              </form>
+            )}
+          </div>
+        </main>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-white dark:bg-[#050507] text-zinc-950 dark:text-white">
+      <Navbar />
+
+      <main className="max-w-7xl mx-auto px-5 sm:px-8 pt-28 pb-20">
+        {/* Top Header & Action Bar */}
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 border-b border-zinc-200 dark:border-white/10 pb-6">
+          <div>
+            <Link
+              href="/"
+              className="inline-flex items-center gap-2 font-mono-code text-xs uppercase tracking-wider text-zinc-500 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white transition-colors mb-3"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>Back to Portfolio</span>
+            </Link>
+            <h1 className="text-3xl sm:text-4xl font-black tracking-tight">
+              Portfolio CMS &amp; Admin
+            </h1>
+            <p className="text-sm text-zinc-600 dark:text-zinc-400 mt-1">
+              Manage section visibility, profile details, projects, experience,
+              certifications, blog posts, and gallery items dynamically.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={handleExport}
+              className="inline-flex items-center gap-2 rounded-full border border-zinc-300 dark:border-white/15 px-4 py-2.5 font-mono-code text-xs uppercase tracking-wider hover:bg-zinc-100 dark:hover:bg-white/10 transition-colors"
+            >
+              <Download className="w-3.5 h-3.5" />
+              <span>Export JSON</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleReset}
+              className="inline-flex items-center gap-2 rounded-full border border-rose-500/30 text-rose-600 dark:text-rose-400 px-4 py-2.5 font-mono-code text-xs uppercase tracking-wider hover:bg-rose-500/10 transition-colors"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              <span>Reset to Defaults</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleSave}
+              disabled={saving}
+              className="inline-flex items-center gap-2 rounded-full bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 px-5 py-2.5 font-mono-code text-xs font-semibold uppercase tracking-wider hover:scale-[1.02] transition-transform disabled:opacity-60"
+            >
+              <Save className="w-3.5 h-3.5" />
+              <span>{saving ? "Saving..." : "Save Changes"}</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleLogout}
+              title="Lock Admin Panel"
+              className="inline-flex items-center gap-2 rounded-full border border-zinc-300 dark:border-white/15 px-4 py-2.5 font-mono-code text-xs uppercase tracking-wider hover:bg-zinc-100 dark:hover:bg-white/10 transition-colors"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              <span>Lock</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Toast Banner */}
+        {toast && (
+          <div className="mt-5 flex items-center gap-2.5 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-700 dark:text-emerald-300">
+            <Check className="w-4 h-4 shrink-0" />
+            <span>{toast}</span>
+          </div>
+        )}
+
+        {/* Navigation Tabs */}
+        <div className="mt-6 flex flex-wrap gap-2 border-b border-zinc-200 dark:border-white/10 pb-4">
+          {TABS.map((tab) => {
+            const Icon = tab.icon;
+            const isActive = activeTab === tab.id;
+  
+  return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id)}
+                className={`inline-flex items-center gap-2 rounded-full px-4 py-2 font-mono-code text-xs uppercase tracking-wider transition-colors ${
+                  isActive
+                    ? "bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 font-semibold"
+                    : "border border-zinc-200 dark:border-white/10 text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white"
+                }`}
+              >
+                <Icon className="w-3.5 h-3.5" />
+                <span>{tab.label}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* TAB 1: SECTIONS & VISIBILITY */}
+        {activeTab === "sections" && (
+          <section className="mt-8 space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <h2 className="text-xl font-bold">Section Visibility</h2>
+                <p className="text-sm text-zinc-500 dark:text-zinc-400">
+                  Toggle any homepage section on or off without affecting its
+                  layout or design.
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setAllSections(true)}
+                  className="rounded-full border border-zinc-200 dark:border-white/15 px-3.5 py-1.5 font-mono-code text-[11px] uppercase tracking-wider hover:bg-zinc-100 dark:hover:bg-white/10"
+                >
+                  Enable All
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setAllSections(false)}
+                  className="rounded-full border border-zinc-200 dark:border-white/15 px-3.5 py-1.5 font-mono-code text-[11px] uppercase tracking-wider hover:bg-zinc-100 dark:hover:bg-white/10"
+                >
+                  Hide All
+                </button>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {SECTION_ITEMS.map((item) => {
+                const enabled = content.sectionVisibility[item.key];
+  
+  return (
+                  <div
+                    key={item.key}
+                    className="flex items-center justify-between gap-4 rounded-2xl border border-zinc-200 dark:border-white/10 bg-zinc-50/70 dark:bg-white/[0.02] p-5"
+                  >
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2">
+                        {enabled ? (
+                          <Eye className="w-4 h-4 text-emerald-500" />
+                        ) : (
+                          <EyeOff className="w-4 h-4 text-zinc-400" />
+                        )}
+                        <h3 className="font-semibold text-sm sm:text-base">
+                          {item.label}
+                        </h3>
+                      </div>
+                      <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                        {item.description}
+                      </p>
+                    </div>
+
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={enabled}
+                      onClick={() => toggleSection(item.key)}
+                      className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors ${
+                        enabled
+                          ? "bg-emerald-500"
+                          : "bg-zinc-300 dark:bg-zinc-700"
+                      }`}
+                    >
+                      <span
+                        className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform ${
+                          enabled ? "translate-x-6" : "translate-x-1"
+                        }`}
+                      />
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        )}
+
+        {/* TAB 2: PROFILE & LINKS */}
+        {activeTab === "profile" && (
+          <section className="mt-8 rounded-3xl border border-zinc-200 dark:border-white/10 bg-zinc-50/50 dark:bg-white/[0.02] p-6 sm:p-8 space-y-6">
+            <div>
+              <h2 className="text-xl font-bold">Profile &amp; Social Links</h2>
+              <p className="text-sm text-zinc-500 dark:text-zinc-400">
+                Updates Hero bio blurbs, availability badge, footer copyright,
+                and social links.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div>
+                <label className={LABEL_CLASS}>Full Name</label>
+                <input
+                  type="text"
+                  className={INPUT_CLASS}
+                  value={content.profile.name}
+                  onChange={(e) =>
+                    updateContent((prev) => ({
+                      ...prev,
+                      profile: { ...prev.profile, name: e.target.value },
+                    }))
+                  }
+                />
+              </div>
+              <div>
+                <label className={LABEL_CLASS}>Brand Title</label>
+                <input
+                  type="text"
+                  className={INPUT_CLASS}
+                  value={content.profile.brandTitle}
+                  onChange={(e) =>
+                    updateContent((prev) => ({
+                      ...prev,
+                      profile: { ...prev.profile, brandTitle: e.target.value },
+                    }))
+                  }
+                />
+              </div>
+              <div>
+                <label className={LABEL_CLASS}>Role Title</label>
+                <input
+                  type="text"
+                  className={INPUT_CLASS}
+                  value={content.profile.roleTitle}
+                  onChange={(e) =>
+                    updateContent((prev) => ({
+                      ...prev,
+                      profile: { ...prev.profile, roleTitle: e.target.value },
+                    }))
+                  }
+                />
+              </div>
+              <div>
+                <label className={LABEL_CLASS}>Location</label>
+                <input
+                  type="text"
+                  className={INPUT_CLASS}
+                  value={content.profile.location}
+                  onChange={(e) =>
+                    updateContent((prev) => ({
+                      ...prev,
+                      profile: { ...prev.profile, location: e.target.value },
+                    }))
+                  }
+                />
+              </div>
+              <div>
+                <label className={LABEL_CLASS}>Email</label>
+                <input
+                  type="email"
+                  className={INPUT_CLASS}
+                  value={content.profile.email}
+                  onChange={(e) =>
+                    updateContent((prev) => ({
+                      ...prev,
+                      profile: { ...prev.profile, email: e.target.value },
+                    }))
+                  }
+                />
+              </div>
+              <div>
+                <label className={LABEL_CLASS}>Availability Badge Text</label>
+                <input
+                  type="text"
+                  className={INPUT_CLASS}
+                  value={content.profile.availabilityText}
+                  onChange={(e) =>
+                    updateContent((prev) => ({
+                      ...prev,
+                      profile: {
+                        ...prev.profile,
+                        availabilityText: e.target.value,
+                      },
+                    }))
+                  }
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div>
+                <label className={LABEL_CLASS}>Hero Bio Left</label>
+                <textarea
+                  rows={3}
+                  className={INPUT_CLASS}
+                  value={content.profile.bioLeft}
+                  onChange={(e) =>
+                    updateContent((prev) => ({
+                      ...prev,
+                      profile: { ...prev.profile, bioLeft: e.target.value },
+                    }))
+                  }
+                />
+              </div>
+              <div>
+                <label className={LABEL_CLASS}>Hero Bio Right</label>
+                <textarea
+                  rows={3}
+                  className={INPUT_CLASS}
+                  value={content.profile.bioRight}
+                  onChange={(e) =>
+                    updateContent((prev) => ({
+                      ...prev,
+                      profile: { ...prev.profile, bioRight: e.target.value },
+                    }))
+                  }
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5 pt-2 border-t border-zinc-200 dark:border-white/10">
+              <div>
+                <label className={LABEL_CLASS}>GitHub URL</label>
+                <input
+                  type="url"
+                  className={INPUT_CLASS}
+                  value={content.profile.githubUrl}
+                  onChange={(e) =>
+                    updateContent((prev) => ({
+                      ...prev,
+                      profile: { ...prev.profile, githubUrl: e.target.value },
+                    }))
+                  }
+                />
+              </div>
+              <div>
+                <label className={LABEL_CLASS}>LinkedIn URL</label>
+                <input
+                  type="url"
+                  className={INPUT_CLASS}
+                  value={content.profile.linkedinUrl}
+                  onChange={(e) =>
+                    updateContent((prev) => ({
+                      ...prev,
+                      profile: { ...prev.profile, linkedinUrl: e.target.value },
+                    }))
+                  }
+                />
+              </div>
+              <div>
+                <label className={LABEL_CLASS}>Instagram URL</label>
+                <input
+                  type="url"
+                  className={INPUT_CLASS}
+                  value={content.profile.instagramUrl}
+                  onChange={(e) =>
+                    updateContent((prev) => ({
+                      ...prev,
+                      profile: {
+                        ...prev.profile,
+                        instagramUrl: e.target.value,
+                      },
+                    }))
+                  }
+                />
+              </div>
+              <div>
+                <label className={LABEL_CLASS}>Workspace URL</label>
+                <input
+                  type="url"
+                  className={INPUT_CLASS}
+                  value={content.profile.workspaceUrl}
+                  onChange={(e) =>
+                    updateContent((prev) => ({
+                      ...prev,
+                      profile: {
+                        ...prev.profile,
+                        workspaceUrl: e.target.value,
+                      },
+                    }))
+                  }
+                />
+              </div>
+              <div>
+                <label className={LABEL_CLASS}>X (Twitter) URL</label>
+                <input
+                  type="url"
+                  className={INPUT_CLASS}
+                  value={content.profile.xUrl}
+                  onChange={(e) =>
+                    updateContent((prev) => ({
+                      ...prev,
+                      profile: {
+                        ...prev.profile,
+                        xUrl: e.target.value,
+                      },
+                    }))
+                  }
+                />
+              </div>
+              <div>
+                <label className={LABEL_CLASS}>Discord Username</label>
+                <input
+                  type="text"
+                  className={INPUT_CLASS}
+                  value={content.profile.discordHandle}
+                  onChange={(e) =>
+                    updateContent((prev) => ({
+                      ...prev,
+                      profile: {
+                        ...prev.profile,
+                        discordHandle: e.target.value,
+                      },
+                    }))
+                  }
+                />
+              </div>
+              <div>
+                <label className={LABEL_CLASS}>Spotify URL</label>
+                <input
+                  type="url"
+                  className={INPUT_CLASS}
+                  value={content.profile.spotifyUrl}
+                  onChange={(e) =>
+                    updateContent((prev) => ({
+                      ...prev,
+                      profile: {
+                        ...prev.profile,
+                        spotifyUrl: e.target.value,
+                      },
+                    }))
+                  }
+                />
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* TAB 3: PROJECTS MANAGER */}
+        {activeTab === "projects" && (
+          <section className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div className="lg:col-span-4 space-y-3">
+              <div className="flex items-center justify-between">
+                <h2 className="text-lg font-bold">
+                  Projects ({content.projects.length})
+                </h2>
+                <button
+                  type="button"
+                  onClick={addProject}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 px-3.5 py-1.5 font-mono-code text-[11px] font-semibold uppercase tracking-wider"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Add</span>
+                </button>
+              </div>
+              <div className="space-y-2">
+                {content.projects.map((p) => (
+                  <div
+                    key={p.id}
+                    onClick={() => setSelectedProjectId(p.id)}
+                    className={`cursor-pointer rounded-2xl border p-4 transition-colors flex items-center justify-between gap-2 ${
+                      activeProject?.id === p.id
+                        ? "border-emerald-500 bg-emerald-500/10"
+                        : "border-zinc-200 dark:border-white/10 hover:bg-zinc-50 dark:hover:bg-white/[0.03]"
+                    }`}
+                  >
+                    <div className="min-w-0">
+                      <span className="font-mono-code text-[10px] text-zinc-500">
+                        {p.index} // {p.year}
+                      </span>
+                      <p className="font-semibold text-sm truncate">
+                        {p.title}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        deleteProject(p.id);
+                      }}
+                      aria-label={`Delete ${p.title}`}
+                      className="p-1.5 rounded-lg text-zinc-400 hover:text-rose-500 hover:bg-rose-500/10"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="lg:col-span-8">
+              {activeProject ? (
+                <div className="rounded-3xl border border-zinc-200 dark:border-white/10 bg-zinc-50/50 dark:bg-white/[0.02] p-6 space-y-4">
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-lg font-bold">
+                      Edit Project ({activeProject.index})
+                    </h3>
+                    <span className="font-mono-code text-xs text-zinc-500">
+                      slug: {activeProject.slug}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className={LABEL_CLASS}>Title</label>
+                      <input
+                        type="text"
+                        className={INPUT_CLASS}
+                        value={activeProject.title}
+                        onChange={(e) =>
+                          updateProject(activeProject.id, {
+                            title: e.target.value,
+                          })
+                        }
+                      />
+                    </div>
+                    <div>
+                      <label className={LABEL_CLASS}>Category</label>
+                      <input
+                        type="text"
+                        className={INPUT_CLASS}
+                        value={activeProject.category}
+                        onChange={(e) =>
+                          updateProject(activeProject.id, {
+                            category: e.target.value,
+                          })
+                        }
+                      />
+                    </div>
+                    <div>
+                      <label className={LABEL_CLASS}>Realm</label>
+                      <select
+                        className={INPUT_CLASS}
+                        value={activeProject.realm}
+                        onChange={(e) =>
+                          updateProject(activeProject.id, {
+                            realm: e.target.value as ProjectItem["realm"],
+                          })
+                        }
+                      >
+                        <option value="Artificial Intelligence">
+                          Artificial Intelligence
+                        </option>
+                        <option value="Software Architecture">
+                          Software Architecture
+                        </option>
+                        <option value="More">More</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className={LABEL_CLASS}>Year</label>
+                      <input
+                        type="text"
+                        className={INPUT_CLASS}
+                        value={activeProject.year}
+                        onChange={(e) =>
+                          updateProject(activeProject.id, {
+                            year: e.target.value,
+                          })
+                        }
+                      />
+                    </div>
+                    <div>
+                      <label className={LABEL_CLASS}>Status</label>
+                      <select
+                        className={INPUT_CLASS}
+                        value={activeProject.status}
+                        onChange={(e) =>
+                          updateProject(activeProject.id, {
+                            status: e.target.value as ProjectItem["status"],
+                          })
+                        }
+                      >
+                        <option value="done">done</option>
+                        <option value="ongoing">ongoing</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className={LABEL_CLASS}>Accent Color (Hex)</label>
+                      <input
+                        type="text"
+                        className={INPUT_CLASS}
+                        value={activeProject.accentColor}
+                        onChange={(e) =>
+                          updateProject(activeProject.id, {
+                            accentColor: e.target.value,
+                          })
+                        }
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <label className={LABEL_CLASS}>Short Description</label>
+                    <input
+                      type="text"
+                      className={INPUT_CLASS}
+                      value={activeProject.shortDescription}
+                      onChange={(e) =>
+                        updateProject(activeProject.id, {
+                          shortDescription: e.target.value,
+                        })
+                      }
+                    />
+                  </div>
+                  <div>
+                    <label className={LABEL_CLASS}>Description</label>
+                    <textarea
+                      rows={3}
+                      className={INPUT_CLASS}
+                      value={activeProject.description}
+                      onChange={(e) =>
+                        updateProject(activeProject.id, {
+                          description: e.target.value,
+                        })
+                      }
+                    />
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className={LABEL_CLASS}>
+                        Tech Stack (comma separated)
+                      </label>
+                      <input
+                        type="text"
+                        className={INPUT_CLASS}
+                        value={activeProject.techStack.join(", ")}
+                        onChange={(e) =>
+                          updateProject(activeProject.id, {
+                            techStack: e.target.value
+                              .split(",")
+                              .map((s) => s.trim())
+                              .filter(Boolean),
+                          })
+                        }
+                      />
+                    </div>
+                    <div>
+                      <label className={LABEL_CLASS}>GitHub URL</label>
+                      <input
+                        type="url"
+                        className={INPUT_CLASS}
+                        value={activeProject.githubUrl}
+                        onChange={(e) =>
+                          updateProject(activeProject.id, {
+                            githubUrl: e.target.value,
+                          })
+                        }
+                      />
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <p className="text-sm text-zinc-500">
+                  No projects yet. Click Add to create one.
+                </p>
+              )}
+            </div>
+          </section>
+        )}
+
+        {/* TAB 4: EXPERIENCE MANAGER */}
+        {activeTab === "experience" && (
+          <section className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div className="lg:col-span-4 space-y-3">
+              <div className="flex items-center justify-between">
+                <h2 className="text-lg font-bold">
+                  Experience ({content.experiences.length})
+                </h2>
+                <button
+                  type="button"
+                  onClick={addExperience}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 px-3.5 py-1.5 font-mono-code text-[11px] font-semibold uppercase tracking-wider"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Add</span>
+                </button>
+              </div>
+              <div className="space-y-2">
+                {content.experiences.map((exp) => (
+                  <div
+                    key={exp.id}
+                    onClick={() => setSelectedExpId(exp.id)}
+                    className={`cursor-pointer rounded-2xl border p-4 transition-colors flex items-center justify-between gap-2 ${
+                      activeExp?.id === exp.id
+                        ? "border-emerald-500 bg-emerald-500/10"
+                        : "border-zinc-200 dark:border-white/10 hover:bg-zinc-50 dark:hover:bg-white/[0.03]"
+                    }`}
+                  >
+                    <div className="min-w-0">
+                      <span className="font-mono-code text-[10px] text-zinc-500">
+                        {exp.category} • {exp.period}
+                      </span>
+                      <p className="font-semibold text-sm truncate">
+                        {exp.role}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        deleteExperience(exp.id);
+                      }}
+                      aria-label={`Delete ${exp.role}`}
+                      className="p-1.5 rounded-lg text-zinc-400 hover:text-rose-500 hover:bg-rose-500/10"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="lg:col-span-8">
+              {activeExp ? (
+                <div className="rounded-3xl border border-zinc-200 dark:border-white/10 bg-zinc-50/50 dark:bg-white/[0.02] p-6 space-y-4">
+                  <h3 className="text-lg font-bold">Edit Role</h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className={LABEL_CLASS}>Role</label>
+                      <input
+                        type="text"
+                        className={INPUT_CLASS}
+                        value={activeExp.role}
+                        onChange={(e) =>
+                          updateExperience(activeExp.id, {
+                            role: e.target.value,
+                          })
+                        }
+                      />
+                    </div>
+                    <div>
+                      <label className={LABEL_CLASS}>Organization</label>
+                      <input
+                        type="text"
+                        className={INPUT_CLASS}
+                        value={activeExp.organization}
+                        onChange={(e) =>
+                          updateExperience(activeExp.id, {
+                            organization: e.target.value,
+                          })
+                        }
+                      />
+                    </div>
+                    <div>
+                      <label className={LABEL_CLASS}>Period</label>
+                      <input
+                        type="text"
+                        className={INPUT_CLASS}
+                        value={activeExp.period}
+                        onChange={(e) =>
+                          updateExperience(activeExp.id, {
+                            period: e.target.value,
+                          })
+                        }
+                      />
+                    </div>
+                    <div>
+                      <label className={LABEL_CLASS}>Category</label>
+                      <select
+                        className={INPUT_CLASS}
+                        value={activeExp.category}
+                        onChange={(e) =>
+                          updateExperience(activeExp.id, {
+                            category: e.target.value as ExperienceItem["category"],
+                          })
+                        }
+                      >
+                        <option value="Journey">Journey</option>
+                        <option value="Experience">Experience</option>
+                        <option value="Education">Education</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div>
+                    <label className={LABEL_CLASS}>Description</label>
+                    <textarea
+                      rows={3}
+                      className={INPUT_CLASS}
+                      value={activeExp.description}
+                      onChange={(e) =>
+                        updateExperience(activeExp.id, {
+                          description: e.target.value,
+                        })
+                      }
+                    />
+                  </div>
+                  <div>
+                    <label className={LABEL_CLASS}>
+                      Tags (comma separated)
+                    </label>
+                    <input
+                      type="text"
+                      className={INPUT_CLASS}
+                      value={activeExp.tags.join(", ")}
+                      onChange={(e) =>
+                        updateExperience(activeExp.id, {
+                          tags: e.target.value
+                            .split(",")
+                            .map((s) => s.trim())
+                            .filter(Boolean),
+                        })
+                      }
+                    />
+                  </div>
+                </div>
+              ) : (
+                <p className="text-sm text-zinc-500">
+                  No experience entries yet.
+                </p>
+              )}
+            </div>
+          </section>
+        )}
+
+        {/* TAB 5: CERTIFICATES & AWARDS MANAGER */}
+        {activeTab === "certificates" && (
+          <section className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div className="lg:col-span-4 space-y-3">
+              <div className="flex items-center justify-between">
+                <h2 className="text-lg font-bold">
+                  Certificates ({content.certificates.length})
+                </h2>
+                <button
+                  type="button"
+                  onClick={addCertificate}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 px-3.5 py-1.5 font-mono-code text-[11px] font-semibold uppercase tracking-wider"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Add</span>
+                </button>
+              </div>
+              <div className="space-y-2">
+                {content.certificates.map((cert) => (
+                  <div
+                    key={cert.id}
+                    onClick={() => setSelectedCertId(cert.id)}
+                    className={`cursor-pointer rounded-2xl border p-4 transition-colors flex items-center justify-between gap-2 ${
+                      activeCert?.id === cert.id
+                        ? "border-emerald-500 bg-emerald-500/10"
+                        : "border-zinc-200 dark:border-white/10 hover:bg-zinc-50 dark:hover:bg-white/[0.03]"
+                    }`}
+                  >
+                    <div className="min-w-0">
+                      <span className="font-mono-code text-[10px] text-zinc-500">
+                        {cert.type} • {cert.date}
+                      </span>
+                      <p className="font-semibold text-sm truncate">
+                        {cert.title}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        deleteCertificate(cert.id);
+                      }}
+                      aria-label={`Delete ${cert.title}`}
+                      className="p-1.5 rounded-lg text-zinc-400 hover:text-rose-500 hover:bg-rose-500/10"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="lg:col-span-8">
+              {activeCert ? (
+                <div className="rounded-3xl border border-zinc-200 dark:border-white/10 bg-zinc-50/50 dark:bg-white/[0.02] p-6 space-y-4">
+                  <h3 className="text-lg font-bold">
+                    Edit Certification / Award
+                  </h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className={LABEL_CLASS}>Title</label>
+                      <input
+                        type="text"
+                        className={INPUT_CLASS}
+                        value={activeCert.title}
+                        onChange={(e) =>
+                          updateCertificate(activeCert.id, {
+                            title: e.target.value,
+                          })
+                        }
+                      />
+                    </div>
+                    <div>
+                      <label className={LABEL_CLASS}>Issuer</label>
+                      <input
+                        type="text"
+                        className={INPUT_CLASS}
+                        value={activeCert.issuer}
+                        onChange={(e) =>
+                          updateCertificate(activeCert.id, {
+                            issuer: e.target.value,
+                          })
+                        }
+                      />
+                    </div>
+                    <div>
+                      <label className={LABEL_CLASS}>Date</label>
+                      <input
+                        type="text"
+                        className={INPUT_CLASS}
+                        value={activeCert.date}
+                        onChange={(e) =>
+                          updateCertificate(activeCert.id, {
+                            date: e.target.value,
+                          })
+                        }
+                      />
+                    </div>
+                    <div>
+                      <label className={LABEL_CLASS}>Type</label>
+                      <select
+                        className={INPUT_CLASS}
+                        value={activeCert.type}
+                        onChange={(e) =>
+                          updateCertificate(activeCert.id, {
+                            type: e.target.value as CertificateItem["type"],
+                          })
+                        }
+                      >
+                        <option value="certification">certification</option>
+                        <option value="award">award</option>
+                        <option value="competition">competition</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className={LABEL_CLASS}>Credential ID</label>
+                      <input
+                        type="text"
+                        className={INPUT_CLASS}
+                        value={activeCert.credentialId}
+                        onChange={(e) =>
+                          updateCertificate(activeCert.id, {
+                            credentialId: e.target.value,
+                          })
+                        }
+                      />
+                    </div>
+                    <div>
+                      <label className={LABEL_CLASS}>Accent Color (Hex)</label>
+                      <input
+                        type="text"
+                        className={INPUT_CLASS}
+                        value={activeCert.accent}
+                        onChange={(e) =>
+                          updateCertificate(activeCert.id, {
+                            accent: e.target.value,
+                          })
+                        }
+                      />
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <p className="text-sm text-zinc-500">
+                  No certifications yet.
+                </p>
+              )}
+            </div>
+          </section>
+        )}
+
+        {/* TAB 6: BLOG POSTS MANAGER */}
+        {activeTab === "blog" && (
+          <section className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div className="lg:col-span-4 space-y-3">
+              <div className="flex items-center justify-between">
+                <h2 className="text-lg font-bold">
+                  Blog Posts ({content.blogPosts.length})
+                </h2>
+                <button
+                  type="button"
+                  onClick={addBlog}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 px-3.5 py-1.5 font-mono-code text-[11px] font-semibold uppercase tracking-wider"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Add</span>
+                </button>
+              </div>
+              <div className="space-y-2">
+                {content.blogPosts.map((post) => (
+                  <div
+                    key={post.slug}
+                    onClick={() => setSelectedBlogSlug(post.slug)}
+                    className={`cursor-pointer rounded-2xl border p-4 transition-colors flex items-center justify-between gap-2 ${
+                      activeBlog?.slug === post.slug
+                        ? "border-emerald-500 bg-emerald-500/10"
+                        : "border-zinc-200 dark:border-white/10 hover:bg-zinc-50 dark:hover:bg-white/[0.03]"
+                    }`}
+                  >
+                    <div className="min-w-0">
+                      <span className="font-mono-code text-[10px] text-zinc-500">
+                        {post.category} • {post.date}
+                      </span>
+                      <p className="font-semibold text-sm truncate">
+                        {post.title}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        deleteBlog(post.slug);
+                      }}
+                      aria-label={`Delete ${post.title}`}
+                      className="p-1.5 rounded-lg text-zinc-400 hover:text-rose-500 hover:bg-rose-500/10"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="lg:col-span-8">
+              {activeBlog ? (
+                <div className="rounded-3xl border border-zinc-200 dark:border-white/10 bg-zinc-50/50 dark:bg-white/[0.02] p-6 space-y-4">
+                  <h3 className="text-lg font-bold">Edit Article</h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className={LABEL_CLASS}>Title</label>
+                      <input
+                        type="text"
+                        className={INPUT_CLASS}
+                        value={activeBlog.title}
+                        onChange={(e) =>
+                          updateBlog(activeBlog.slug, {
+                            title: e.target.value,
+                          })
+                        }
+                      />
+                    </div>
+                    <div>
+                      <label className={LABEL_CLASS}>Category</label>
+                      <select
+                        className={INPUT_CLASS}
+                        value={activeBlog.category}
+                        onChange={(e) =>
+                          updateBlog(activeBlog.slug, {
+                            category: e.target.value as BlogPost["category"],
+                          })
+                        }
+                      >
+                        <option value="Applied AI">Applied AI</option>
+                        <option value="Software Dev">Software Dev</option>
+                        <option value="About Me">About Me</option>
+                        <option value="More">More</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className={LABEL_CLASS}>Date</label>
+                      <input
+                        type="text"
+                        className={INPUT_CLASS}
+                        value={activeBlog.date}
+                        onChange={(e) =>
+                          updateBlog(activeBlog.slug, { date: e.target.value })
+                        }
+                      />
+                    </div>
+                    <div>
+                      <label className={LABEL_CLASS}>Read Time</label>
+                      <input
+                        type="text"
+                        className={INPUT_CLASS}
+                        value={activeBlog.readTime}
+                        onChange={(e) =>
+                          updateBlog(activeBlog.slug, {
+                            readTime: e.target.value,
+                          })
+                        }
+                      />
+                    </div>
+                    <div>
+                      <label className={LABEL_CLASS}>Card Theme</label>
+                      <select
+                        className={INPUT_CLASS}
+                        value={activeBlog.cardTheme}
+                        onChange={(e) =>
+                          updateBlog(activeBlog.slug, {
+                            cardTheme: e.target.value as BlogPost["cardTheme"],
+                          })
+                        }
+                      >
+                        <option value="crimson">crimson</option>
+                        <option value="yellow">yellow</option>
+                        <option value="teal">teal</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className={LABEL_CLASS}>Quote</label>
+                      <input
+                        type="text"
+                        className={INPUT_CLASS}
+                        value={activeBlog.quote}
+                        onChange={(e) =>
+                          updateBlog(activeBlog.slug, { quote: e.target.value })
+                        }
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <label className={LABEL_CLASS}>Subtitle</label>
+                    <textarea
+                      rows={2}
+                      className={INPUT_CLASS}
+                      value={activeBlog.subtitle}
+                      onChange={(e) =>
+                        updateBlog(activeBlog.slug, {
+                          subtitle: e.target.value,
+                        })
+                      }
+                    />
+                  </div>
+                </div>
+              ) : (
+                <p className="text-sm text-zinc-500">No blog posts yet.</p>
+              )}
+            </div>
+          </section>
+        )}
+
+        {/* TAB 7: GALLERY MANAGER */}
+        {activeTab === "gallery" && (
+          <section className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div className="lg:col-span-4 space-y-3">
+              <div className="flex items-center justify-between">
+                <h2 className="text-lg font-bold">
+                  Gallery ({content.galleryItems.length})
+                </h2>
+                <button
+                  type="button"
+                  onClick={addGalleryItem}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 px-3.5 py-1.5 font-mono-code text-[11px] font-semibold uppercase tracking-wider"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Add</span>
+                </button>
+              </div>
+              <div className="space-y-2">
+                {content.galleryItems.map((item) => (
+                  <div
+                    key={item.id}
+                    onClick={() => setSelectedGalleryId(item.id)}
+                    className={`cursor-pointer rounded-2xl border p-4 transition-colors flex items-center justify-between gap-2 ${
+                      activeGallery?.id === item.id
+                        ? "border-emerald-500 bg-emerald-500/10"
+                        : "border-zinc-200 dark:border-white/10 hover:bg-zinc-50 dark:hover:bg-white/[0.03]"
+                    }`}
+                  >
+                    <div className="min-w-0">
+                      <span className="font-mono-code text-[10px] text-zinc-500">
+                        {item.tag} • {item.year}
+                      </span>
+                      <p className="font-semibold text-sm truncate">
+                        {item.title}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        deleteGalleryItem(item.id);
+                      }}
+                      aria-label={`Delete ${item.title}`}
+                      className="p-1.5 rounded-lg text-zinc-400 hover:text-rose-500 hover:bg-rose-500/10"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="lg:col-span-8">
+              {activeGallery ? (
+                <div className="rounded-3xl border border-zinc-200 dark:border-white/10 bg-zinc-50/50 dark:bg-white/[0.02] p-6 space-y-4">
+                  <h3 className="text-lg font-bold">Edit Gallery Item</h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className={LABEL_CLASS}>Title</label>
+                      <input
+                        type="text"
+                        className={INPUT_CLASS}
+                        value={activeGallery.title}
+                        onChange={(e) =>
+                          updateGalleryItem(activeGallery.id, {
+                            title: e.target.value,
+                          })
+                        }
+                      />
+                    </div>
+                    <div>
+                      <label className={LABEL_CLASS}>Tag</label>
+                      <input
+                        type="text"
+                        className={INPUT_CLASS}
+                        value={activeGallery.tag}
+                        onChange={(e) =>
+                          updateGalleryItem(activeGallery.id, {
+                            tag: e.target.value,
+                          })
+                        }
+                      />
+                    </div>
+                    <div>
+                      <label className={LABEL_CLASS}>Type</label>
+                      <select
+                        className={INPUT_CLASS}
+                        value={activeGallery.type}
+                        onChange={(e) =>
+                          updateGalleryItem(activeGallery.id, {
+                            type: e.target.value as GalleryItem["type"],
+                          })
+                        }
+                      >
+                        <option value="photo">photo</option>
+                        <option value="video">video</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className={LABEL_CLASS}>Year</label>
+                      <input
+                        type="text"
+                        className={INPUT_CLASS}
+                        value={activeGallery.year}
+                        onChange={(e) =>
+                          updateGalleryItem(activeGallery.id, {
+                            year: e.target.value,
+                          })
+                        }
+                      />
+                    </div>
+                    <div>
+                      <label className={LABEL_CLASS}>Aspect Ratio Class</label>
+                      <input
+                        type="text"
+                        className={INPUT_CLASS}
+                        value={activeGallery.aspect}
+                        onChange={(e) =>
+                          updateGalleryItem(activeGallery.id, {
+                            aspect: e.target.value,
+                          })
+                        }
+                      />
+                    </div>
+                    <div>
+                      <label className={LABEL_CLASS}>Gradient Class</label>
+                      <input
+                        type="text"
+                        className={INPUT_CLASS}
+                        value={activeGallery.gradient}
+                        onChange={(e) =>
+                          updateGalleryItem(activeGallery.id, {
+                            gradient: e.target.value,
+                          })
+                        }
+                      />
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <p className="text-sm text-zinc-500">
+                  No gallery items yet.
+                </p>
+              )}
+            </div>
+          </section>
+        )}
+      </main>
+    </div>
+  );
+}

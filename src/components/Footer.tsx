@@ -21,13 +21,17 @@ import { useContent } from "@/context/ContentContext";
 const DRAWER_MARQUEE =
   "BACKEND ARCHITECTURE • UI/UX DESIGN • CREATIVE CODING • SYSTEM OPTIMIZATION • OPEN TO OPPORTUNITIES • FRONTEND DEVELOPMENT";
 
-const ABOUT_SUBPAGES = [
-  { label: "Projects", href: "/projects" },
-  { label: "Experience", href: "/experience" },
+const ABOUT_SUBPAGES: {
+  label: string;
+  href: string;
+  visibilityKey?: "featuredProjects" | "journey" | "certifications" | "latestStories" | "gallery";
+}[] = [
+  { label: "Projects", href: "/projects", visibilityKey: "featuredProjects" },
+  { label: "Experience", href: "/experience", visibilityKey: "journey" },
   { label: "Skills", href: "/skills" },
-  { label: "Achievements", href: "/achievements" },
-  { label: "Blog", href: "/blog" },
-  { label: "Gallery", href: "/gallery" },
+  { label: "Achievements", href: "/achievements", visibilityKey: "certifications" },
+  { label: "Blog", href: "/blog", visibilityKey: "latestStories" },
+  { label: "Gallery", href: "/gallery", visibilityKey: "gallery" },
 ];
 
 export default function Footer() {
@@ -63,14 +67,14 @@ export default function Footer() {
       try {
         const now = new Date();
         const formatted = new Intl.DateTimeFormat("en-US", {
-          timeZone: "Asia/Jakarta",
+          timeZone: "Asia/Kolkata",
           hour: "numeric",
           minute: "2-digit",
           hour12: true,
         }).format(now);
-        setJakartaTime(`${formatted} UTC+7`);
+        setJakartaTime(`${formatted} IST`);
       } catch {
-        setJakartaTime("UTC+7");
+        setJakartaTime("IST (UTC+5:30)");
       }
     };
 
@@ -283,7 +287,11 @@ export default function Footer() {
                           exit={{ height: 0, opacity: 0 }}
                           className="overflow-hidden pl-3 pt-2 space-y-2 text-sm font-normal text-zinc-400"
                         >
-                          {ABOUT_SUBPAGES.map((sub) => (
+                          {ABOUT_SUBPAGES.filter(
+                            (sub) =>
+                              !sub.visibilityKey ||
+                              content.sectionVisibility[sub.visibilityKey]
+                          ).map((sub) => (
                             <li key={sub.href}>
                               <Link
                                 href={sub.href}
@@ -361,12 +369,12 @@ export default function Footer() {
                   {jakartaTime}
                 </p>
                 <a
-                  href="https://maps.google.com/?q=Jakarta,Indonesia"
+                  href={`https://maps.google.com/?q=${encodeURIComponent(profile.location)}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-block text-sm text-zinc-400 hover:text-white underline underline-offset-4"
                 >
-                  Jakarta, Indonesia
+                  {profile.location}
                 </a>
               </div>
 

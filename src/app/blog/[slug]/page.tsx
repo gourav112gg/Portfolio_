@@ -15,8 +15,10 @@ import {
 } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import SectionDisabledNotice from "@/components/SectionDisabledNotice";
 import { BLOG_POSTS, BlogPost } from "@/data/portfolio";
 import { useApp } from "@/context/AppContext";
+import { useContent } from "@/context/ContentContext";
 
 const BANNER_THEMES: Record<
   BlogPost["cardTheme"],
@@ -53,8 +55,18 @@ export default function BlogDetailPage() {
   const params = useParams<{ slug: string }>();
   const { t } = useApp();
   const [copied, setCopied] = useState(false);
+  const { content } = useContent();
 
-  const post = BLOG_POSTS.find((item) => item.slug === params?.slug);
+  if (!content.sectionVisibility.latestStories) {
+    return (
+      <SectionDisabledNotice
+        title="Blog Section Paused"
+        description="The blog and stories section is currently turned off in the Admin Panel."
+      />
+    );
+  }
+
+  const post = content.blogPosts.find((item) => item.slug === params?.slug);
 
   const handleCopyLink = async () => {
     try {

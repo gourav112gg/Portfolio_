@@ -119,13 +119,31 @@ function OctocatIcon({ className = "w-4 h-4" }: { className?: string }) {
   );
 }
 
-const FLOATING_ROLE_PILLS = [
-  { label: "AI ENGINEER", pos: "top-12 left-8 sm:left-20 -rotate-6" },
-  { label: "SOFTWARE ENGINEER", pos: "top-16 right-8 sm:right-20 rotate-3" },
-  { label: "DATA SCIENTIST", pos: "bottom-24 left-6 sm:left-24 rotate-6" },
-  { label: "ML ENGINEER", pos: "bottom-16 right-10 sm:right-24 -rotate-3" },
-  { label: "FULL STACK", pos: "top-1/2 left-4 sm:left-10 -translate-y-1/2 -rotate-12" },
-  { label: "DATA ENGINEER", pos: "top-1/2 right-4 sm:right-10 -translate-y-1/2 rotate-12" },
+const EMERGING_ROLES = [
+  {
+    title: "AI Engineer",
+    subtitle: "Architect intelligent systems",
+    accent: "bg-sky-500/20 text-sky-400 border-sky-400/30",
+    Icon: Sparkles,
+  },
+  {
+    title: "Data Engineer",
+    subtitle: "Building scalable pipelines",
+    accent: "bg-emerald-500/20 text-emerald-400 border-emerald-400/30",
+    Icon: Database,
+  },
+  {
+    title: "Software Engineer",
+    subtitle: "Crafting robust applications",
+    accent: "bg-violet-500/20 text-violet-400 border-violet-400/30",
+    Icon: Code2,
+  },
+  {
+    title: "ML Engineer",
+    subtitle: "Deploying production models",
+    accent: "bg-amber-500/20 text-amber-400 border-amber-400/30",
+    Icon: Layers,
+  },
 ];
 
 export interface TelemetrySectionProps {
@@ -148,6 +166,14 @@ export default function TelemetrySection({
   const [kaggleTab, setKaggleTab] = useState<KaggleTab>("inventory");
   const [gameMode, setGameMode] = useState(false);
   const [gameTick, setGameTick] = useState(0);
+  const [emergingIdx, setEmergingIdx] = useState(0);
+
+  useEffect(() => {
+    const id = setInterval(() => {
+      setEmergingIdx((prev) => (prev + 1) % EMERGING_ROLES.length);
+    }, 2800);
+    return () => clearInterval(id);
+  }, []);
 
   const stackRef = useRef<HTMLDivElement>(null);
   const wakaRef = useRef<HTMLDivElement | null>(null);
@@ -470,75 +496,156 @@ export default function TelemetrySection({
         <div ref={stackRef} className="h-0 overflow-hidden" aria-hidden="true" />
       )}
 
-      {/* BLOCK 4: ARCHITECTING DIGITAL REALITY + 3D OPEN BOX + FLOATING ROLE PILLS */}
+      {/* BLOCK 4: ARCHITECTING DIGITAL REALITY + 3-LAYER DEPTH-SANDWICHED FROSTED BOX */}
       {showArchitectingBox && (
-      <div className="relative min-h-[110vh] flex flex-col items-center justify-center overflow-hidden px-6 py-24">
-        {/* Scattered Floating Role Pills */}
-        {FLOATING_ROLE_PILLS.map((pill, i) => (
-          <motion.span
-            key={pill.label}
-            animate={{ y: [0, i % 2 === 0 ? -10 : 10, 0] }}
-            transition={{ duration: 4 + i * 0.5, repeat: Infinity, ease: "easeInOut" }}
-            className={`hidden md:inline-flex absolute ${pill.pos} rounded-full border border-zinc-300 dark:border-white/20 bg-white/80 dark:bg-white/5 backdrop-blur-md px-4 py-1.5 font-mono-code text-[11px] tracking-[0.2em] text-zinc-700 dark:text-zinc-300 shadow-lg`}
+        <div className="relative min-h-[110vh] flex flex-col items-center justify-center overflow-hidden px-6 py-20 md:py-36 gap-8 md:gap-12">
+          {/* Heading ABOVE the Box (mix-blend-difference) */}
+          <motion.div
+            initial={{ opacity: 0, y: 32, scale: 0.96 }}
+            whileInView={{ opacity: 1, y: 0, scale: 1 }}
+            viewport={{ once: true, amount: 0.35 }}
+            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+            className="relative z-10 mix-blend-difference text-center select-none pointer-events-none"
           >
-            {pill.label}
-          </motion.span>
-        ))}
+            <h4 className="text-4xl md:text-6xl lg:text-[7rem] font-black tracking-[-0.05em] leading-[0.9] uppercase text-white">
+              ARCHITECTING
+              <span className="block italic font-editorial font-light lowercase tracking-normal mt-1">
+                digital reality
+              </span>
+            </h4>
+          </motion.div>
 
-        {/* Interactive 3D Open Cardboard Box SVG */}
-        <motion.div
-          whileHover={{ scale: 1.03, rotateX: 4, rotateY: -4 }}
-          transition={{ type: "spring", stiffness: 200, damping: 20 }}
-          className="relative z-0 w-full max-w-[620px] rounded-3xl border border-zinc-200 dark:border-white/10 bg-zinc-100/50 dark:bg-white/[0.02] backdrop-blur-md p-6 sm:p-10 shadow-2xl"
-        >
-          <svg
-            viewBox="0 0 655 352"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-            className="w-full h-auto text-zinc-800 dark:text-zinc-200"
-            aria-label="3D Open Box Architecture Illustration"
-          >
-            {/* Back Flap */}
-            <path
-              d="M170 95L327.5 35L485 95L327.5 155L170 95Z"
-              className="fill-zinc-300/60 dark:fill-white/10 stroke-current"
-              strokeWidth="2"
-            />
-            {/* Left Open Flap */}
-            <path
-              d="M170 95L95 140L252.5 200L327.5 155L170 95Z"
-              className="fill-zinc-200/70 dark:fill-white/[0.06] stroke-current"
-              strokeWidth="2"
-            />
-            {/* Right Open Flap */}
-            <path
-              d="M485 95L560 140L402.5 200L327.5 155L485 95Z"
-              className="fill-zinc-200/70 dark:fill-white/[0.06] stroke-current"
-              strokeWidth="2"
-            />
-            {/* Box Left Wall */}
-            <path
-              d="M170 95V255L327.5 318V155L170 95Z"
-              className="fill-zinc-300/40 dark:fill-white/[0.04] stroke-current"
-              strokeWidth="2"
-            />
-            {/* Box Right Wall */}
-            <path
-              d="M485 95V255L327.5 318V155L485 95Z"
-              className="fill-zinc-400/30 dark:fill-white/[0.08] stroke-current"
-              strokeWidth="2"
-            />
-          </svg>
-        </motion.div>
+          {/* 3-Layer Depth-Sandwiched Open Box */}
+          <div className="relative w-full max-w-[655px] aspect-[655/352] flex items-center justify-center">
+            {/* Layer 0: Back Flaps & Interior Back Face */}
+            <svg
+              viewBox="0 0 655 352"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              className="absolute inset-0 w-full h-full z-0 pointer-events-none"
+              aria-hidden="true"
+            >
+              <defs>
+                <linearGradient id="boxBackGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="rgba(255,255,255,0.22)" />
+                  <stop offset="100%" stopColor="rgba(255,255,255,0.04)" />
+                </linearGradient>
+                <linearGradient id="boxInterior" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stopColor="rgba(161,161,170,0.28)" />
+                  <stop offset="100%" stopColor="rgba(24,24,27,0.45)" />
+                </linearGradient>
+              </defs>
+              {/* Back open flap */}
+              <path
+                d="M155 110L327.5 34L500 110L327.5 182L155 110Z"
+                fill="url(#boxBackGrad)"
+                stroke="rgba(255,255,255,0.25)"
+                strokeWidth="1.2"
+              />
+              {/* Left open wing flap */}
+              <path
+                d="M155 110L68 154L240 226L327.5 182L155 110Z"
+                fill="rgba(255,255,255,0.10)"
+                stroke="rgba(255,255,255,0.2)"
+                strokeWidth="1.2"
+              />
+              {/* Right open wing flap */}
+              <path
+                d="M500 110L587 154L415 226L327.5 182L500 110Z"
+                fill="rgba(255,255,255,0.10)"
+                stroke="rgba(255,255,255,0.2)"
+                strokeWidth="1.2"
+              />
+              {/* Interior cavity */}
+              <path
+                d="M155 110V264L327.5 332V182L155 110Z"
+                fill="url(#boxInterior)"
+              />
+              <path
+                d="M500 110V264L327.5 332V182L500 110Z"
+                fill="rgba(24,24,27,0.6)"
+              />
+            </svg>
 
-        {/* Mix-Blend-Difference Heading Overlapping Center */}
-        <h2 className="relative z-10 -mt-20 sm:-mt-28 text-center text-4xl sm:text-6xl md:text-7xl lg:text-8xl tracking-tight text-white mix-blend-difference leading-[1.02] pointer-events-none select-none">
-          <span className="font-black uppercase block">ARCHITECTING</span>
-          <span className="font-editorial italic font-normal block">
-            digital reality.
-          </span>
-        </h2>
-      </div>
+            {/* Layer 1: Emerging Cycling Role Pill (rises out of box opening) */}
+            <div className="absolute inset-0 z-10 flex items-center justify-center pointer-events-none">
+              <AnimatePresence mode="wait">
+                {(() => {
+                  const role = EMERGING_ROLES[emergingIdx];
+                  const Icon = role.Icon;
+                  return (
+                    <motion.div
+                      key={role.title}
+                      initial={{ y: 88, scale: 0.92, opacity: 0 }}
+                      animate={{ y: -22, scale: 1.12, opacity: 1 }}
+                      exit={{ y: -88, scale: 0.94, opacity: 0 }}
+                      transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
+                      className="w-[260px] rounded-full p-2.5 bg-white/95 dark:bg-zinc-900/95 border border-zinc-200 dark:border-white/20 shadow-[0_20px_50px_rgba(0,0,0,0.45)] flex items-center gap-3 backdrop-blur-xl"
+                    >
+                      <span
+                        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border ${role.accent}`}
+                      >
+                        <Icon className="w-4 h-4" />
+                      </span>
+                      <div className="min-w-0">
+                        <p className="text-sm font-bold text-zinc-950 dark:text-white leading-tight truncate">
+                          {role.title}
+                        </p>
+                        <p className="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
+                          {role.subtitle}
+                        </p>
+                      </div>
+                    </motion.div>
+                  );
+                })()}
+              </AnimatePresence>
+            </div>
+
+            {/* Layer 2: Frosted Translucent Front Box Body (overlaps pill bottom) */}
+            <svg
+              viewBox="0 0 655 352"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              className="absolute inset-0 w-full h-full z-20 pointer-events-none"
+              aria-label="3D Open Frosted Box"
+            >
+              <defs>
+                <linearGradient id="frontGlassLeft" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="rgba(255,255,255,0.38)" />
+                  <stop offset="100%" stopColor="rgba(255,255,255,0.08)" />
+                </linearGradient>
+                <linearGradient id="frontGlassRight" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="rgba(255,255,255,0.28)" />
+                  <stop offset="100%" stopColor="rgba(255,255,255,0.05)" />
+                </linearGradient>
+              </defs>
+              {/* Front Left Wall (frosted translucent) */}
+              <path
+                d="M155 182L327.5 250V336L155 268V182Z"
+                fill="url(#frontGlassLeft)"
+                fillOpacity="0.65"
+                stroke="rgba(255,255,255,0.32)"
+                strokeWidth="1.2"
+                style={{ backdropFilter: "blur(24px)" }}
+              />
+              {/* Front Right Wall (frosted translucent) */}
+              <path
+                d="M500 182L327.5 250V336L500 268V182Z"
+                fill="url(#frontGlassRight)"
+                fillOpacity="0.65"
+                stroke="rgba(255,255,255,0.28)"
+                strokeWidth="1.2"
+                style={{ backdropFilter: "blur(24px)" }}
+              />
+              {/* Folded Front Lip Highlights */}
+              <path
+                d="M155 182L327.5 250L500 182"
+                stroke="rgba(255,255,255,0.55)"
+                strokeWidth="1.5"
+              />
+            </svg>
+          </div>
+        </div>
       )}
 
       {/* Full-Screen GitHub Ecosystem Modal */}

@@ -36,7 +36,7 @@ const alexBrush = Alex_Brush({
 });
 
 export const metadata: Metadata = {
-  title: "Arfazrll | AI & Software Engineer",
+  title: "Gourav Garg | AI & Software Engineer",
   description:
     "A passionate developer building digital experiences that inspire. Explore my projects, skills, and professional journey.",
   keywords: [
@@ -48,7 +48,7 @@ export const metadata: Metadata = {
     "nextjs",
   ],
   openGraph: {
-    title: "Arfazrll | AI & Software Engineer",
+    title: "Gourav Garg | AI & Software Engineer",
     description:
       "A passionate developer building digital experiences that inspire.",
     siteName: "Portfolio",
@@ -57,7 +57,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Arfazrll | AI & Software Engineer",
+    title: "Gourav Garg | AI & Software Engineer",
     description:
       "A passionate developer building digital experiences that inspire.",
   },

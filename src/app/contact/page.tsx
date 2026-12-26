@@ -12,6 +12,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { SOCIAL_LINKS } from "@/data/portfolio";
 import { useApp } from "@/context/AppContext";
+import { useContent } from "@/context/ContentContext";
 
 interface SocialMarqueeItem {
   platform: string;
@@ -85,6 +86,42 @@ const FAQ_ITEMS = [
 
 export default function ContactPage() {
   const { t } = useApp();
+  const { content } = useContent();
+  const { profile } = content;
+  const socialRow1: SocialMarqueeItem[] = [
+    {
+      platform: "LinkedIn",
+      handle: `@${profile.name}`,
+      href: profile.linkedinUrl,
+    },
+    {
+      platform: "GitHub",
+      handle: `@${profile.githubUrl.replace(/^https?:\/\/(www\.)?github\.com\//, "").replace(/\/$/, "") || "github"}`,
+      href: profile.githubUrl,
+    },
+    {
+      platform: "Instagram",
+      handle: `@${profile.instagramUrl.replace(/^https?:\/\/(www\.)?instagram\.com\//, "").replace(/\/$/, "") || "instagram"}`,
+      href: profile.instagramUrl,
+    },
+  ];
+  const socialRow2: SocialMarqueeItem[] = [
+    {
+      platform: "X / Twitter",
+      handle: `@${profile.xUrl.replace(/^https?:\/\/(www\.)?(x|twitter)\.com\//, "").replace(/\/$/, "") || "ntgourav"}`,
+      href: profile.xUrl,
+    },
+    {
+      platform: "Discord",
+      handle: profile.discordHandle || "510432",
+      href: "https://discord.com/users/",
+    },
+    {
+      platform: "Spotify",
+      handle: `@${profile.name}`,
+      href: profile.spotifyUrl,
+    },
+  ];
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [subject, setSubject] = useState("");
@@ -157,10 +194,10 @@ export default function ContactPage() {
             <div className="overflow-hidden">
               <div className="animate-marquee-left hover:[animation-play-state:paused]">
                 {[
-                  ...SOCIAL_ROW_1,
-                  ...SOCIAL_ROW_1,
-                  ...SOCIAL_ROW_1,
-                  ...SOCIAL_ROW_1,
+                  ...socialRow1,
+                  ...socialRow1,
+                  ...socialRow1,
+                  ...socialRow1,
                 ].map((item, idx) => (
                   <a
                     key={`r1-${idx}`}
@@ -187,10 +224,10 @@ export default function ContactPage() {
             <div className="overflow-hidden">
               <div className="animate-marquee-right hover:[animation-play-state:paused]">
                 {[
-                  ...SOCIAL_ROW_2,
-                  ...SOCIAL_ROW_2,
-                  ...SOCIAL_ROW_2,
-                  ...SOCIAL_ROW_2,
+                  ...socialRow2,
+                  ...socialRow2,
+                  ...socialRow2,
+                  ...socialRow2,
                 ].map((item, idx) => (
                   <a
                     key={`r2-${idx}`}

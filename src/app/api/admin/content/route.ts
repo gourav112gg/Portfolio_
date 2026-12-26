@@ -6,6 +6,7 @@ import {
   PortfolioContent,
   mergePortfolioContent,
 } from "@/lib/cms-types";
+import { isAdminAuthenticated } from "@/lib/admin-auth";
 
 const STORE_PATH = path.join(process.cwd(), "src", "data", "cms-store.json");
 
@@ -58,36 +59,38 @@ export async function GET() {
 }
 
 export async function PUT(request: NextRequest) {
+  if (!isAdminAuthenticated(request)) {
+    return NextResponse.json({ ok: false, error: "Unauthorized" }, { status: 401 });
+  }
   try {
     const body = (await request.json()) as Partial<PortfolioContent>;
     return await writeStore(body);
   } catch {
-    return NextResponse.json(
-      { ok: false, error: "Invalid JSON payload" },
-      { status: 400 }
-    );
+    return NextResponse.json({ ok: false, error: "Invalid JSON payload" }, { status: 400 });
   }
 }
 
 export async function POST(request: NextRequest) {
+  if (!isAdminAuthenticated(request)) {
+    return NextResponse.json({ ok: false, error: "Unauthorized" }, { status: 401 });
+  }
   try {
     const body = (await request.json()) as Partial<PortfolioContent>;
     return await writeStore(body);
   } catch {
-    return NextResponse.json(
-      { ok: false, error: "Invalid JSON payload" },
-      { status: 400 }
-    );
+    return NextResponse.json({ ok: false, error: "Invalid JSON payload" }, { status: 400 });
   }
 }
 
-export async function DELETE() {
+export async function DELETE(request: NextRequest) {
+  if (!isAdminAuthenticated(request)) {
+    return NextResponse.json({ ok: false, error: "Unauthorized" }, { status: 401 });
+  }
   try {
     await fs.unlink(STORE_PATH);
   } catch {
-    // File may not exist or filesystem is read-only; ignore gracefully
+    // Store may not exist yet
   }
-
   return NextResponse.json({
     ok: true,
     content: DEFAULT_PORTFOLIO_CONTENT,
