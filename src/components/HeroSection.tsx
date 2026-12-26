@@ -14,7 +14,7 @@ export default function HeroSection() {
   const [botHovered, setBotHovered] = useState(false);
 
   return (
-    <section className="min-h-screen relative flex flex-col justify-center bg-white dark:bg-black overflow-hidden pt-28 pb-12">
+    <section className="min-h-screen relative flex flex-col justify-center bg-white dark:bg-black overflow-hidden pt-40 pb-20">
       {/* Dot Grid Background */}
       <div
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle,_#444_0.5px,_transparent_0.5px)] [background-size:24px_24px] opacity-20"
@@ -117,7 +117,7 @@ export default function HeroSection() {
           transition={{ duration: 0.65, delay: 0.1 }}
           className="flex flex-col md:flex-row gap-4 md:gap-8 items-start md:items-center relative"
         >
-          <p className="text-xs leading-relaxed tracking-[0.2em] font-medium uppercase md:text-right md:max-w-[235px] text-zinc-500 dark:text-[hsl(0,0%,65%)]">
+          <p className="text-xs leading-relaxed tracking-[0.2em] font-medium uppercase md:text-right md:max-w-[220px] text-zinc-500 dark:text-[hsl(0,0%,65%)]">
             {t(
               profile.bioLeft,
               "HALO, SAYA GOURAV GARG. SAYA MEMBANGUN SISTEM SKALABEL BERBASIS KECERDASAN."
@@ -135,9 +135,9 @@ export default function HeroSection() {
               aria-label="GitHub"
               animate={{ y: [0, -6, 0] }}
               transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-              className="hidden md:flex absolute -top-7 -right-3 z-30 pointer-events-auto cursor-pointer text-zinc-500 dark:text-white/60 hover:text-black dark:hover:text-white transition-colors"
+              className="hidden md:flex absolute -top-4 right-2 z-30 pointer-events-auto cursor-pointer text-zinc-500 dark:text-white/60 hover:text-black dark:hover:text-white transition-colors"
             >
-              <Github width={30} height={30} strokeWidth={2} />
+              <Github width={32} height={32} strokeWidth={2} />
             </motion.a>
           </div>
         </motion.div>
@@ -157,9 +157,9 @@ export default function HeroSection() {
               aria-label="LinkedIn"
               animate={{ y: [0, 6, 0] }}
               transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }}
-              className="hidden md:flex absolute -top-7 -left-3 z-30 pointer-events-auto cursor-pointer text-zinc-500 dark:text-white/60 hover:text-black dark:hover:text-white transition-colors"
+              className="hidden md:flex absolute -top-8 left-4 z-30 pointer-events-auto cursor-pointer text-zinc-500 dark:text-white/60 hover:text-black dark:hover:text-white transition-colors"
             >
-              <Linkedin width={30} height={30} strokeWidth={2} />
+              <Linkedin width={32} height={32} strokeWidth={2} />
             </motion.a>
 
             <h1 className="text-[clamp(3rem,11vw,13rem)] font-black leading-[0.85] tracking-tighter px-4 uppercase select-none flex items-center pointer-events-none">
@@ -240,13 +240,13 @@ export default function HeroSection() {
               aria-label="Instagram"
               animate={{ y: [0, -5, 0] }}
               transition={{ duration: 3.8, repeat: Infinity, ease: "easeInOut" }}
-              className="hidden md:flex absolute -top-7 -right-3 z-40 pointer-events-auto cursor-pointer p-1 text-zinc-500 dark:text-white/60 hover:text-black dark:hover:text-white transition-colors"
+              className="hidden md:flex absolute top-0 -right-4 z-40 pointer-events-auto cursor-pointer text-zinc-500 dark:text-white/60 hover:text-black dark:hover:text-white transition-colors"
             >
-              <Instagram width={30} height={30} strokeWidth={2} />
+              <Instagram width={32} height={32} strokeWidth={2} />
             </motion.a>
           </div>
 
-          <p className="text-xs leading-relaxed tracking-[0.2em] font-medium uppercase text-left md:max-w-[235px] text-zinc-500 dark:text-[hsl(0,0%,65%)]">
+          <p className="text-xs leading-relaxed tracking-widest font-medium uppercase text-left md:max-w-[235px] md:pt-8 text-zinc-500 dark:text-[hsl(0,0%,65%)]">
             {t(
               profile.bioRight,
               "TERBUKA UNTUK SEGALA BENTUK KOLABORASI, TANPA BATAS LOKASI DAN BAHASA."
