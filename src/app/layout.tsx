@@ -81,6 +81,7 @@ export default function RootLayout({
   return (
     <html lang="en" className="dark" suppressHydrationWarning>
       <body
+        suppressHydrationWarning
         className={`${inter.variable} ${jetbrainsMono.variable} ${playfair.variable} ${alexBrush.variable} antialiased selection:bg-white selection:text-black dark:selection:bg-white dark:selection:text-black`}
       >
         <AppProvider>

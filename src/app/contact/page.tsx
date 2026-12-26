@@ -91,34 +91,34 @@ export default function ContactPage() {
   const socialRow1: SocialMarqueeItem[] = [
     {
       platform: "LinkedIn",
-      handle: `@${profile.name}`,
+      handle: "@gouravgarg",
       href: profile.linkedinUrl,
     },
     {
       platform: "GitHub",
-      handle: `@${profile.githubUrl.replace(/^https?:\/\/(www\.)?github\.com\//, "").replace(/\/$/, "") || "github"}`,
+      handle: "@gouravgarg",
       href: profile.githubUrl,
     },
     {
       platform: "Instagram",
-      handle: `@${profile.instagramUrl.replace(/^https?:\/\/(www\.)?instagram\.com\//, "").replace(/\/$/, "") || "instagram"}`,
+      handle: "@gouravgarg",
       href: profile.instagramUrl,
     },
   ];
   const socialRow2: SocialMarqueeItem[] = [
     {
       platform: "X / Twitter",
-      handle: `@${profile.xUrl.replace(/^https?:\/\/(www\.)?(x|twitter)\.com\//, "").replace(/\/$/, "") || "ntgourav"}`,
+      handle: "@gouravgarg",
       href: profile.xUrl,
     },
     {
       platform: "Discord",
-      handle: profile.discordHandle || "510432",
+      handle: "@gouravgarg",
       href: "https://discord.com/users/",
     },
     {
       platform: "Spotify",
-      handle: `@${profile.name}`,
+      handle: "@gouravgarg",
       href: profile.spotifyUrl,
     },
   ];
