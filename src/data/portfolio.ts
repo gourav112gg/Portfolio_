@@ -147,6 +147,8 @@ export const PROJECTS: ProjectItem[] = [
     accentColor: "#22c55e",
     githubUrl: "https://github.com/gourav112gg",
     liveUrl: "https://opp-map.vercel.app",
+    missionBrief:
+      "Maps local food & beverage businesses across Bathinda to reveal underserved zones, digital-presence gaps, and actionable market expansion opportunities.",
     keyFeatures: [
       "Interactive Leaflet geospatial map with layered business filters.",
       "Digital-presence gap scoring across local F&B listings.",

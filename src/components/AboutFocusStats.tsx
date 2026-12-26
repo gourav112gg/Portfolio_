@@ -30,32 +30,32 @@ const STATS: StatItem[] = [
   },
   {
     id: "projects",
-    labelEn: "Featured Projects",
-    labelId: "Featured Projects",
-    target: 6,
+    labelEn: "Projects",
+    labelId: "Projects",
+    target: 15,
     decimals: 0,
-    suffixEn: "",
-    suffixId: "",
+    suffixEn: "+",
+    suffixId: "+",
     href: "/projects",
   },
   {
     id: "experience",
-    labelEn: "Roles & Internships",
-    labelId: "Roles & Internships",
-    target: 5,
+    labelEn: "Years Experience",
+    labelId: "Years Experience",
+    target: 1,
     decimals: 0,
-    suffixEn: "",
-    suffixId: "",
+    suffixEn: "+",
+    suffixId: "+",
     href: "/experience",
   },
   {
     id: "tools",
-    labelEn: "Tech & Tools",
-    labelId: "Tech & Tools",
-    target: 35,
+    labelEn: "Tools & Tech",
+    labelId: "Tools & Tech",
+    target: 40,
     decimals: 0,
-    suffixEn: "",
-    suffixId: "",
+    suffixEn: "+",
+    suffixId: "+",
     href: "/skills",
   },
 ];
@@ -309,16 +309,16 @@ export default function AboutFocusStats({
               </span>
             </div>
 
-            {/* Large Editorial Quote */}
-            <h2 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.06] text-zinc-950 dark:text-white mb-12 md:mb-16">
-              &ldquo;{t("Applied AI.", "AI Terapan.")}{" "}
+            {/* Large Editorial Quote / Manifesto */}
+            <h2 className="text-3xl sm:text-5xl md:text-6xl font-bold tracking-tight leading-[1.08] text-zinc-950 dark:text-white mb-12 md:mb-16">
+              &ldquo;Build for real people.{" "}
               <span className="text-zinc-400 dark:text-zinc-500">
-                {t("Scalable Data.", "Data Skalabel.")}
+                Keep it simple, make it secure,
               </span>{" "}
               <span className="font-editorial italic font-normal text-zinc-900 dark:text-zinc-100">
-                {t("robust software engineering", "rekayasa perangkat lunak tangguh")}
+                and never let the AI claim more than it knows.
               </span>
-              .&rdquo;
+              &rdquo;
             </h2>
 
             {/* Bottom 3-Column Grid */}
