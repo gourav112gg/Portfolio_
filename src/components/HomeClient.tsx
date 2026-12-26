@@ -15,11 +15,37 @@ import { useContent } from "@/context/ContentContext";
 export default function HomeClient() {
   const { content } = useContent();
   const v = content.sectionVisibility;
+  const anyVisible =
+    v.hero ||
+    v.coreFocus ||
+    v.statsAndAbout ||
+    v.featureCubes ||
+    v.featuredProjects ||
+    v.journey ||
+    v.certifications ||
+    v.telemetry ||
+    v.architectingBox ||
+    v.gallery ||
+    v.latestStories ||
+    v.ctaAndMarquees;
 
   return (
     <main className="relative min-h-screen flex flex-col bg-white text-zinc-950 dark:bg-[#050507] dark:text-white">
       {v.preloader && <Preloader />}
       <Navbar />
+      {!anyVisible && (
+        <section className="flex-1 min-h-[70vh] flex flex-col items-center justify-center px-6 pt-28 text-center">
+          <p className="font-mono-code text-xs uppercase tracking-[0.25em] text-zinc-500">
+            Portfolio Paused
+          </p>
+          <h1 className="mt-3 text-3xl sm:text-4xl font-bold tracking-tight">
+            All sections are currently hidden
+          </h1>
+          <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
+            Re-enable any section from the Admin Panel to display it here.
+          </p>
+        </section>
+      )}
       {v.hero && <HeroSection />}
       <section id="about" className="relative">
         <AboutFocusStats

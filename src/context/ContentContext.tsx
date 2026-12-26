@@ -18,6 +18,7 @@ export const CMS_STORAGE_KEY = "portfolio_cms_v1";
 interface SaveResult {
   ok: boolean;
   persisted: "disk" | "client-only";
+  error?: string;
 }
 
 interface ContentContextType {
@@ -139,6 +140,13 @@ export function ContentProvider({ children }: { children: React.ReactNode }) {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(target),
         });
+        if (res.status === 401) {
+          return {
+            ok: false,
+            persisted: "client-only",
+            error: "Session locked — please unlock /admin with your passkey to save.",
+          };
+        }
         if (res.ok) {
           const data = (await res.json()) as {
             ok?: boolean;

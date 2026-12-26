@@ -1,20 +1,20 @@
 {
+  "/_not-found/page": "/_not-found",
   "/api/admin/auth/route": "/api/admin/auth",
   "/api/admin/content/route": "/api/admin/content",
   "/api/telemetry/github/route": "/api/telemetry/github",
   "/api/telemetry/kaggle/route": "/api/telemetry/kaggle",
   "/api/telemetry/wakatime/route": "/api/telemetry/wakatime",
-  "/_not-found/page": "/_not-found",
   "/achievements/page": "/achievements",
   "/admin/page": "/admin",
   "/blog/[slug]/page": "/blog/[slug]",
-  "/blog/page": "/blog",
   "/contact/page": "/contact",
   "/gallery/page": "/gallery",
   "/page": "/",
   "/resume/page": "/resume",
   "/skills/page": "/skills",
-  "/experience/page": "/experience",
+  "/blog/page": "/blog",
+  "/projects/[slug]/page": "/projects/[slug]",
   "/projects/page": "/projects",
-  "/projects/[slug]/page": "/projects/[slug]"
+  "/experience/page": "/experience"
 }

@@ -228,6 +228,11 @@ export default function AdminPage() {
     setSaving(true);
     try {
       const res = await saveContent(content);
+      if (!res.ok) {
+        showToast(res.error ?? "Failed to save changes.");
+        if (res.error?.includes("Session locked")) setAuthState("locked");
+        return;
+      }
       showToast(
         res.persisted === "disk"
           ? "Saved to disk & localStorage!"
@@ -256,24 +261,44 @@ export default function AdminPage() {
     showToast("Reset all content to defaults");
   };
 
-  const toggleSection = (key: keyof SectionVisibility) => {
-    updateContent((prev) => ({
-      ...prev,
+  const toggleSection = async (key: keyof SectionVisibility) => {
+    const nextValue = !content.sectionVisibility[key];
+    const next = {
+      ...content,
       sectionVisibility: {
-        ...prev.sectionVisibility,
-        [key]: !prev.sectionVisibility[key],
+        ...content.sectionVisibility,
+        [key]: nextValue,
       },
-    }));
+    };
+    const res = await saveContent(next);
+    if (!res.ok) {
+      showToast(res.error ?? "Please unlock Admin to save.");
+      if (res.error?.includes("Session locked")) setAuthState("locked");
+      return;
+    }
+    showToast(`${key} ${nextValue ? "enabled" : "hidden"} & saved live!`);
   };
 
-  const setAllSections = (value: boolean) => {
-    updateContent((prev) => {
-      const next = { ...prev.sectionVisibility };
-      for (const item of SECTION_ITEMS) {
-        next[item.key] = value;
-      }
-      return { ...prev, sectionVisibility: next };
-    });
+  const setAllSections = async (value: boolean) => {
+    const nextVisibility = { ...content.sectionVisibility };
+    for (const item of SECTION_ITEMS) {
+      nextVisibility[item.key] = value;
+    }
+    const next = {
+      ...content,
+      sectionVisibility: nextVisibility,
+    };
+    const res = await saveContent(next);
+    if (!res.ok) {
+      showToast(res.error ?? "Please unlock Admin to save.");
+      if (res.error?.includes("Session locked")) setAuthState("locked");
+      return;
+    }
+    showToast(
+      value
+        ? "All sections enabled & saved live!"
+        : "All sections hidden & saved live!"
+    );
   };
 
   // --- Projects helpers ---
