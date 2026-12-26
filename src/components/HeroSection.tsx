@@ -14,7 +14,7 @@ export default function HeroSection() {
   const [botHovered, setBotHovered] = useState(false);
 
   return (
-    <section className="min-h-screen relative flex flex-col justify-center bg-white dark:bg-black overflow-hidden pt-40 pb-20">
+    <section className="sticky top-0 z-0 min-h-screen flex flex-col justify-center bg-white dark:bg-black overflow-hidden pt-40 pb-20">
       {/* Dot Grid Background */}
       <div
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle,_#444_0.5px,_transparent_0.5px)] [background-size:24px_24px] opacity-20"
@@ -98,14 +98,16 @@ export default function HeroSection() {
         transition={{ duration: 0.7, delay: 0.25 }}
         className="absolute left-0 top-1/2 -translate-y-1/2 z-20 hidden sm:block"
       >
-        <Link
-          href="/contact"
+        <a
+          href="https://zanqir.online/"
+          target="_blank"
+          rel="noopener noreferrer"
           className="block bg-white text-black py-10 px-4 text-[10px] font-black uppercase tracking-[0.5em] shadow-2xl rounded-r-3xl border-r border-y border-zinc-200 cursor-pointer hover:px-5 transition-all"
         >
           <span className="block [writing-mode:vertical-rl] rotate-0">
             {t(profile.availabilityText, "TERSEDIA UNTUK PELUANG")}
           </span>
-        </Link>
+        </a>
       </motion.div>
 
       {/* Main Centered 3-Row Hero Container */}

@@ -47,7 +47,10 @@ export default function HomeClient() {
         </section>
       )}
       {v.hero && <HeroSection />}
-      <section id="about" className="relative">
+      <section
+        id="about"
+        className="relative z-10 bg-white dark:bg-[#050507] shadow-[0_-25px_70px_rgba(0,0,0,0.2)] dark:shadow-[0_-25px_70px_rgba(0,0,0,0.65)]"
+      >
         <AboutFocusStats
           showCoreFocus={v.coreFocus}
           showStatsAndAbout={v.statsAndAbout}
