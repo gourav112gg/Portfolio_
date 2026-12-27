@@ -124,8 +124,15 @@ export const DEFAULT_FEATURE_CUBES: FeatureCubeItem[] = [
   },
 ];
 
+export const DEFAULT_PRELOADER_GREETINGS: string[] = [
+  "नमस्ते",
+  "Hello",
+  "ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ",
+];
+
 export interface PortfolioContent {
   defaultTheme: "dark" | "light";
+  preloaderGreetings: string[];
   profile: ProfileContent;
   sectionVisibility: SectionVisibility;
   projects: ProjectItem[];
@@ -175,6 +182,7 @@ export const DEFAULT_PROFILE_CONTENT: ProfileContent = {
 
 export const DEFAULT_PORTFOLIO_CONTENT: PortfolioContent = {
   defaultTheme: "dark",
+  preloaderGreetings: DEFAULT_PRELOADER_GREETINGS,
   profile: DEFAULT_PROFILE_CONTENT,
   sectionVisibility: DEFAULT_SECTION_VISIBILITY,
   projects: PROJECTS,
@@ -194,6 +202,13 @@ export function mergePortfolioContent(
 
   return {
     defaultTheme: partial.defaultTheme === "light" ? "light" : "dark",
+    preloaderGreetings:
+      Array.isArray(partial.preloaderGreetings) &&
+      partial.preloaderGreetings.some((g) => typeof g === "string" && g.trim())
+        ? partial.preloaderGreetings
+            .filter((g) => typeof g === "string" && g.trim())
+            .map((g) => g.trim())
+        : DEFAULT_PRELOADER_GREETINGS,
     profile: {
       ...DEFAULT_PROFILE_CONTENT,
       ...(partial.profile ?? {}),

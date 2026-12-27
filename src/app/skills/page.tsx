@@ -31,6 +31,7 @@ import {
 } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import SkillsGraphHero from "@/components/SkillsGraphHero";
 import { useApp } from "@/context/AppContext";
 
 interface OrbitalTech {
@@ -281,121 +282,8 @@ export default function SkillsPage() {
       <Navbar />
 
       <main className="pt-20">
-        {/* HERO: Orbital Constellation */}
-        <section className="hero-spotlight relative overflow-hidden border-b border-black/10 px-6 py-20 dark:border-white/10 md:py-28">
-          <div className="mx-auto max-w-6xl">
-            <div className="relative mx-auto flex min-h-[460px] max-w-4xl items-center justify-center md:min-h-[540px]">
-              {/* Concentric Orbital Rings */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute h-[280px] w-[280px] rounded-full border border-dashed border-black/10 dark:border-white/10 sm:h-[360px] sm:w-[360px] md:h-[420px] md:w-[420px]"
-              />
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute h-[380px] w-[380px] rounded-full border border-black/10 dark:border-white/10 sm:h-[480px] sm:w-[480px] md:h-[540px] md:w-[540px]"
-              />
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute h-48 w-48 rounded-full bg-sky-500/10 blur-3xl dark:bg-sky-500/15"
-              />
-
-              {/* Radial 10 Circular Tech Icons (Desktop/Tablet) */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 hidden items-center justify-center md:flex"
-              >
-                {ORBITAL_TECHS.map((tech, idx) => {
-                  const Icon = tech.icon;
-                  const radius = tech.ring === "outer" ? 258 : 196;
-                  const rad = (tech.angle * Math.PI) / 180;
-                  const x = Math.round(Math.cos(rad) * radius);
-                  const y = Math.round(Math.sin(rad) * radius);
-
-                  return (
-                    <motion.div
-                      key={tech.id}
-                      initial={{ opacity: 0, scale: 0.6 }}
-                      animate={{
-                        opacity: 1,
-                        scale: 1,
-                        y: [y - 4, y + 4, y - 4],
-                      }}
-                      transition={{
-                        opacity: { duration: 0.5, delay: idx * 0.05 },
-                        scale: { duration: 0.5, delay: idx * 0.05 },
-                        y: {
-                          duration: 4 + (idx % 3),
-                          repeat: Infinity,
-                          ease: "easeInOut",
-                        },
-                      }}
-                      style={{ x }}
-                      className="pointer-events-auto absolute flex flex-col items-center gap-1.5"
-                    >
-                      <div
-                        className="group flex h-12 w-12 items-center justify-center rounded-full border border-black/10 bg-white/90 shadow-lg backdrop-blur-md transition-transform duration-300 hover:scale-110 dark:border-white/15 dark:bg-zinc-900/90"
-                        style={{
-                          boxShadow: `0 0 24px -6px ${tech.color}55`,
-                        }}
-                        title={tech.name}
-                      >
-                        <Icon
-                          className="h-5 w-5"
-                          style={{ color: tech.color }}
-                        />
-                      </div>
-                      <span className="font-mono-code rounded-full border border-black/10 bg-white/80 px-2 py-0.5 text-[9px] font-medium uppercase tracking-wider text-zinc-700 backdrop-blur-sm dark:border-white/10 dark:bg-zinc-950/80 dark:text-zinc-300">
-                        {tech.name}
-                      </span>
-                    </motion.div>
-                  );
-                })}
-              </div>
-
-              {/* Center Typography */}
-              <motion.div
-                initial={{ opacity: 0, y: 18 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6 }}
-                className="relative z-10 max-w-md px-4 text-center"
-              >
-                <span className="font-mono-code inline-flex items-center gap-2 rounded-full border border-black/10 bg-black/[0.03] px-3 py-1 text-[10px] uppercase tracking-[0.25em] text-zinc-600 dark:border-white/15 dark:bg-white/[0.04] dark:text-zinc-400">
-                  <Code2 className="h-3.5 w-3.5" />
-                  {t("Technical Arsenal", "Keahlian Teknis")}
-                </span>
-                <h1 className="mt-5 text-4xl font-bold tracking-tight text-zinc-950 dark:text-white sm:text-5xl md:text-6xl">
-                  SKILLS &amp; TOOLS
-                </h1>
-                <p className="font-mono-code mt-4 text-xs uppercase tracking-[0.28em] text-zinc-600 dark:text-zinc-400 sm:text-sm">
-                  TECHNOLOGIES AND TOOLS I WORK WITH
-                </p>
-
-                {/* Mobile & Small Tablet Grid of the 10 Orbital Icons */}
-                <div className="mt-10 grid grid-cols-5 gap-3 md:hidden">
-                  {ORBITAL_TECHS.map((tech) => {
-                    const Icon = tech.icon;
-                    return (
-                      <div
-                        key={tech.id}
-                        className="flex flex-col items-center gap-1"
-                      >
-                        <div className="flex h-11 w-11 items-center justify-center rounded-full border border-black/10 bg-white/90 shadow-sm dark:border-white/15 dark:bg-zinc-900/90">
-                          <Icon
-                            className="h-4 w-4"
-                            style={{ color: tech.color }}
-                          />
-                        </div>
-                        <span className="font-mono-code text-[9px] text-zinc-600 dark:text-zinc-400">
-                          {tech.short}
-                        </span>
-                      </div>
-                    );
-                  })}
-                </div>
-              </motion.div>
-            </div>
-          </div>
-        </section>
+        {/* HERO: Interactive Floating Undirected Skill Graph */}
+        <SkillsGraphHero />
 
         {/* STRATEGIC DIRECTIVES (#01 - #10) */}
         <section className="mx-auto max-w-6xl px-6 py-20 md:py-28">

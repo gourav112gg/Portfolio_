@@ -211,6 +211,7 @@ export default function AdminPage() {
   const [selectedProjectId, setSelectedProjectId] = useState<string>(
     content.projects[0]?.id ?? ""
   );
+  const [newGreeting, setNewGreeting] = useState("");
   const [selectedExpId, setSelectedExpId] = useState<string>(
     content.experiences[0]?.id ?? ""
   );
@@ -761,6 +762,114 @@ export default function AdminPage() {
                   );
                 })}
               </div>
+            </div>
+
+            {/* Preloader Greetings Manager */}
+            <div className="rounded-2xl border border-zinc-200 dark:border-white/10 bg-zinc-50/80 dark:bg-white/[0.02] p-5 space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <h2 className="text-lg font-bold">Preloader Greetings</h2>
+                  <p className="text-sm text-zinc-500 dark:text-zinc-400">
+                    Manage the words cycled during the loading screen (e.g. Hindi, English, Punjabi).
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const defaults = ["नमस्ते", "Hello", "ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ"];
+                    const res = await saveContent({
+                      ...content,
+                      preloaderGreetings: defaults,
+                    });
+                    if (!res.ok) {
+                      showToast(res.error ?? "Please unlock Admin to save.");
+                      if (res.error?.includes("Session locked")) setAuthState("locked");
+                      return;
+                    }
+                    showToast("Preloader greetings reset to defaults & saved!");
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-zinc-300 dark:border-white/15 px-3.5 py-1.5 font-mono-code text-[11px] font-semibold uppercase tracking-wider text-zinc-600 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white transition-colors shrink-0"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span>Reset Defaults</span>
+                </button>
+              </div>
+
+              <div className="flex flex-wrap gap-2">
+                {(content.preloaderGreetings ?? []).map((word, idx) => (
+                  <div
+                    key={`${word}-${idx}`}
+                    className="inline-flex items-center gap-2 rounded-full border border-zinc-300 dark:border-white/15 bg-white dark:bg-zinc-900 px-3.5 py-1.5 text-sm font-medium"
+                  >
+                    <span className="font-mono-code text-[10px] text-zinc-400">
+                      {idx + 1}.
+                    </span>
+                    <span>{word}</span>
+                    <button
+                      type="button"
+                      aria-label={`Remove ${word}`}
+                      onClick={async () => {
+                        const nextList = (content.preloaderGreetings ?? []).filter(
+                          (_, i) => i !== idx
+                        );
+                        if (nextList.length === 0) {
+                          showToast("Keep at least one preloader greeting.");
+                          return;
+                        }
+                        const res = await saveContent({
+                          ...content,
+                          preloaderGreetings: nextList,
+                        });
+                        if (!res.ok) {
+                          showToast(res.error ?? "Please unlock Admin to save.");
+                          if (res.error?.includes("Session locked")) setAuthState("locked");
+                          return;
+                        }
+                        showToast(`Removed "${word}" & saved!`);
+                      }}
+                      className="text-zinc-400 hover:text-red-500 transition-colors"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+
+              <form
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  const trimmed = newGreeting.trim();
+                  if (!trimmed) return;
+                  const nextList = [...(content.preloaderGreetings ?? []), trimmed];
+                  const res = await saveContent({
+                    ...content,
+                    preloaderGreetings: nextList,
+                  });
+                  if (!res.ok) {
+                    showToast(res.error ?? "Please unlock Admin to save.");
+                    if (res.error?.includes("Session locked")) setAuthState("locked");
+                    return;
+                  }
+                  setNewGreeting("");
+                  showToast(`Added "${trimmed}" & saved!`);
+                }}
+                className="flex flex-col sm:flex-row gap-2"
+              >
+                <input
+                  type="text"
+                  value={newGreeting}
+                  onChange={(e) => setNewGreeting(e.target.value)}
+                  placeholder="Add greeting (e.g. Bonjour, ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ)"
+                  className="flex-1 rounded-xl border border-zinc-300 dark:border-white/15 bg-white dark:bg-zinc-900 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+                />
+                <button
+                  type="submit"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 px-4 py-2 text-sm font-semibold hover:opacity-90 transition-opacity shrink-0"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>Add Greeting</span>
+                </button>
+              </form>
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-4">

@@ -24,42 +24,35 @@ type ZoomLevel = (typeof ZOOM_LEVELS)[number];
 
 const TECHNICAL_SKILLS = [
   {
-    group: "AI & Machine Learning",
-    items: [
-      "PyTorch",
-      "Transformers",
-      "LangChain",
-      "OpenAI Swarm",
-      "Gemini API",
-      "Groq",
-      "Scikit-Learn",
-      "RAG & Qdrant",
-    ],
+    group: "Languages",
+    items: ["Python", "TypeScript", "JavaScript", "C++", "C", "SQL", "HTML/CSS"],
   },
   {
-    group: "Software & Web",
+    group: "Frontend & Full-Stack",
     items: [
-      "TypeScript",
-      "Python",
-      "Java Spring Boot",
-      "Next.js 15",
       "React",
-      "FastAPI",
+      "Next.js",
+      "Vite",
+      "Leaflet",
+      "Expo / React Native",
+      "Node.js",
       "Express",
-      "Tailwind CSS",
+      "REST APIs",
     ],
   },
   {
-    group: "Data, Cloud & DevOps",
+    group: "AI / ML & Data",
     items: [
+      "Vision Transformers",
+      "Grad-CAM",
+      "Gemini API",
+      "Agentic Workflows",
+      "NumPy",
+      "Pandas",
+      "MongoDB",
       "PostgreSQL",
-      "Prisma",
+      "Firebase",
       "Supabase",
-      "InfluxDB",
-      "Docker",
-      "Kubernetes",
-      "MQTT",
-      "Google Cloud",
     ],
   },
 ];
@@ -321,11 +314,12 @@ export default function ResumePage() {
                       Profile
                     </h2>
                     <p className="mt-2 text-sm leading-relaxed text-zinc-700">
-                      AI &amp; Software Engineer specializing in autonomous agent
-                      orchestration, deep learning for cybersecurity, and
-                      high-craft full-stack systems. Experienced in research
-                      laboratories, production ML pipelines, and end-to-end web
-                      architecture.
+                      B.Tech Computer Science (AI &amp; Data Science) student
+                      who ships full-stack and AI products end to end: from PRD
+                      and architecture to secured, deployed apps. Built
+                      VendorOS (AI-powered operations platform) during an
+                      internship at ReadyNest Corp., alongside computer-vision,
+                      geospatial-analytics, and offline-first projects.
                     </p>
                   </section>
 
@@ -334,21 +328,37 @@ export default function ResumePage() {
                     <h2 className="border-b border-zinc-200 pb-1 font-mono-code text-xs font-bold uppercase tracking-[0.2em] text-zinc-900">
                       Education
                     </h2>
-                    <div className="mt-3 flex flex-wrap items-baseline justify-between gap-2">
-                      <div>
-                        <h3 className="text-sm font-bold text-zinc-950">
-                          Telkom University — B.Sc. in Informatics
-                        </h3>
-                        <p className="text-xs text-zinc-600">
-                          Focus: Artificial Intelligence, Data Engineering, and
-                          Distributed Systems
-                        </p>
+                    <div className="mt-3 space-y-3">
+                      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-1 sm:gap-4">
+                        <div className="min-w-0">
+                          <h3 className="text-sm font-bold text-zinc-950">
+                            Chandigarh Engineering College, CGC Jhanjeri —
+                            B.Tech in Computer Science (AI &amp; Data Science)
+                          </h3>
+                          <p className="text-xs text-zinc-600">
+                            Mohali, Punjab, India
+                          </p>
+                        </div>
+                        <div className="shrink-0 sm:text-right font-mono-code text-xs text-zinc-700 whitespace-nowrap">
+                          <p>Aug 2025 – Jun 2029</p>
+                          <p className="font-semibold text-zinc-950">
+                            CGPA: 9.0/10
+                          </p>
+                        </div>
                       </div>
-                      <div className="text-right font-mono-code text-xs text-zinc-700">
-                        <p>2023 – Present</p>
-                        <p className="font-semibold text-zinc-950">
-                          CGPA: 9.0/10
-                        </p>
+
+                      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-1 sm:gap-4">
+                        <div className="min-w-0">
+                          <h3 className="text-sm font-bold text-zinc-950">
+                            DAV Schools Network — Matriculation (Class X)
+                          </h3>
+                          <p className="text-xs text-zinc-600">
+                            Punjab, India
+                          </p>
+                        </div>
+                        <div className="shrink-0 sm:text-right font-mono-code text-xs text-zinc-700 whitespace-nowrap">
+                          <p>Apr 2022 – Mar 2023</p>
+                        </div>
                       </div>
                     </div>
                   </section>

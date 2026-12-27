@@ -23,17 +23,17 @@ const TABS: ExperienceTab[] = ["Education", "Journey", "Experience"];
 const TIMELINE_YEARS = ["2026", "2025", "2024", "2023"] as const;
 
 const PARTNER_LOGOS_ROW_1 = [
-  { name: "Telkom University", tag: "Academic" },
-  { name: "HUMIC Engineering", tag: "Research Center" },
-  { name: "CPS Laboratory", tag: "Cyber-Physical" },
-  { name: "FlyRank AI", tag: "Machine Learning" },
+  { name: "CGC Jhanjeri", tag: "B.Tech AI & DS" },
+  { name: "ReadyNest Corp.", tag: "VendorOS Intern" },
+  { name: "CodeZen Community", tag: "Marketing & Web" },
+  { name: "Wiztron CGC", tag: "Robotics Club" },
 ];
 
 const PARTNER_LOGOS_ROW_2 = [
-  { name: "Digistar Club", tag: "Telkom Indonesia" },
-  { name: "BiruLangit", tag: "Data Engineering" },
-  { name: "Informatics Lab", tag: "Practicum" },
-  { name: "ReadyNest Corp.", tag: "VendorOS Internship" },
+  { name: "JEEsociety", tag: "Content Intern" },
+  { name: "Zanqir", tag: "Founder Build" },
+  { name: "SIH 2026", tag: "Hackathon" },
+  { name: "DAV Schools", tag: "Class X" },
 ];
 
 function PartnerBadge({ name, tag }: { name: string; tag: string }) {
