@@ -10,7 +10,6 @@ import {
 } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { SOCIAL_LINKS } from "@/data/portfolio";
 import { useApp } from "@/context/AppContext";
 import { useContent } from "@/context/ContentContext";
 
@@ -19,42 +18,6 @@ interface SocialMarqueeItem {
   handle: string;
   href: string;
 }
-
-const SOCIAL_ROW_1: SocialMarqueeItem[] = [
-  {
-    platform: "LinkedIn",
-    handle: "@Gourav Garg",
-    href: SOCIAL_LINKS.linkedin,
-  },
-  {
-    platform: "GitHub",
-    handle: "@Arfazrll",
-    href: SOCIAL_LINKS.github,
-  },
-  {
-    platform: "Instagram",
-    handle: "@arfazrll09_",
-    href: "https://instagram.com/arfazrll09_",
-  },
-];
-
-const SOCIAL_ROW_2: SocialMarqueeItem[] = [
-  {
-    platform: "Twitter",
-    handle: "@arfazrll",
-    href: "https://twitter.com/arfazrll",
-  },
-  {
-    platform: "Discord",
-    handle: "@arfazrll",
-    href: "https://discord.com/users/arfazrll",
-  },
-  {
-    platform: "Spotify",
-    handle: "@Azrll",
-    href: "https://open.spotify.com",
-  },
-];
 
 const FAQ_ITEMS = [
   {
@@ -174,21 +137,15 @@ export default function ContactPage() {
                   className="mx-6 inline-flex items-center gap-4 font-mono-code text-xs uppercase tracking-[0.28em] text-zinc-600 dark:text-zinc-400"
                 >
                   <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                  <span>Available for Freelance</span>
+                  <span>{content.profile.availabilityText || "BUILDING ZANQIR"}</span>
                 </span>
               ))}
             </div>
           </div>
         </section>
 
-        {/* Dual Continuous Social Connect Marquees */}
+        {/* Dual Continuous Social Marquees */}
         <section className="overflow-hidden border-b border-zinc-200 py-14 dark:border-white/10">
-          <div className="mx-auto mb-8 max-w-7xl px-6 md:px-12">
-            <p className="font-mono-code text-xs uppercase tracking-[0.25em] text-zinc-500 dark:text-zinc-400">
-              {t("Social Connect", "Koneksi Sosial")}
-            </p>
-          </div>
-
           <div className="space-y-4">
             {/* Row 1 */}
             <div className="overflow-hidden">

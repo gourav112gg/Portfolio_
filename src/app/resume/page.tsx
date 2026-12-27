@@ -350,6 +350,18 @@ export default function ResumePage() {
                       <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-1 sm:gap-4">
                         <div className="min-w-0">
                           <h3 className="text-sm font-bold text-zinc-950">
+                            Senior Secondary (Class XII — PCM)
+                          </h3>
+                          <p className="text-xs text-zinc-600">
+                            Physics, Chemistry &amp; Mathematics
+                          </p>
+                        </div>
+                        <div className="shrink-0 sm:text-right font-mono-code text-xs text-zinc-700 whitespace-nowrap" />
+                      </div>
+
+                      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-1 sm:gap-4">
+                        <div className="min-w-0">
+                          <h3 className="text-sm font-bold text-zinc-950">
                             DAV Schools Network — Matriculation (Class X)
                           </h3>
                           <p className="text-xs text-zinc-600">

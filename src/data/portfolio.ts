@@ -448,6 +448,19 @@ export const EXPERIENCES: ExperienceItem[] = [
     imageGradient: "from-blue-900/40 to-zinc-900",
   },
   {
+    id: "exp-6b",
+    role: "Senior Secondary (Class XII — PCM)",
+    period: "",
+    year: "2025",
+    organization: "",
+    category: "Education",
+    description:
+      "Senior Secondary education in Physics, Chemistry, and Mathematics (PCM).",
+    highlights: [],
+    tags: ["Class XII", "PCM"],
+    imageGradient: "from-indigo-900/40 to-zinc-900",
+  },
+  {
     id: "exp-7",
     role: "Matriculation (Class X)",
     period: "Apr 2022 – Mar 2023",
