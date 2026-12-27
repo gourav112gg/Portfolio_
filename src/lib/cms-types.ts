@@ -132,6 +132,7 @@ export const DEFAULT_PRELOADER_GREETINGS: string[] = [
 
 export interface PortfolioContent {
   defaultTheme: "dark" | "light";
+  activePreloaderGreeting: string;
   preloaderGreetings: string[];
   profile: ProfileContent;
   sectionVisibility: SectionVisibility;
@@ -182,6 +183,7 @@ export const DEFAULT_PROFILE_CONTENT: ProfileContent = {
 
 export const DEFAULT_PORTFOLIO_CONTENT: PortfolioContent = {
   defaultTheme: "dark",
+  activePreloaderGreeting: DEFAULT_PRELOADER_GREETINGS[0],
   preloaderGreetings: DEFAULT_PRELOADER_GREETINGS,
   profile: DEFAULT_PROFILE_CONTENT,
   sectionVisibility: DEFAULT_SECTION_VISIBILITY,
@@ -200,15 +202,25 @@ export function mergePortfolioContent(
     return DEFAULT_PORTFOLIO_CONTENT;
   }
 
+  const mergedGreetings =
+    Array.isArray(partial.preloaderGreetings) &&
+    partial.preloaderGreetings.some((g) => typeof g === "string" && g.trim())
+      ? partial.preloaderGreetings
+          .filter((g) => typeof g === "string" && g.trim())
+          .map((g) => g.trim())
+      : DEFAULT_PRELOADER_GREETINGS;
+
+  const activeGreeting =
+    typeof partial.activePreloaderGreeting === "string" &&
+    partial.activePreloaderGreeting.trim() &&
+    mergedGreetings.includes(partial.activePreloaderGreeting.trim())
+      ? partial.activePreloaderGreeting.trim()
+      : mergedGreetings[0];
+
   return {
     defaultTheme: partial.defaultTheme === "light" ? "light" : "dark",
-    preloaderGreetings:
-      Array.isArray(partial.preloaderGreetings) &&
-      partial.preloaderGreetings.some((g) => typeof g === "string" && g.trim())
-        ? partial.preloaderGreetings
-            .filter((g) => typeof g === "string" && g.trim())
-            .map((g) => g.trim())
-        : DEFAULT_PRELOADER_GREETINGS,
+    activePreloaderGreeting: activeGreeting,
+    preloaderGreetings: mergedGreetings,
     profile: {
       ...DEFAULT_PROFILE_CONTENT,
       ...(partial.profile ?? {}),

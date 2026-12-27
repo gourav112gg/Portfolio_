@@ -764,13 +764,13 @@ export default function AdminPage() {
               </div>
             </div>
 
-            {/* Preloader Greetings Manager */}
+            {/* Preloader Greetings Manager (Pick 1 Active) */}
             <div className="rounded-2xl border border-zinc-200 dark:border-white/10 bg-zinc-50/80 dark:bg-white/[0.02] p-5 space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <h2 className="text-lg font-bold">Preloader Greetings</h2>
+                  <h2 className="text-lg font-bold">Preloader Greeting</h2>
                   <p className="text-sm text-zinc-500 dark:text-zinc-400">
-                    Manage the words cycled during the loading screen (e.g. Hindi, English, Punjabi).
+                    Click one greeting to display on the loading screen. Only the selected greeting is shown.
                   </p>
                 </div>
                 <button
@@ -780,6 +780,7 @@ export default function AdminPage() {
                     const res = await saveContent({
                       ...content,
                       preloaderGreetings: defaults,
+                      activePreloaderGreeting: defaults[0],
                     });
                     if (!res.ok) {
                       showToast(res.error ?? "Please unlock Admin to save.");
@@ -796,43 +797,75 @@ export default function AdminPage() {
               </div>
 
               <div className="flex flex-wrap gap-2">
-                {(content.preloaderGreetings ?? []).map((word, idx) => (
-                  <div
-                    key={`${word}-${idx}`}
-                    className="inline-flex items-center gap-2 rounded-full border border-zinc-300 dark:border-white/15 bg-white dark:bg-zinc-900 px-3.5 py-1.5 text-sm font-medium"
-                  >
-                    <span className="font-mono-code text-[10px] text-zinc-400">
-                      {idx + 1}.
-                    </span>
-                    <span>{word}</span>
-                    <button
-                      type="button"
-                      aria-label={`Remove ${word}`}
-                      onClick={async () => {
-                        const nextList = (content.preloaderGreetings ?? []).filter(
-                          (_, i) => i !== idx
-                        );
-                        if (nextList.length === 0) {
-                          showToast("Keep at least one preloader greeting.");
-                          return;
-                        }
-                        const res = await saveContent({
-                          ...content,
-                          preloaderGreetings: nextList,
-                        });
-                        if (!res.ok) {
-                          showToast(res.error ?? "Please unlock Admin to save.");
-                          if (res.error?.includes("Session locked")) setAuthState("locked");
-                          return;
-                        }
-                        showToast(`Removed "${word}" & saved!`);
-                      }}
-                      className="text-zinc-400 hover:text-red-500 transition-colors"
+                {(content.preloaderGreetings ?? []).map((word, idx) => {
+                  const isActive =
+                    (content.activePreloaderGreeting || content.preloaderGreetings?.[0]) === word;
+                  return (
+                    <div
+                      key={`${word}-${idx}`}
+                      className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm font-medium transition-all ${
+                        isActive
+                          ? "bg-zinc-950 text-white border-zinc-950 dark:bg-white dark:text-zinc-950 dark:border-white shadow-sm"
+                          : "border-zinc-300 dark:border-white/15 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:border-zinc-500 dark:hover:border-white/35"
+                      }`}
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                ))}
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          const res = await saveContent({
+                            ...content,
+                            activePreloaderGreeting: word,
+                          });
+                          if (!res.ok) {
+                            showToast(res.error ?? "Please unlock Admin to save.");
+                            if (res.error?.includes("Session locked")) setAuthState("locked");
+                            return;
+                          }
+                          showToast(`Active preloader set to "${word}" & saved!`);
+                        }}
+                        className="inline-flex items-center gap-1.5 cursor-pointer"
+                      >
+                        {isActive && <Check className="w-3.5 h-3.5" />}
+                        <span>{word}</span>
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={`Remove ${word}`}
+                        onClick={async () => {
+                          const nextList = (content.preloaderGreetings ?? []).filter(
+                            (_, i) => i !== idx
+                          );
+                          if (nextList.length === 0) {
+                            showToast("Keep at least one preloader greeting.");
+                            return;
+                          }
+                          const nextActive =
+                            content.activePreloaderGreeting === word
+                              ? nextList[0]
+                              : content.activePreloaderGreeting;
+                          const res = await saveContent({
+                            ...content,
+                            preloaderGreetings: nextList,
+                            activePreloaderGreeting: nextActive,
+                          });
+                          if (!res.ok) {
+                            showToast(res.error ?? "Please unlock Admin to save.");
+                            if (res.error?.includes("Session locked")) setAuthState("locked");
+                            return;
+                          }
+                          showToast(`Removed "${word}" & saved!`);
+                        }}
+                        className={`ml-1 transition-colors ${
+                          isActive
+                            ? "text-white/60 hover:text-white dark:text-zinc-500 dark:hover:text-zinc-950"
+                            : "text-zinc-400 hover:text-red-500"
+                        }`}
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  );
+                })}
               </div>
 
               <form
@@ -859,7 +892,7 @@ export default function AdminPage() {
                   type="text"
                   value={newGreeting}
                   onChange={(e) => setNewGreeting(e.target.value)}
-                  placeholder="Add greeting (e.g. Bonjour, ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ)"
+                  placeholder="Add greeting option (e.g. Bonjour, ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ)"
                   className="flex-1 rounded-xl border border-zinc-300 dark:border-white/15 bg-white dark:bg-zinc-900 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
                 />
                 <button
@@ -867,7 +900,7 @@ export default function AdminPage() {
                   className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 px-4 py-2 text-sm font-semibold hover:opacity-90 transition-opacity shrink-0"
                 >
                   <Plus className="w-4 h-4" />
-                  <span>Add Greeting</span>
+                  <span>Add Option</span>
                 </button>
               </form>
             </div>
