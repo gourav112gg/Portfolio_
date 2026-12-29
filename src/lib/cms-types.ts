@@ -178,10 +178,27 @@ export const DEFAULT_GARDEN_SETTINGS: GardenSettings = {
   light: DEFAULT_GARDEN_LIGHT,
 };
 
+export interface PortfolioStats {
+  cgpa: string;
+  projectsCount: string;
+  yearsExperience: string;
+  toolsCount: string;
+  activeDeployments: string;
+}
+
+export const DEFAULT_PORTFOLIO_STATS: PortfolioStats = {
+  cgpa: "9.0",
+  projectsCount: "15+",
+  yearsExperience: "1+",
+  toolsCount: "40+",
+  activeDeployments: "4+",
+};
+
 export interface PortfolioContent {
   defaultTheme: "dark" | "light";
   heroVariant: HeroVariant;
   garden: GardenSettings;
+  stats: PortfolioStats;
   activePreloaderGreeting: string;
   preloaderGreetings: string[];
   profile: ProfileContent;
@@ -235,6 +252,7 @@ export const DEFAULT_PORTFOLIO_CONTENT: PortfolioContent = {
   defaultTheme: "dark",
   heroVariant: "garden",
   garden: DEFAULT_GARDEN_SETTINGS,
+  stats: DEFAULT_PORTFOLIO_STATS,
   activePreloaderGreeting: DEFAULT_PRELOADER_GREETINGS[0],
   preloaderGreetings: DEFAULT_PRELOADER_GREETINGS,
   profile: DEFAULT_PROFILE_CONTENT,
@@ -306,6 +324,10 @@ export function mergePortfolioContent(
     defaultTheme: partial.defaultTheme === "light" ? "light" : "dark",
     heroVariant: partial.heroVariant === "classic" ? "classic" : "garden",
     garden: mergedGarden,
+    stats: {
+      ...DEFAULT_PORTFOLIO_STATS,
+      ...(partial.stats ?? {}),
+    },
     activePreloaderGreeting: activeGreeting,
     preloaderGreetings: mergedGreetings,
     profile: {

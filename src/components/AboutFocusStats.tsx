@@ -5,6 +5,7 @@ import Link from "next/link";
 import { motion, useInView, useScroll, useTransform } from "framer-motion";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { useApp } from "@/context/AppContext";
+import { useContent } from "@/context/ContentContext";
 
 interface StatItem {
   id: string;
@@ -133,7 +134,58 @@ export interface AboutFocusStatsProps {
 
 function StatsAndAboutTrack() {
   const { t } = useApp();
+  const { content } = useContent();
   const trackRef = useRef<HTMLDivElement>(null);
+
+  const parseStat = (raw: string, fallback: number, fallbackSuffix: string) => {
+    const match = String(raw || "").trim().match(/^(\d+(?:\.\d+)?)(.*)$/);
+    if (!match) return { target: fallback, decimals: fallback % 1 !== 0 ? 1 : 0, suffix: fallbackSuffix };
+    const num = parseFloat(match[1]);
+    return {
+      target: Number.isFinite(num) ? num : fallback,
+      decimals: match[1].includes(".") ? match[1].split(".")[1].length : 0,
+      suffix: match[2] || fallbackSuffix,
+    };
+  };
+
+  const liveStats: StatItem[] = [
+    {
+      id: "cgpa",
+      labelEn: "Current CGPA",
+      labelId: "Current CGPA",
+      ...parseStat(content.stats?.cgpa ?? "9.0", 9.0, ""),
+      suffixEn: " /10",
+      suffixId: " /10",
+      href: "/resume",
+    },
+    {
+      id: "projects",
+      labelEn: "Projects",
+      labelId: "Projects",
+      ...parseStat(content.stats?.projectsCount ?? "15+", 15, "+"),
+      suffixEn: (content.stats?.projectsCount ?? "15+").replace(/[\d.]/g, "") || "+",
+      suffixId: (content.stats?.projectsCount ?? "15+").replace(/[\d.]/g, "") || "+",
+      href: "/projects",
+    },
+    {
+      id: "experience",
+      labelEn: "Years Experience",
+      labelId: "Years Experience",
+      ...parseStat(content.stats?.yearsExperience ?? "1+", 1, "+"),
+      suffixEn: (content.stats?.yearsExperience ?? "1+").replace(/[\d.]/g, "") || "+",
+      suffixId: (content.stats?.yearsExperience ?? "1+").replace(/[\d.]/g, "") || "+",
+      href: "/experience",
+    },
+    {
+      id: "tools",
+      labelEn: "Tools & Tech",
+      labelId: "Tools & Tech",
+      ...parseStat(content.stats?.toolsCount ?? "40+", 40, "+"),
+      suffixEn: (content.stats?.toolsCount ?? "40+").replace(/[\d.]/g, "") || "+",
+      suffixId: (content.stats?.toolsCount ?? "40+").replace(/[\d.]/g, "") || "+",
+      href: "/skills",
+    },
+  ];
 
   const { scrollYProgress } = useScroll({
     target: trackRef,
@@ -193,7 +245,7 @@ function StatsAndAboutTrack() {
                   </div>
 
                   <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 border-t border-zinc-200 dark:border-white/10 pt-8">
-                    {STATS.map((stat) => (
+                    {liveStats.map((stat) => (
                       <Link
                         key={stat.id}
                         href={stat.href}

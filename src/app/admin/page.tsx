@@ -1217,6 +1217,51 @@ export default function AdminPage() {
               </div>
             </div>
 
+            {/* Synced Portfolio Stats (Landing Page + Projects Page) */}
+            <div className="rounded-2xl border border-zinc-200 dark:border-white/10 bg-zinc-50/80 dark:bg-white/[0.02] p-5 space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <h2 className="text-lg font-bold">Portfolio Stats (Synced)</h2>
+                  <p className="text-sm text-zinc-500 dark:text-zinc-400">
+                    Single source of truth synced across the Landing Page and <code>/projects</code>. Currently{" "}
+                    <strong>{content.projects.length}</strong> projects in archive.
+                  </p>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+                {(
+                  [
+                    { key: "projectsCount", label: "Projects Count", placeholder: "15+" },
+                    { key: "yearsExperience", label: "Years Experience", placeholder: "1+" },
+                    { key: "toolsCount", label: "Tools & Tech", placeholder: "40+" },
+                    { key: "cgpa", label: "CGPA (/10)", placeholder: "9.0" },
+                    { key: "activeDeployments", label: "Active Deployments", placeholder: "4+" },
+                  ] as const
+                ).map((field) => (
+                  <label key={field.key} className="space-y-1">
+                    <span className="font-mono-code text-[10px] uppercase tracking-wider text-zinc-500">
+                      {field.label}
+                    </span>
+                    <input
+                      type="text"
+                      value={content.stats?.[field.key] ?? ""}
+                      placeholder={field.placeholder}
+                      onChange={(e) =>
+                        saveContent({
+                          ...content,
+                          stats: {
+                            ...content.stats,
+                            [field.key]: e.target.value,
+                          },
+                        })
+                      }
+                      className={INPUT_CLASS}
+                    />
+                  </label>
+                ))}
+              </div>
+            </div>
+
             {/* Default Site Theme Selector */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl border border-zinc-200 dark:border-white/10 bg-zinc-50/80 dark:bg-white/[0.02] p-5">
               <div>

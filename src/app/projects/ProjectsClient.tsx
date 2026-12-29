@@ -17,6 +17,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { PROJECTS, ProjectItem } from "@/data/portfolio";
 import { useApp } from "@/context/AppContext";
+import { useContent } from "@/context/ContentContext";
 
 type RealmFilter =
   | "All Realms"
@@ -90,6 +91,7 @@ function MarqueeProjectCard({ project }: { project: ProjectItem }) {
 
 export default function ProjectsClient() {
   const { t } = useApp();
+  const { content } = useContent();
 
   const [searchQuery, setSearchQuery] = useState("");
   const [realmFilter, setRealmFilter] = useState<RealmFilter>("All Realms");
@@ -131,19 +133,19 @@ export default function ProjectsClient() {
 
   const stats = [
     {
-      value: "21+",
+      value: content.stats?.projectsCount || "15+",
       label: t("Projects Built", "Proyek Dibangun"),
     },
     {
-      value: "2+",
+      value: content.stats?.yearsExperience || "1+",
       label: t("Years Experience", "Tahun Pengalaman"),
     },
     {
-      value: "34+",
+      value: content.stats?.toolsCount || "40+",
       label: t("Tech Stack", "Teknologi"),
     },
     {
-      value: "12+",
+      value: content.stats?.activeDeployments || "4+",
       label: t("Active Deployments", "Deployment Aktif"),
     },
   ];
