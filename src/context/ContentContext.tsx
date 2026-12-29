@@ -80,7 +80,7 @@ export function ContentProvider({ children }: { children: React.ReactNode }) {
           if (active && data.content && (!hasLocal || data.source === "disk")) {
             const merged = mergePortfolioContent(data.content);
             setContent(merged);
-            if (data.source === "disk" && !hasLocal) {
+            if (data.source === "disk") {
               try {
                 window.localStorage.setItem(
                   CMS_STORAGE_KEY,

@@ -3,6 +3,7 @@
 import Preloader from "@/components/Preloader";
 import Navbar from "@/components/Navbar";
 import HeroSection from "@/components/HeroSection";
+import TypeGardenHero from "@/components/TypeGardenHero";
 import AboutFocusStats from "@/components/AboutFocusStats";
 import FeatureCubesSection from "@/components/FeatureCubesSection";
 import ProjectsSpotlight from "@/components/ProjectsSpotlight";
@@ -46,7 +47,23 @@ export default function HomeClient() {
           </p>
         </section>
       )}
-      {v.hero && <HeroSection />}
+      {v.hero &&
+        (content.heroVariant === "garden" ? (
+          <div className="sticky top-0 z-0">
+            <TypeGardenHero
+              headline={content.garden.headline}
+              eyebrow="AI & Data Science Engineer"
+              darkFlowerStyle={content.garden.darkFlowerStyle}
+              lightFlowerStyle={content.garden.lightFlowerStyle}
+              darkTokens={content.garden.dark}
+              lightTokens={content.garden.light}
+              showControls={true}
+              showPortfolioChrome={true}
+            />
+          </div>
+        ) : (
+          <HeroSection />
+        ))}
       <section
         id="about"
         className="relative z-10 bg-white dark:bg-[#050507] shadow-[0_-25px_70px_rgba(0,0,0,0.2)] dark:shadow-[0_-25px_70px_rgba(0,0,0,0.65)]"

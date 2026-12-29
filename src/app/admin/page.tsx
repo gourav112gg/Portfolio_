@@ -212,6 +212,13 @@ export default function AdminPage() {
     content.projects[0]?.id ?? ""
   );
   const [newGreeting, setNewGreeting] = useState("");
+  const [gardenHeadlineDraft, setGardenHeadlineDraft] = useState(
+    content.garden.headline
+  );
+
+  useEffect(() => {
+    setGardenHeadlineDraft(content.garden.headline);
+  }, [content.garden.headline]);
   const [selectedExpId, setSelectedExpId] = useState<string>(
     content.experiences[0]?.id ?? ""
   );
@@ -720,6 +727,495 @@ export default function AdminPage() {
         {/* TAB 1: SECTIONS & VISIBILITY */}
         {activeTab === "sections" && (
           <section className="mt-8 space-y-6">
+            {/* Active Hero Style Selector */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl border border-zinc-200 dark:border-white/10 bg-zinc-50/80 dark:bg-white/[0.02] p-5">
+              <div>
+                <h2 className="text-lg font-bold">Active Hero</h2>
+                <p className="text-sm text-zinc-500 dark:text-zinc-400">
+                  Switch between your Classic 3-Row Hero and Type Garden Hero.{" "}
+                  <Link
+                    href="/garden-preview"
+                    className="underline underline-offset-2 text-zinc-900 dark:text-white hover:opacity-80"
+                  >
+                    Preview Garden
+                  </Link>
+                </p>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                {(
+                  [
+                    { id: "classic", label: "Current (3-Row)" },
+                    { id: "garden", label: "Type Garden" },
+                  ] as const
+                ).map((variant) => {
+                  const active = (content.heroVariant ?? "classic") === variant.id;
+                  return (
+                    <button
+                      key={variant.id}
+                      type="button"
+                      onClick={async () => {
+                        const res = await saveContent({
+                          ...content,
+                          heroVariant: variant.id,
+                        });
+                        if (!res.ok) {
+                          showToast(res.error ?? "Please unlock Admin to save.");
+                          if (res.error?.includes("Session locked")) setAuthState("locked");
+                          return;
+                        }
+                        showToast(`Active hero switched to "${variant.label}" & saved!`);
+                      }}
+                      className={`inline-flex items-center gap-2 rounded-full px-4 py-2 font-mono-code text-xs font-semibold uppercase tracking-wider border transition-all cursor-pointer ${
+                        active
+                          ? "bg-zinc-950 text-white border-zinc-950 dark:bg-white dark:text-zinc-950 dark:border-white"
+                          : "border-zinc-300 dark:border-white/15 text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white"
+                      }`}
+                    >
+                      {active && <Check className="w-3.5 h-3.5" />}
+                      <span>{variant.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Type Garden Customization (Headline, Flower Style, Dark/Light 6-Token Themes & Presets) */}
+            <div className="rounded-2xl border border-zinc-200 dark:border-white/10 bg-zinc-50/80 dark:bg-white/[0.02] p-5 space-y-5">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <h2 className="text-lg font-bold">Type Garden Hero Settings</h2>
+                  <p className="text-sm text-zinc-500 dark:text-zinc-400">
+                    Customize the blooming headline, flower style, and 6-token Dark &amp; Light palettes.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const res = await saveContent({
+                      ...content,
+                      garden: {
+                        headline: "Gourav",
+                        flowerStyle: "rose",
+                        darkFlowerStyle: "rose",
+                        lightFlowerStyle: "rose",
+                        dark: {
+                          bg: "#0A0A0A",
+                          text: "#F5F2EC",
+                          flower: "#FF6B81",
+                          highlight: "#FFC2A8",
+                          vine: "#7FA58A",
+                          accent: "#E8B931",
+                        },
+                        light: {
+                          bg: "#F3F0E9",
+                          text: "#171717",
+                          flower: "#B8324F",
+                          highlight: "#E2725B",
+                          vine: "#3F6B4A",
+                          accent: "#5A4ED1",
+                        },
+                      },
+                    });
+                    if (!res.ok) {
+                      showToast(res.error ?? "Please unlock Admin to save.");
+                      if (res.error?.includes("Session locked")) setAuthState("locked");
+                      return;
+                    }
+                    showToast("Garden defaults restored & saved!");
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-zinc-300 dark:border-white/15 px-3.5 py-1.5 font-mono-code text-[11px] font-semibold uppercase tracking-wider text-zinc-600 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white transition-colors shrink-0 cursor-pointer"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span>Reset Defaults</span>
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <label className="space-y-1.5">
+                  <span className="font-mono-code text-[11px] uppercase tracking-wider text-zinc-500">
+                    Garden Headline (Space &amp; Enter supported)
+                  </span>
+                  <div className="flex flex-col sm:flex-row gap-2">
+                    <textarea
+                      rows={2}
+                      value={gardenHeadlineDraft}
+                      onChange={(e) => setGardenHeadlineDraft(e.target.value)}
+                      onBlur={async () => {
+                        if (gardenHeadlineDraft === content.garden.headline) return;
+                        const res = await saveContent({
+                          ...content,
+                          garden: {
+                            ...content.garden,
+                            headline: gardenHeadlineDraft,
+                          },
+                        });
+                        if (!res.ok) {
+                          showToast(res.error ?? "Please unlock Admin to save.");
+                        }
+                      }}
+                      placeholder={"Gourav\nGarg"}
+                      className={`${INPUT_CLASS} resize-y min-h-[68px]`}
+                    />
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        const res = await saveContent({
+                          ...content,
+                          garden: {
+                            ...content.garden,
+                            headline: gardenHeadlineDraft,
+                          },
+                        });
+                        if (!res.ok) {
+                          showToast(res.error ?? "Please unlock Admin to save.");
+                          return;
+                        }
+                        showToast("Garden headline saved!");
+                      }}
+                      className="self-start sm:self-stretch rounded-xl bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 px-4 py-2 text-xs font-semibold hover:opacity-90 transition-opacity shrink-0 cursor-pointer"
+                    >
+                      Save
+                    </button>
+                  </div>
+                </label>
+
+                <div className="space-y-1.5">
+                  <span className="font-mono-code text-[11px] uppercase tracking-wider text-zinc-500 block">
+                    Flower Style
+                  </span>
+                  <div className="flex items-center gap-2">
+                    {(
+                      [
+                        { id: "rose", label: "Spiral Rose" },
+                        { id: "marigold", label: "Marigold (Genda)" },
+                      ] as const
+                    ).map((f) => {
+                      const active = content.garden.flowerStyle === f.id;
+                      return (
+                        <button
+                          key={f.id}
+                          type="button"
+                          onClick={async () => {
+                            const res = await saveContent({
+                              ...content,
+                              garden: { ...content.garden, flowerStyle: f.id },
+                            });
+                            if (!res.ok) {
+                              showToast(res.error ?? "Please unlock Admin to save.");
+                              return;
+                            }
+                            showToast(`Flower style set to "${f.label}" & saved!`);
+                          }}
+                          className={`rounded-full border px-4 py-2 text-xs font-semibold transition-all cursor-pointer ${
+                            active
+                              ? "bg-zinc-950 text-white border-zinc-950 dark:bg-white dark:text-zinc-950 dark:border-white"
+                              : "border-zinc-300 dark:border-white/15 text-zinc-600 dark:text-zinc-400"
+                          }`}
+                        >
+                          {f.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+
+              {/* Two Side-by-Side Independent Mode Boxes: Dark Mode | Light Mode */}
+              <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+                {(
+                  [
+                    {
+                      key: "dark" as const,
+                      label: "Dark Mode",
+                      sub: "Shown when site is in Dark theme",
+                      presets: [
+                        {
+                          name: "Rose noir",
+                          tokens: { bg: "#0A0A0A", text: "#F5F2EC", flower: "#FF6B81", highlight: "#FFC2A8", vine: "#7FA58A", accent: "#E8B931" },
+                        },
+                        {
+                          name: "Midnight",
+                          tokens: { bg: "#0D1B4C", text: "#FFFFFF", flower: "#FF5A4E", highlight: "#FFD6CF", vine: "#9FB4FF", accent: "#FFD23F" },
+                        },
+                        {
+                          name: "Citrus",
+                          tokens: { bg: "#0E1A12", text: "#FFF6E8", flower: "#FF8A00", highlight: "#FFE2B8", vine: "#1FA463", accent: "#FFD23F" },
+                        },
+                        {
+                          name: "Orchid",
+                          tokens: { bg: "#140A1F", text: "#FFFFFF", flower: "#E63CFF", highlight: "#F9D1FF", vine: "#2FB8A6", accent: "#F9D1FF" },
+                        },
+                        {
+                          name: "Moss",
+                          tokens: { bg: "#133A2A", text: "#F6F1E7", flower: "#FFB7C5", highlight: "#FFFFFF", vine: "#7FD18B", accent: "#E8B931" },
+                        },
+                      ],
+                    },
+                    {
+                      key: "light" as const,
+                      label: "Light Mode",
+                      sub: "Shown when site is in Light theme",
+                      presets: [
+                        {
+                          name: "Paper",
+                          tokens: { bg: "#F3F0E9", text: "#171717", flower: "#B8324F", highlight: "#E2725B", vine: "#3F6B4A", accent: "#5A4ED1" },
+                        },
+                        {
+                          name: "Blush",
+                          tokens: { bg: "#FAD4D8", text: "#1A1A1A", flower: "#C8102E", highlight: "#FFE3E6", vine: "#274690", accent: "#C8102E" },
+                        },
+                        {
+                          name: "Butter",
+                          tokens: { bg: "#FFE9A8", text: "#1A1A1A", flower: "#E4002B", highlight: "#FFC2C2", vine: "#0F5132", accent: "#0F5132" },
+                        },
+                        {
+                          name: "Mono Light",
+                          tokens: { bg: "#FFFFFF", text: "#111111", flower: "#111111", highlight: "#71717A", vine: "#52525B", accent: "#111111" },
+                        },
+                        {
+                          name: "Sage",
+                          tokens: { bg: "#EDF3EE", text: "#13261A", flower: "#C44569", highlight: "#F8A5C2", vine: "#2E6F40", accent: "#2E6F40" },
+                        },
+                      ],
+                    },
+                  ]
+                ).map((modeObj) => {
+                  const tokens = content.garden[modeObj.key];
+                  const isDefaultMode = content.defaultTheme === modeObj.key;
+                  const flowerFieldKey =
+                    modeObj.key === "dark" ? "darkFlowerStyle" : "lightFlowerStyle";
+                  const activeFlower =
+                    content.garden[flowerFieldKey] ?? content.garden.flowerStyle;
+
+                  return (
+                    <div
+                      key={modeObj.key}
+                      className={`rounded-2xl border p-4 space-y-4 transition-colors ${
+                        isDefaultMode
+                          ? "border-zinc-950/35 dark:border-white/35 bg-white dark:bg-black/45 shadow-sm"
+                          : "border-zinc-200 dark:border-white/10 bg-white/60 dark:bg-black/25"
+                      }`}
+                    >
+                      {/* Mode Header + Default Mode Toggle */}
+                      <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-zinc-200/80 dark:border-white/10">
+                        <div className="flex items-center gap-2.5">
+                          <span className="flex h-8 w-8 items-center justify-center rounded-full border border-zinc-200 dark:border-white/15 bg-zinc-50 dark:bg-zinc-900">
+                            {modeObj.key === "dark" ? (
+                              <Moon className="w-3.5 h-3.5" />
+                            ) : (
+                              <Sun className="w-3.5 h-3.5" />
+                            )}
+                          </span>
+                          <div>
+                            <p className="font-mono-code text-xs font-bold uppercase tracking-wider">
+                              {modeObj.label}
+                            </p>
+                            <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                              {modeObj.sub}
+                            </p>
+                          </div>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            setTheme(modeObj.key);
+                            const res = await saveContent({
+                              ...content,
+                              defaultTheme: modeObj.key,
+                            });
+                            if (!res.ok) {
+                              showToast(res.error ?? "Please unlock Admin to save.");
+                              return;
+                            }
+                            showToast(
+                              `${modeObj.label} set as Default Site Mode & saved!`
+                            );
+                          }}
+                          className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono-code text-[10px] font-semibold uppercase tracking-wider transition-all cursor-pointer ${
+                            isDefaultMode
+                              ? "bg-zinc-950 text-white border-zinc-950 dark:bg-white dark:text-zinc-950 dark:border-white"
+                              : "border-zinc-300 dark:border-white/15 text-zinc-600 dark:text-zinc-400 hover:border-zinc-500 dark:hover:border-white/35"
+                          }`}
+                        >
+                          {isDefaultMode && <Check className="w-3 h-3" />}
+                          <span>{isDefaultMode ? "Default Mode" : "Set Default"}</span>
+                        </button>
+                      </div>
+
+                      {/* Flower Choice for THIS Mode */}
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-mono-code text-[10px] uppercase tracking-wider text-zinc-500">
+                          Flower Style ({modeObj.label})
+                        </span>
+                        <div className="inline-flex items-center gap-1 rounded-full border border-zinc-200 dark:border-white/15 bg-zinc-50 dark:bg-zinc-900 p-0.5">
+                          {(["rose", "marigold"] as const).map((style) => {
+                            const active = activeFlower === style;
+                            return (
+                              <button
+                                key={style}
+                                type="button"
+                                onClick={async () => {
+                                  const res = await saveContent({
+                                    ...content,
+                                    garden: {
+                                      ...content.garden,
+                                      [flowerFieldKey]: style,
+                                    },
+                                  });
+                                  if (!res.ok) {
+                                    showToast(res.error ?? "Please unlock Admin to save.");
+                                    return;
+                                  }
+                                  showToast(
+                                    `${modeObj.label} flower set to "${style}" & saved!`
+                                  );
+                                }}
+                                className={`rounded-full px-3 py-1 font-mono-code text-[10px] font-semibold uppercase tracking-wider transition-all cursor-pointer ${
+                                  active
+                                    ? "bg-zinc-950 text-white dark:bg-white dark:text-zinc-950"
+                                    : "text-zinc-500 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white"
+                                }`}
+                              >
+                                {style}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      {/* Live Mini Theme Preview Strip */}
+                      <div
+                        className="rounded-xl border border-black/10 dark:border-white/10 px-4 py-3 flex items-center justify-between gap-3"
+                        style={{ backgroundColor: tokens.bg, color: tokens.text }}
+                      >
+                        <span className="font-editorial font-bold text-lg tracking-tight">
+                          {content.garden.headline || "Gourav"}
+                        </span>
+                        <div className="flex items-center gap-1.5">
+                          {(["flower", "highlight", "vine", "accent"] as const).map((k) => (
+                            <span
+                              key={k}
+                              title={k}
+                              className="h-4 w-4 rounded-full border border-black/15"
+                              style={{ backgroundColor: tokens[k] }}
+                            />
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* Theme Presets scoped STRICTLY to this Mode */}
+                      <div className="space-y-2">
+                        <span className="font-mono-code text-[10px] uppercase tracking-wider text-zinc-500 block">
+                          Choose {modeObj.label} Theme Preset
+                        </span>
+                        <div className="flex flex-wrap gap-1.5">
+                          {modeObj.presets.map((preset) => {
+                            const isActivePreset =
+                              tokens.bg.toLowerCase() === preset.tokens.bg.toLowerCase() &&
+                              tokens.flower.toLowerCase() === preset.tokens.flower.toLowerCase();
+                            return (
+                              <button
+                                key={preset.name}
+                                type="button"
+                                onClick={async () => {
+                                  const res = await saveContent({
+                                    ...content,
+                                    garden: {
+                                      ...content.garden,
+                                      [modeObj.key]: preset.tokens,
+                                    },
+                                  });
+                                  if (!res.ok) {
+                                    showToast(res.error ?? "Please unlock Admin to save.");
+                                    return;
+                                  }
+                                  showToast(
+                                    `${modeObj.label} theme set to "${preset.name}" & saved!`
+                                  );
+                                }}
+                                className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium transition-all cursor-pointer ${
+                                  isActivePreset
+                                    ? "border-zinc-950 bg-zinc-950 text-white dark:border-white dark:bg-white dark:text-zinc-950"
+                                    : "border-zinc-300 dark:border-white/15 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:border-zinc-500 dark:hover:border-white/40"
+                                }`}
+                              >
+                                <span
+                                  className="h-3 w-3 rounded-full border border-black/20"
+                                  style={{ backgroundColor: preset.tokens.bg }}
+                                />
+                                <span
+                                  className="h-2 w-2 rounded-full -ml-2.5"
+                                  style={{ backgroundColor: preset.tokens.flower }}
+                                />
+                                <span>{preset.name}</span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      {/* 6 Editable Color Tokens */}
+                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 pt-2 border-t border-zinc-200/80 dark:border-white/10">
+                        {(
+                          [
+                            ["bg", "Background"],
+                            ["text", "Text"],
+                            ["flower", "Flower"],
+                            ["highlight", "Highlight"],
+                            ["vine", "Vine / Leaf"],
+                            ["accent", "Accent"],
+                          ] as const
+                        ).map(([tok, label]) => (
+                          <label key={tok} className="space-y-1">
+                            <span className="text-[10px] font-mono-code uppercase tracking-wider text-zinc-500">
+                              {label}
+                            </span>
+                            <div className="flex items-center gap-1.5 rounded-lg border border-zinc-200 dark:border-white/15 bg-white dark:bg-zinc-900 px-2 py-1">
+                              <input
+                                type="color"
+                                value={tokens[tok]}
+                                onChange={(e) =>
+                                  saveContent({
+                                    ...content,
+                                    garden: {
+                                      ...content.garden,
+                                      [modeObj.key]: {
+                                        ...tokens,
+                                        [tok]: e.target.value,
+                                      },
+                                    },
+                                  })
+                                }
+                                className="h-5 w-5 rounded border-0 bg-transparent p-0 cursor-pointer shrink-0"
+                              />
+                              <input
+                                type="text"
+                                value={tokens[tok]}
+                                onChange={(e) =>
+                                  saveContent({
+                                    ...content,
+                                    garden: {
+                                      ...content.garden,
+                                      [modeObj.key]: {
+                                        ...tokens,
+                                        [tok]: e.target.value,
+                                      },
+                                    },
+                                  })
+                                }
+                                className="w-full bg-transparent font-mono-code text-[11px] uppercase focus:outline-none"
+                              />
+                            </div>
+                          </label>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
             {/* Default Site Theme Selector */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl border border-zinc-200 dark:border-white/10 bg-zinc-50/80 dark:bg-white/[0.02] p-5">
               <div>

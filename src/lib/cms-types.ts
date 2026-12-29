@@ -130,8 +130,58 @@ export const DEFAULT_PRELOADER_GREETINGS: string[] = [
   "ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ",
 ];
 
+export type HeroVariant = "classic" | "garden";
+export type GardenFlowerStyle = "rose" | "marigold";
+
+export interface GardenThemeTokens {
+  bg: string;
+  text: string;
+  flower: string;
+  highlight: string;
+  vine: string;
+  accent: string;
+}
+
+export interface GardenSettings {
+  headline: string;
+  flowerStyle: GardenFlowerStyle;
+  darkFlowerStyle: GardenFlowerStyle;
+  lightFlowerStyle: GardenFlowerStyle;
+  dark: GardenThemeTokens;
+  light: GardenThemeTokens;
+}
+
+export const DEFAULT_GARDEN_DARK: GardenThemeTokens = {
+  bg: "#0A0A0A",
+  text: "#F5F2EC",
+  flower: "#FF6B81",
+  highlight: "#FFC2A8",
+  vine: "#7FA58A",
+  accent: "#E8B931",
+};
+
+export const DEFAULT_GARDEN_LIGHT: GardenThemeTokens = {
+  bg: "#F3F0E9",
+  text: "#171717",
+  flower: "#B8324F",
+  highlight: "#E2725B",
+  vine: "#3F6B4A",
+  accent: "#5A4ED1",
+};
+
+export const DEFAULT_GARDEN_SETTINGS: GardenSettings = {
+  headline: "Gourav",
+  flowerStyle: "rose",
+  darkFlowerStyle: "rose",
+  lightFlowerStyle: "rose",
+  dark: DEFAULT_GARDEN_DARK,
+  light: DEFAULT_GARDEN_LIGHT,
+};
+
 export interface PortfolioContent {
   defaultTheme: "dark" | "light";
+  heroVariant: HeroVariant;
+  garden: GardenSettings;
   activePreloaderGreeting: string;
   preloaderGreetings: string[];
   profile: ProfileContent;
@@ -183,6 +233,8 @@ export const DEFAULT_PROFILE_CONTENT: ProfileContent = {
 
 export const DEFAULT_PORTFOLIO_CONTENT: PortfolioContent = {
   defaultTheme: "dark",
+  heroVariant: "garden",
+  garden: DEFAULT_GARDEN_SETTINGS,
   activePreloaderGreeting: DEFAULT_PRELOADER_GREETINGS[0],
   preloaderGreetings: DEFAULT_PRELOADER_GREETINGS,
   profile: DEFAULT_PROFILE_CONTENT,
@@ -217,8 +269,43 @@ export function mergePortfolioContent(
       ? partial.activePreloaderGreeting.trim()
       : mergedGreetings[0];
 
+  const mergedGarden: GardenSettings = {
+    headline:
+      typeof partial.garden?.headline === "string" &&
+      partial.garden.headline.replace(/\s+/g, "").length > 0
+        ? partial.garden.headline.replace(/\r\n/g, "\n")
+        : DEFAULT_GARDEN_SETTINGS.headline,
+    flowerStyle: partial.garden?.flowerStyle === "marigold" ? "marigold" : "rose",
+    darkFlowerStyle:
+      partial.garden?.darkFlowerStyle === "marigold"
+        ? "marigold"
+        : partial.garden?.darkFlowerStyle === "rose"
+        ? "rose"
+        : partial.garden?.flowerStyle === "marigold"
+        ? "marigold"
+        : "rose",
+    lightFlowerStyle:
+      partial.garden?.lightFlowerStyle === "marigold"
+        ? "marigold"
+        : partial.garden?.lightFlowerStyle === "rose"
+        ? "rose"
+        : partial.garden?.flowerStyle === "marigold"
+        ? "marigold"
+        : "rose",
+    dark: {
+      ...DEFAULT_GARDEN_DARK,
+      ...(partial.garden?.dark ?? {}),
+    },
+    light: {
+      ...DEFAULT_GARDEN_LIGHT,
+      ...(partial.garden?.light ?? {}),
+    },
+  };
+
   return {
     defaultTheme: partial.defaultTheme === "light" ? "light" : "dark",
+    heroVariant: partial.heroVariant === "classic" ? "classic" : "garden",
+    garden: mergedGarden,
     activePreloaderGreeting: activeGreeting,
     preloaderGreetings: mergedGreetings,
     profile: {
