@@ -8,6 +8,10 @@ function getPasskey(): string | null {
   return value ? value : null;
 }
 
+export function isPasskeyConfigured(): boolean {
+  return getPasskey() !== null;
+}
+
 function getExpectedToken(): string | null {
   const passkey = getPasskey();
   if (!passkey) return null;

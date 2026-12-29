@@ -191,7 +191,8 @@ export default function AdminPage() {
         body: JSON.stringify({ passkey: passkeyInput }),
       });
       if (!res.ok) {
-        setAuthError("Invalid passkey. Please try again.");
+        const data = (await res.json().catch(() => null)) as { error?: string } | null;
+        setAuthError(data?.error || "Invalid passkey. Please try again.");
         return;
       }
       setPasskeyInput("");

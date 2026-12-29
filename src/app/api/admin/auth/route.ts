@@ -3,6 +3,7 @@ import {
   ADMIN_COOKIE_NAME,
   createSessionToken,
   isAdminAuthenticated,
+  isPasskeyConfigured,
   verifyPasskey,
 } from "@/lib/admin-auth";
 
@@ -17,9 +18,20 @@ export async function POST(request: NextRequest) {
     const body = (await request.json()) as { passkey?: string };
     const passkey = typeof body.passkey === "string" ? body.passkey.trim() : "";
 
+    if (!isPasskeyConfigured()) {
+      return NextResponse.json(
+        {
+          ok: false,
+          error:
+            "ADMIN_PASSKEY is not set on this deployment. Add it to Vercel → Settings → Environment Variables (Production) and redeploy.",
+        },
+        { status: 503 }
+      );
+    }
+
     if (!passkey || !verifyPasskey(passkey)) {
       return NextResponse.json(
-        { ok: false, error: "Invalid passkey" },
+        { ok: false, error: "Invalid passkey. Please try again." },
         { status: 401 }
       );
     }
